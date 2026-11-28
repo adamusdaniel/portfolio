@@ -1,18 +1,19 @@
 // Local HTTPS integration, with a transient test owner and test-only content.
 import {chromium} from 'playwright';
 import https from 'node:https';
-import {readFile,mkdtemp,writeFile,rm} from 'node:fs/promises';
+import {readFile,mkdtemp,writeFile,rm,mkdir} from 'node:fs/promises';
 import {execFileSync} from 'node:child_process';
 import path from 'node:path';
 import os from 'node:os';
 import assert from 'node:assert/strict';
 import {createAccess} from '../server/access.mjs';
+import {createArchive,ARCHIVE_COMMIT} from '../server/archive.mjs';
 import {setup,png,fixture} from './test-support.mjs';
 const temp=await mkdtemp(path.join(os.tmpdir(),'portfolio-browser-'));
 let server,browser;
 try {
  execFileSync('openssl',['req','-x509','-newkey','rsa:2048','-nodes','-keyout',path.join(temp,'key.pem'),'-out',path.join(temp,'cert.pem'),'-days','1','-subj','/CN=localhost'],{stdio:'ignore'});
- const s=setup(),handle=createAccess({store:s.store,env:s.env});
+ const s=setup(),archive=createArchive({store:s.store,fetchSource:async url=>new Response(execFileSync('git',['show',ARCHIVE_COMMIT+':'+new URL(url).pathname.split('/').slice(4).join('/')],{maxBuffer:10000000}))}),handle=createAccess({store:s.store,env:s.env,archive});
  server=https.createServer({key:await readFile(path.join(temp,'key.pem')),cert:await readFile(path.join(temp,'cert.pem'))},async(req,res)=>{
   try {
    const origin=`https://localhost:${server.address().port}`;
@@ -35,40 +36,115 @@ try {
  const owner=await context.newPage();const errors=[];owner.on('pageerror',e=>errors.push(e.message));
  await owner.route('https://fonts.googleapis.com/**',r=>r.abort());
  await owner.goto(base+'/owner/');
+ assert(!await owner.locator('#resetDialog').isVisible(),'Reset dialog must be hidden before login');
  await owner.locator('#ownerPassword').fill('wrong');await owner.locator('#ownerLogin button').click();await owner.getByText('Nieprawidłowe hasło.',{exact:true}).waitFor();
- await owner.locator('#ownerPassword').fill(s.password);await owner.locator('#ownerLogin button').click();await owner.locator('#panel').waitFor();
- assert.equal(await owner.locator('#days').inputValue(),'7');
- await owner.locator('#label').fill('Browser test company');await owner.locator('#create button').click();await owner.locator('#secretBox').waitFor();
- const password=await owner.locator('#newPassword').inputValue();assert(password.length>60);
+ await owner.locator('#ownerPassword').fill(s.password);await owner.locator('#ownerLogin button').click();await owner.locator('#panel').waitFor();assert(!await owner.locator('#resetDialog').isVisible(),'Reset dialog must stay hidden until requested');
+ assert.equal(await owner.locator('#days').inputValue(),'7');await owner.locator('#noExpiry').check();assert(await owner.locator('#days').isDisabled());
+ await owner.locator('#label').fill('Browser test company');await owner.locator('#recipientPassword').fill('My browser test phrase!');await owner.locator('#create button').click();await owner.locator('#secretBox').waitFor();
+ const password=await owner.locator('#newPassword').inputValue();assert.equal(password,'My browser test phrase!');
  for(const width of [375,768,1440]) {
   await owner.setViewportSize({width,height:950});
-  assert(!await owner.evaluate(()=>document.documentElement.scrollWidth>innerWidth), 'Owner overflow at '+width);
+  assert(!await owner.evaluate(()=>document.documentElement.scrollWidth>innerWidth), 'Owner overflow at '+width+' '+JSON.stringify(await owner.evaluate(()=>[...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>innerWidth+1).map(e=>({tag:e.tagName,id:e.id,width:e.getBoundingClientRect().width,right:e.getBoundingClientRect().right})).slice(0,25))));
  }
- assert(await owner.getByText('Nieużyte',{exact:true}).isVisible());
+ if(process.env.PORTFOLIO_TEST_SCREENSHOTS){await mkdir('work',{recursive:true});await owner.locator('.grant-table').scrollIntoViewIfNeeded();await owner.screenshot({path:'work/owner-table.png'});}
+ assert.equal(await owner.locator('.grant-table tbody tr').count(),1);assert.equal(await owner.locator('.grant-table thead th').count(),6);
+ assert(await owner.getByText('Nie było użyte',{exact:true}).isVisible());assert(await owner.getByText('Bez daty wygaśnięcia',{exact:true}).isVisible());
  const bundle=path.join(temp,'fixture.json');await writeFile(bundle,JSON.stringify(fixture('data:image/png;base64,'+png.toString('base64'))));
  await owner.locator('summary').click();await owner.locator('#bundle').setInputFiles(bundle);await owner.locator('#upload button').click();await owner.getByText(/^Projekty wgrane\./).waitFor();
  const recipientContext=await browser.newContext({ignoreHTTPSErrors:true,viewport:{width:375,height:900}});const recipient=await recipientContext.newPage();recipient.on('pageerror',e=>errors.push(e.message));
  await recipient.route('https://fonts.googleapis.com/**',r=>r.abort());
  await recipient.goto(base+'/#more-projects');await recipient.locator('#lockPass').fill('wrong');await recipient.locator('#lockBtn').click();await recipient.locator('#lockErr').filter({hasText:'Invalid password'}).waitFor();
- await recipient.locator('#lockPass').fill(password);await recipient.locator('#lockBtn').click();await recipient.locator('#more-grid .card').waitFor();
- const src=await recipient.locator('#more-grid img').getAttribute('src');assert(src.startsWith('/api/private/images/'));
- await recipient.locator('#more-grid img').evaluate(i=>i.decode());
- await recipient.reload();await recipient.locator('#more-grid .card').waitFor();
- await recipient.locator('#more-grid .card').click();await recipient.locator('#caseRoot h1').waitFor();assert.equal(await recipient.locator('#caseRoot h1').textContent(),'Test fixture');
- await owner.locator('#refresh').click();await owner.getByText('Użyte',{exact:true}).waitFor();
- owner.on('dialog',d=>d.accept());await owner.getByRole('button',{name:'Resetuj hasło',exact:true}).click();await owner.getByText('Hasło zostało zresetowane.',{exact:true}).waitFor();
+ await recipient.locator('#lockPass').fill(password);await recipient.locator('#lockBtn').click();await recipient.locator('#more-grid .card').first().waitFor();
+ assert.equal(await recipient.locator('#more-grid .card').count(),12);
+ assert(await recipient.locator('#more-grid .card[href="#private/tauron-search"]').isVisible());
+ const src=await recipient.locator('#more-grid .card[href="#private/test-only"] img').getAttribute('src');assert(src.startsWith('/api/private/images/'));
+ await recipient.locator('#more-grid .card[href="#private/test-only"] img').scrollIntoViewIfNeeded();
+ await recipient.locator('#more-grid .card[href="#private/test-only"] img').evaluate(i=>i.decode());
+ await recipient.reload();await recipient.locator('#more-grid .card').first().waitFor();
+ await recipient.locator('#more-grid .card[href="#private/test-only"]').click();await recipient.locator('#caseRoot h1').waitFor();assert.equal(await recipient.locator('#caseRoot h1').textContent(),'Test fixture');
+ // Exercise every moved case with its original narrative and protected images.
+ const privateSlugs=['tauron-search','swissprive','bezkartek','gratefulme','krainazdrowia','newsletters','ticketly','traininfo'];
+ for(const width of [375,768,1440]) {
+  await recipient.setViewportSize({width,height:950});
+  for(const slug of privateSlugs) {
+   await recipient.goto(base+'/#private/'+slug);
+   await recipient.locator('#caseRoot h1').waitFor();
+   assert(!await recipient.evaluate(()=>document.documentElement.scrollWidth>innerWidth),slug+' overflow '+width);
+   if(['gratefulme','bezkartek','swissprive','krainazdrowia'].includes(slug)) {
+    assert.equal(await recipient.locator('#splitTrack').count(),1);
+    assert((await recipient.locator('#splitTrack').boundingBox()).width>=width*0.85);
+    assert.equal(await recipient.locator('#splitTrack .split-col').count(),2);
+    assert.equal(await recipient.locator('.split-stage').evaluate(e=>getComputedStyle(e).position),width>900?'sticky':'static');
+   }
+   for(const image of await recipient.locator('#caseRoot .case-hero img,#caseRoot figure img').all()) {
+    await image.scrollIntoViewIfNeeded();await image.evaluate(i=>i.decode());
+    assert((await image.getAttribute('src')).startsWith('/api/private/images/'));
+    const size=await image.evaluate(i=>({w:i.getBoundingClientRect().width,h:i.getBoundingClientRect().height,nw:i.naturalWidth,nh:i.naturalHeight}));
+    assert(size.w<=size.nw+1,slug+' image enlarged at '+width);
+    assert(Math.abs(size.w/size.h-size.nw/size.nh)<0.015,slug+' distorted image at '+width);
+   }
+   if(width>900 && slug==='gratefulme') {
+    const geometry=await recipient.evaluate(()=>{
+      document.querySelectorAll('.split-col').forEach(e=>e.scrollTop=0);
+      const track=document.getElementById('splitTrack'),stage=track.querySelector('.split-stage');
+      const h=stage.clientHeight,top=parseFloat(getComputedStyle(stage).top);
+      return {start:track.getBoundingClientRect().top+scrollY-top,length:parseFloat(track.style.height)-h,media:Math.max(0,document.getElementById('spM').scrollHeight-h),text:Math.max(0,document.getElementById('spT').scrollHeight-h)};
+    });
+    for(const fraction of [0,.5,1,0]) {
+      await recipient.evaluate(y=>window.scrollTo({top:y,behavior:'instant'}),geometry.start+geometry.length*fraction);
+      await recipient.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+      const positions=await recipient.evaluate(()=>({media:-new DOMMatrix(getComputedStyle(document.getElementById('spM')).transform).m42,text:-new DOMMatrix(getComputedStyle(document.getElementById('spT')).transform).m42}));
+      assert(positions.media>=-2&&positions.media<=geometry.media+2);
+      assert(positions.text>=-2&&positions.text<=geometry.text+2);
+      if(fraction===0){assert(positions.media<2);assert(positions.text<2);}
+      if(fraction===1){assert(Math.abs(positions.media-geometry.media)<2);assert(Math.abs(positions.text-geometry.text)<2);}
+      if(fraction===.5) assert(positions.media>0);
+    }
+   }
+   if(process.env.PORTFOLIO_TEST_SCREENSHOTS && width===1440 && slug==='gratefulme'){await recipient.evaluate(()=>window.scrollTo(0,0));await recipient.screenshot({path:'work/gratefulme-wide.png'});}
+  }
+  console.log('PASS private archive: 8 cases and protected images at '+width+'px');
+ }
+ await recipient.goto(base+'/#private/test-only');await recipient.locator('#caseRoot h1').waitFor();
+ await owner.locator('#refresh').click();await owner.locator('.grant-table tbody tr td').nth(3).filter({hasText:/\d{2}:\d{2}/}).waitFor();
+ owner.on('dialog',d=>d.accept());await owner.getByRole('button',{name:/^Resetuj hasło:/}).click();await owner.locator('#resetPassword').fill(password);await owner.getByRole('button',{name:'Zapisz nowe hasło',exact:true}).click();await owner.locator('#resetError').filter({hasText:'To hasło było już'}).waitFor();await owner.locator('#resetPassword').fill('My reset test phrase!');await owner.getByRole('button',{name:'Zapisz nowe hasło',exact:true}).click();await owner.getByText('Hasło zostało zresetowane.',{exact:true}).waitFor();
+ assert(!await owner.locator('#resetDialog').isVisible(),'Reset dialog must close after saving');
  const resetPassword=await owner.locator('#newPassword').inputValue();assert.notEqual(resetPassword,password);
  assert.equal((await recipient.request.get(base+src)).status(),401);
  await recipient.reload();await recipient.locator('#lockPass').waitFor();
  await recipient.locator('#lockPass').fill(password);await recipient.locator('#lockBtn').click();await recipient.locator('#lockErr').filter({hasText:'Invalid password'}).waitFor();
  await recipient.locator('#lockPass').fill(resetPassword);await recipient.locator('#lockBtn').click();await recipient.locator('#caseRoot h1').waitFor();
- await owner.getByRole('button',{name:'Wyłącz dostęp',exact:true}).click();await owner.getByText('Dostęp został wyłączony.',{exact:true}).waitFor();
+ await owner.getByRole('button',{name:/^Wyłącz:/}).click();await owner.getByText('Dostęp został wyłączony.',{exact:true}).waitFor();
  assert.equal((await recipient.request.get(base+'/api/private/content')).status(),401);
  await recipient.evaluate(()=>window.dispatchEvent(new Event('focus')));await recipient.locator('#moreLocked').waitFor();
+ owner.removeAllListeners('dialog');owner.once('dialog',d=>d.dismiss());
+ await owner.getByRole('button',{name:/^Usuń:/}).click();assert.equal(await owner.locator('.grant-table tbody tr').count(),1);
+ let releaseDelete,failDelete=true;
+ await owner.route('**/api/owner/grants/*/delete',async route=>{
+  await new Promise(resolve=>{releaseDelete=resolve;});
+  if(failDelete) await route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({error:'Test: spróbuj ponownie.'})});
+  else await route.continue();
+ });
+ for(const fail of [true,false]) {
+  failDelete=fail;releaseDelete=null;
+  owner.once('dialog',d=>d.accept());await owner.getByRole('button',{name:/^Usuń:/}).click();
+  await owner.locator('.grant-table-loader').waitFor();
+  assert.equal(await owner.locator('#grants').getAttribute('aria-busy'),'true');
+  assert(await owner.locator('.grant-table-wrap').evaluate(e=>e.inert));
+  assert(await owner.getByRole('button',{name:/^Usuń:/,includeHidden:true}).isDisabled());
+  assert(releaseDelete);releaseDelete();
+  if(fail) {
+   await owner.getByText('Test: spróbuj ponownie.',{exact:true}).waitFor();
+   assert.equal(await owner.locator('.grant-table-loader').count(),0);assert.equal(await owner.locator('.grant-table tbody tr').count(),1);
+   assert(!await owner.locator('.grant-table-wrap').evaluate(e=>e.inert));
+  }
+ }
+ await owner.getByText('Wpis został usunięty.',{exact:true}).waitFor();assert.equal(await owner.locator('.grant-table tbody tr').count(),0);
+ await owner.getByText('Brak dostępów. Utwórz pierwszy powyżej.',{exact:true}).waitFor();
  await owner.locator('#logout').click();await owner.locator('#login').waitFor();assert.equal((await owner.request.get(base+'/api/owner/grants')).status(),401);
  assert.deepEqual(errors,[]);
  console.log('PASS local HTTPS browser: owner login/create/upload/reset/revoke/logout; recipient wrong password/unlock/image/reload/private case/session invalidation; mobile layout.');
  await context.close();await recipientContext.close();
 } finally {
- await browser?.close();if(server) await new Promise(resolve=>server.close(resolve));await rm(temp,{recursive:true,force:true});
+ await browser?.close();if(server) {server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}await rm(temp,{recursive:true,force:true});
 }

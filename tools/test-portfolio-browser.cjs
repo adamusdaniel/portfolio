@@ -25,7 +25,7 @@ async function checkCase(page, slug) {
   assert(actual.keyboard, slug);
   assert(!actual.overflow, slug);
   assert(actual.metadata.includes('Role'), slug);
-  const card = await page.locator(`#all-grid .card[href="#project/${slug}"]`).evaluate(e => ({
+  const card = await page.locator(`#featured .card[href="#project/${slug}"]`).evaluate(e => ({
     title: e.querySelector('h3').textContent,
     tags: [...e.querySelectorAll('.tag')].map(t => t.textContent),
   }));
@@ -47,6 +47,9 @@ async function checkCase(page, slug) {
   for (const image of await page.locator('#caseRoot .case-hero img,#caseRoot figure img').all()) {
     await image.scrollIntoViewIfNeeded();
     await image.evaluate(i => i.decode());
+    const size=await image.evaluate(i=>({width:i.getBoundingClientRect().width,height:i.getBoundingClientRect().height,nw:i.naturalWidth,nh:i.naturalHeight}));
+    assert(size.width<=size.nw+1,slug+' image enlarged');
+    assert(Math.abs(size.width/size.height-size.nw/size.nh)<0.015,slug+' image distorted');
   }
   await page.goto(`${base}/#home`);
   assert.match(await page.title(), /^Product Designer/);
@@ -58,23 +61,40 @@ async function checkCase(page, slug) {
     args: ['--no-sandbox'],
   });
   try {
-    for (const width of [375, 768, 1440]) {
+    for (const width of [375, 768, 1049, 1110, 1126, 1440]) {
       const page = await browser.newPage({ viewport: { width, height: 950 } });
       await page.route('https://fonts.googleapis.com/**', route => route.abort());
       const errors = [];
       page.on('pageerror', error => errors.push(error.message));
-      await page.goto(`${base}/#all-projects`);
-      const slugs = await page.locator('#all-grid .card').evaluateAll(cards => cards.map(c => c.getAttribute('href').split('/')[1]));
-      assert.equal(slugs.length, 11);
-      for (let i = 1; i < await page.locator('#filters button').count(); i++) {
-        await page.locator('#filters button').nth(i).click();
-        assert(await page.locator('#all-grid .card:visible').count() > 0);
-        assert.equal(await page.locator('#filters button[aria-pressed="true"]').count(), 1);
+      await page.goto(`${base}/#home`);
+      assert.deepEqual(await page.locator('#featured .card').evaluateAll(cards=>cards.map(c=>c.getAttribute('href').split('/')[1])),['buchfix','loyalty','niewidomi']);
+      await page.locator('.menu [data-sec="projects"]').click();
+      assert.equal(new URL(page.url()).hash,'#projects');
+      assert(await page.locator('#view-home').evaluate(e=>e.classList.contains('is-on')));
+      await page.waitForTimeout(800);
+      for(const id of ['projects','about','skills','contact']) {
+        if(await page.locator('.menu [data-sec="'+id+'"]').isVisible()) await page.locator('.menu [data-sec="'+id+'"]').click();
+        else await page.evaluate(id=>{location.hash='#'+id;},id);
+        await page.waitForTimeout(1400);
+        const geometry=await page.evaluate(id=>({heading:document.querySelector('#'+id+' .section-title').getBoundingClientRect().top,nav:document.getElementById('nav').getBoundingClientRect().bottom}),id);
+        assert(geometry.heading>=geometry.nav+20,`${id} header overlaps menu or lacks margin at ${width}px: ${JSON.stringify(geometry)}`);
       }
-      await page.locator('#filters [data-f="all"]').click();
+      await page.goto(`${base}/#project/buchfix`);await page.locator('#caseRoot h1').waitFor();
+      await page.locator('.menu [data-sec="projects"]').click();await page.waitForTimeout(1400);
+      assert(await page.locator('#view-home').evaluate(e=>e.classList.contains('is-on')));
+      assert(await page.evaluate(()=>document.querySelector('#projects .section-title').getBoundingClientRect().top>=document.getElementById('nav').getBoundingClientRect().bottom+20));
+      await page.goto(`${base}/#all-projects`);
+      await page.locator('#moreLocked').waitFor();
+      assert.equal(await page.locator('#more-grid .card').count(),0);
+      await page.goto(`${base}/#project/tauron-search`);
+      await page.locator('#moreLocked').waitFor();
+      assert(await page.locator('#view-case').isHidden());
+      await page.goto(`${base}/#home`);
+      const slugs = await page.locator('#featured .card').evaluateAll(cards => cards.map(c => c.getAttribute('href').split('/')[1]));
+      assert.deepEqual(slugs,['buchfix','loyalty','niewidomi']);
       for (const slug of slugs) await checkCase(page, slug);
       assert.deepEqual(errors, []);
-      console.log(`PASS ${width}px: 11 cases, titles/tags, filters, metadata, accessible images, focus, overflow, home title`);
+      console.log(`PASS ${width}px: 3 public cases, protected full list, homepage scroll, titles/tags, metadata, accessible images, focus, overflow, home title`);
       await page.close();
     }
   } finally {

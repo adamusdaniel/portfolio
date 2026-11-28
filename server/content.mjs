@@ -1,4 +1,4 @@
-const publicSlugs = new Set(['bezkartek','buchfix','gratefulme','krainazdrowia','loyalty','newsletters','niewidomi','swissprive','ticketly','traininfo','tauron-search']);
+const publicSlugs = new Set(['buchfix','loyalty','niewidomi']);
 export function validateContent(data) {
   if (!data || !Array.isArray(data.cards) || !data.cases || !data.img || typeof data.cases!=='object' || typeof data.img!=='object') throw new Error('Wymagane cards, cases i img.');
   const privateImage = value => {
@@ -9,7 +9,13 @@ export function validateContent(data) {
   for (const c of data.cards) {
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(c.slug) || publicSlugs.has(c.slug) || !Object.hasOwn(data.cases,c.slug)) throw new Error('Nieprawidłowa lub publiczna nazwa projektu.');
     const value=data.cases[c.slug];
-    privateImage(c.thumb);
+    if(c.cover==='typographic'){if(c.thumb) throw new Error('Okładka tekstowa nie może zawierać grafiki.');}
+    else privateImage(c.thumb);
+    if(c.coverLabel!==undefined && (typeof c.coverLabel!=='string' || !c.coverLabel.trim() || c.coverLabel.length>120)) throw new Error('Nieprawidłowy napis okładki.');
+    if(value.chapters!==undefined) {
+      if(value.type!=='long' || !Array.isArray(value.chapters) || value.chapters.length>12 || value.chapters.some(ch=>!ch || !/^[a-z][a-z0-9-]*$/.test(ch.id||'') || typeof ch.label!=='string' || !ch.label.trim() || !value.blocks?.some(b=>b.t==='h' && b.id===ch.id))) throw new Error('Rozdziały muszą wskazywać istniejące nagłówki.');
+      if(new Set(value.chapters.map(ch=>ch.id)).size!==value.chapters.length) throw new Error('Nazwy techniczne rozdziałów muszą być unikalne.');
+    }
     if(value.hero) privateImage(value.hero);
     if(Array.isArray(value.gallery)) value.gallery.forEach(privateImage);
     for(const block of [...(value.blocks || []),...(value.description || [])]) if(block.t==='img') privateImage(block.v);
@@ -25,7 +31,14 @@ export function validateContent(data) {
     else if(value && typeof value==='object') Object.values(value).forEach(walk);
     else if(typeof value==='string') {
       if(value.startsWith('private/') && !Object.hasOwn(data.img,value)) throw new Error('Brak prywatnej grafiki.');
-      if (/data:image|<img|<iframe|<script|<video|<audio|<source|<object|<embed|on\w+\s*=|url\s*\(/i.test(value)) throw new Error('Użyj obrazów z img, bez osadzonego kodu lub mediów w HTML.');
+      // Legacy persona portraits may remain inline, but only at protected,
+      // explicitly declared image URLs and with plain alt text.
+      const checked=value.replace(/<img src="(\/api\/private\/images\/[a-f0-9]{64})" alt="[^"<>]*">/g,tag=>{
+        const url=tag.match(/src="([^"]+)"/)[1];
+        if(!Object.values(data.img).includes(url)) throw new Error('Brak prywatnej grafiki osadzonej.');
+        return '';
+      });
+      if (/data:image|<img|<iframe|<script|<video|<audio|<source|<object|<embed|on\w+\s*=|url\s*\(/i.test(checked)) throw new Error('Użyj obrazów z img, bez osadzonego kodu lub mediów w HTML.');
     }
   }
   walk(data.cards); walk(data.cases);
