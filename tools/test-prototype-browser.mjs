@@ -28,13 +28,14 @@ try{
  });
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='https://localhost:'+server.address().port;
  browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});
- let ctx=await browser.newContext({ignoreHTTPSErrors:true});const requests=[];let page=await ctx.newPage();page.on('request',r=>requests.push(r.url()));await page.route('https://fonts.googleapis.com/**',r=>r.abort());
+ let ctx=await browser.newContext({ignoreHTTPSErrors:true});const requests=[];let page=await ctx.newPage();page.setDefaultTimeout(15000);page.on('request',r=>requests.push(r.url()));await page.route('https://fonts.googleapis.com/**',r=>r.abort());
  assert.equal((await ctx.request.get(base+url)).status(),401);
  assert.equal((await ctx.request.post(base+'/api/access/login',{headers:{Origin:base},data:{password:grant.password}})).status(),200);
  const raw=await(await ctx.request.get(base+url)).body();assert.equal(createHash('sha256').update(raw).digest('hex'),createHash('sha256').update(gunzipSync(packed)).digest('hex'));
  for(const width of (process.env.PROTOTYPE_VIEWPORT?[Number(process.env.PROTOTYPE_VIEWPORT)]:[375,768,1440])){
-  await ctx.close();ctx=await browser.newContext({ignoreHTTPSErrors:true,viewport:{width,height:Number(process.env.PROTOTYPE_HEIGHT)||950}});assert.equal((await ctx.request.post(base+'/api/access/login',{headers:{Origin:base},data:{password:grant.password}})).status(),200);page=await ctx.newPage();page.on('request',r=>requests.push(r.url()));await page.route('https://fonts.googleapis.com/**',r=>r.abort());
-  await page.goto(base+'/#private/prototype-fixture');await page.waitForLoadState('networkidle');await page.locator('[data-prototype-launch]').click();
+  await ctx.close();ctx=await browser.newContext({ignoreHTTPSErrors:true,viewport:{width,height:Number(process.env.PROTOTYPE_HEIGHT)||950}});assert.equal((await ctx.request.post(base+'/api/access/login',{headers:{Origin:base},data:{password:grant.password}})).status(),200);page=await ctx.newPage();page.setDefaultTimeout(15000);page.on('request',r=>requests.push(r.url()));await page.route('https://fonts.googleapis.com/**',r=>r.abort());
+  await page.goto(base+'/#private/prototype-fixture');await page.waitForLoadState('networkidle');
+  await page.locator('[data-prototype] iframe').evaluate(el=>window.scrollTo({top:el.getBoundingClientRect().top+scrollY-120,behavior:'instant'}));
   const frame=page.frameLocator('[data-prototype] iframe');await frame.locator('button').first().waitFor();
   const child=page.frames().find(f=>f.parentFrame()===page.mainFrame());
   await child.evaluate(()=>document.fonts.ready.then(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))));
@@ -58,10 +59,11 @@ try{
   }
   await page.locator('[data-prototype-restart]').click();
   if(actual)await frame.getByRole('button',{name:'Jestem klientem',exact:true}).waitFor();else await frame.locator('#count').filter({hasText:'0'}).waitFor();
-  if(width===1440)await page.keyboard.press('Escape');else await page.locator('[data-prototype-close]').click();assert(await page.locator('[data-prototype] iframe').isHidden());assert.equal(await page.locator('[data-prototype] iframe').getAttribute('srcdoc'),null);
-  assert(!await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth));console.log('PASS '+width+'px: launch, interactions, restart/close, isolation, no prototype network calls or overflow.');
+  assert(await page.locator('[data-prototype] iframe').isVisible());
+  assert.equal(await page.locator('[data-prototype-launch]').count(),0);
+  assert(!await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth));console.log('PASS '+width+'px: automatic inline loading, interactions, restart, fullscreen, isolation and no overflow.');
  }
- await page.locator('[data-prototype-launch]').click();await page.frameLocator('[data-prototype] iframe').locator('button').first().waitFor();
+ await page.frameLocator('[data-prototype] iframe').locator('button').first().waitFor();
  await s.request(`owner/grants/${grant.grant.id}/revoke`,{cookie:owner,data:{version:grant.grant.version}});await page.evaluate(()=>window.dispatchEvent(new Event('focus')));await page.locator('#moreLocked').waitFor();assert.equal(await page.locator('[data-prototype] iframe').count(),0);assert.equal((await ctx.request.get(base+url)).status(),401);
  console.log('PASS revocation removes a running prototype and denies its direct URL.');
  const admin=await browser.newContext({ignoreHTTPSErrors:true});assert.equal((await admin.request.post(base+'/api/owner/login',{headers:{Origin:base},data:{password:s.password}})).status(),200);

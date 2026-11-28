@@ -57,3 +57,5 @@ Private text-first cases may use `cover: "typographic"` and optional `coverLabel
 Private repository synchronization uses `server/sync.mjs` (GitHub Actions OIDC), generic templates in `tools/private-repo/`, and owner-authenticated ZIP export in `owner/repository.js`. Only `adamusdaniel/portfolio-private` with visibility Private and branch v2 may publish. No long-lived publishing secret is required. Templates copied to the owner static directory contain no project data. Private content stays in its separate private repository and Netlify Blobs. See the private-access guide for activation and editing.
 
 Private executable prototypes use the structured `prototype` block, protected gzip HTML artifacts, and a sandboxed iframe. Generic support is in `server/prototypes.mjs`; actual application source and compiled assets must remain outside this public repository. See the private-access guide for limits, build and verification.
+
+Private prototypes load automatically inline when the authenticated case opens, without moving focus or opening a modal. Restart and fullscreen controls remain available. Leaving the case or losing access clears the embedded document.
