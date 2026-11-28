@@ -153,3 +153,15 @@ Workflow używa `contents: read` i `id-token: write`; checkout jest przypięty d
 ### Kolejność All projects
 
 W prywatnym repozytorium plik `order.json` ma obiekt z listami `first` (początek) i `last` (koniec). Wartości to nazwy techniczne `slug`, także publicznych projektów. Pozostałe i przyszłe projekty są wyświetlane pomiędzy nimi, stabilnie w kolejności danych. Publikator przesyła tę konfigurację wraz z treścią. Import bez konfiguracji zachowuje ostatni zapis. Eksport ZIP właściciela zawiera aktualny `order.json`. Kolejność jest pobierana dopiero po autoryzacji, a strona główna pozostaje niezależna.
+
+### Prywatne prototypy interaktywne
+
+Case study może zawierać blok `{"t":"prototype","v":"nazwa-prototypu","title":"Tytuł","description":"Instrukcja"}`. Pole `prototypes` w jego prywatnym `project.json` mapuje nazwę na lokalny plik samodzielnego HTML gzip. Przykładowa struktura źródeł to `prototypes/nazwa/` z `package.json`, źródłami i poleceniem `npm run build`, które tworzy `dist/index.html.gz`. Publikator w GitHub Actions automatycznie buduje brakujące pakiety; lokalne `--check` wymaga wcześniejszego zbudowania artefaktu. Plik ma limit 3 MB gzip i 8 MB po rozpakowaniu. Gzip nie zmienia jakości osadzonych obrazów. Oryginalne źródła pozostają wyłącznie w prywatnym repozytorium, poza publicznym deployem.
+
+Prototyp pobierany jest dopiero po kliknięciu Launch prototype. Serwer sprawdza aktualną sesję odbiorcy, datę, cofnięcie i wersję dostępu, również dla bezpośredniego adresu. Odpowiedź ma no-store. W portfolio prototyp otwiera się w dużym oknie dialogowym i działa w iframe `sandbox="allow-scripts"`, bez allow-same-origin. Wymuszona polityka CSP blokuje połączenia sieciowe, formularze i zewnętrzne zasoby; obrazy i fonty muszą być osadzone w pakiecie. Prototyp nie ma dostępu do dokumentu, ciasteczek ani sesji panelu właściciela. Restart ponownie sprawdza dostęp. Rodzic usuwa działający iframe po wykryciu wygaśnięcia lub cofnięcia dostępu. Pobranych wcześniej kopii nie można wycofać.
+
+Wgrywanie wymaga sesji właściciela albo istniejącej tożsamości OIDC publikatora; `/api/sync/prototypes` nie daje dostępu do odczytu ani zarządzania odbiorcami. Eksport ZIP z panelu zawiera uruchamialną skompresowaną kopię prototypu. Nie zawiera oryginalnych źródeł TSX — do dalszej edycji zachowaj repozytorium Git.
+
+Prototypy są demonstracjami, nie usługami produkcyjnymi. Przed publikacją sprawdź kod, treści i rzeczywisty zakres działania; nie sugeruj działania formularzy lub integracji, które są tylko obrazami. Nie dodajemy nowego hostingu ani płatnej usługi. Uruchamianie zużywa dotychczasowy transfer i Functions Netlify, a budowanie — dostępny limit GitHub Actions.
+
+Test przeglądarkowy generyczny: `node tools/test-prototype-browser.mjs`. Z prawdziwym skompilowanym prototypem poza publicznym repozytorium: ustaw `PRIVATE_PROTOTYPE_FILE` na jego plik `.html.gz`. Test nie publikuje danych na koncie Netlify.

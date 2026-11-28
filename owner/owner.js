@@ -154,6 +154,11 @@
       $('notice').textContent='Wgrywanie obrazu: '+key;
       data.img[key]=(await api('images',{base64:m[1]})).url;
     }
+    for(const [key,value] of Object.entries(data.prototypes||{})){
+      const match=typeof value==='string'&&value.match(/^data:application\/gzip;base64,([A-Za-z0-9+/]+=*)$/);
+      if(!match)throw Error('Nieprawidłowy pakiet prototypu.');
+      $('notice').textContent='Wgrywanie prototypu…';data.prototypes[key]=(await api('prototypes',{base64:match[1]})).url;
+    }
     await api(data.headerUpdates?'content/headers':'content/import',data); await loadProjects(); $('bundle').value='';$('bundleText').value='';
     $('notice').textContent='Projekty wgrane. Sprawdź sekcję All projects przy użyciu aktywnego hasła.';
   });});

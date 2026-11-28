@@ -21,3 +21,9 @@ Pierwsza synchronizacja może trwać dłużej: przesyła wszystkie grafiki. Nie 
 ## Kolejność listy
 
 Plik `order.json` określa kolejność w odblokowanym All projects, łącznie z publicznymi projektami. Lista `first` ustawia początek, `last` rezerwuje koniec. Pozostałe i nowe projekty trafiają pomiędzy te listy. Wpisuj istniejące nazwy techniczne projektów (`slug`), bez powtórzeń. Brak tego pliku zachowuje wcześniej opublikowaną kolejność. Strona główna zachowuje swoją niezależną kolejność.
+
+## Interaktywne prototypy
+
+Pole `prototypes` w `project.json` mapuje nazwę prototypu na lokalny plik `.html.gz`. W `case.blocks` blok `t: "prototype"` odwołuje się do tej nazwy przez `v`, z tytułem i instrukcją. Jeśli w repozytorium jest `prototypes/<nazwa>/package.json`, GitHub Actions automatycznie wykona `npm ci --ignore-scripts` i `npm run build`, aby utworzyć `dist/index.html.gz`. Nie dodawaj `node_modules` ani `dist` do Git.
+
+Prototyp jest prywatną, samodzielną demonstracją: osadzone obrazy/fonty, bez zewnętrznych połączeń i wysyłania formularzy. Limit 3 MB gzip / 8 MB HTML. Eksport z panelu zawiera wersję uruchamialną, a nie oryginalne źródła — zachowaj je w Git do dalszej edycji.

@@ -22,7 +22,7 @@
   }
   function show(name,hash){
     cancelAnchorScroll();
-    if(name!=='case') closeLb();
+    if(name!=='case'){closeLb();closePrototypes();}
     if(name!=='case') document.title=(name==='all'?'Projects':name==='more'?'All projects':'Product Designer')+' · Daniel Adamus';
     for(var k in views) views[k].classList.toggle('is-on',k===name);
     if(name==='all'||name==='more'){ jumpTop(); if(name==='all') popIn(); }
@@ -89,6 +89,7 @@
       if(b.t==='ul') return '<ul>'+b.v.map(function(i){return '<li>'+i+'</li>'}).join('')+'</ul>';
       if(b.t==='ol') return '<ol'+(b.style==='steps'?' class="x-steps"':'')+'>'+b.v.map(function(i){return '<li>'+i+'</li>'}).join('')+'</ol>';
       if(b.t==='html') return '<div class="x">'+b.v+'</div>';
+      if(b.t==='prototype') return '<section class="case-prototype" data-prototype="'+esc(b.v)+'"><h2>'+esc(b.title)+'</h2>'+(b.description?'<p>'+esc(b.description)+'</p>':'')+'<button type="button" class="btn" data-prototype-launch><span>Launch prototype</span></button><dialog class="prototype-dialog" aria-label="'+esc(b.title)+'"><div class="prototype-actions"><strong>'+esc(b.title)+'</strong><button type="button" class="btn ghost" data-prototype-restart><span>Restart</span></button><button type="button" class="btn ghost" data-prototype-fullscreen><span>Fullscreen</span></button><button type="button" class="btn ghost" data-prototype-close><span>Close</span></button></div><iframe title="'+esc(b.title)+'" sandbox="allow-scripts" allow="fullscreen" referrerpolicy="no-referrer" hidden></iframe></dialog></section>';
       if(b.t==='img') return caseFigure(b,false);
       return '';
     })();
@@ -156,7 +157,9 @@
   document.getElementById('lbN').addEventListener('click',function(){ LB.i=(LB.i+1)%LB.list.length; showLb(); });
   document.getElementById('lb').addEventListener('click',function(e){ if(e.target===this) closeLb(); });
   document.addEventListener('keydown',function(e){ if(!document.getElementById('lb').classList.contains('is-on')) return; if(e.key==='Escape') closeLb(); if(e.key==='ArrowRight') document.getElementById('lbN').click(); if(e.key==='ArrowLeft') document.getElementById('lbP').click(); });
+  function closePrototypes(){document.querySelectorAll('.prototype-dialog[open]').forEach(function(dialog){dialog.close();});}
   function renderCase(slug){
+    closePrototypes();
     closeLb();
     var c=CASES[slug], root=document.getElementById('caseRoot');
     root.classList.toggle('tauron-case',slug==='tauron-search');
@@ -201,6 +204,27 @@
     if(RO) root.querySelectorAll('.card').forEach(function(card){RO.unobserve(card);});
     root.innerHTML=body+nav;
     root.querySelectorAll('[data-case-anchor]').forEach(function(button){button.addEventListener('click',function(){var heading=root.querySelector('#'+button.dataset.caseAnchor);if(heading)scrollToSection(heading,true);});});
+    root.querySelectorAll('[data-prototype]').forEach(function(host){
+      var dialog=host.querySelector('dialog'),frame=host.querySelector('iframe'),launch=host.querySelector('[data-prototype-launch]'),serial=0;
+      var url=VAULT.prototypes[host.dataset.prototype],notice=document.createElement('p');notice.setAttribute('role','status');dialog.insertBefore(notice,frame);
+      async function start(){
+        if(launch.disabled)return;var request=++serial,generation=VAULT.generation;launch.disabled=true;frame.hidden=true;if(!dialog.open)dialog.showModal();window.addEventListener('message',onMessage);notice.textContent='Loading prototype…';
+        try{
+          if(!/^\/api\/private\/prototypes\/[a-f0-9]{64}$/.test(url||''))throw Error('Prototype unavailable.');
+          var response=await fetch(url,{credentials:'same-origin',cache:'no-store'});if(!response.ok)throw Error('Could not load the prototype. Check your access and try again.');
+          var html=await response.text();if(request!==serial||generation!==VAULT.generation||!VAULT.open||!dialog.open||!frame.isConnected)return;
+          var policy="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'";
+          var next=frame.cloneNode(false);next.removeAttribute('srcdoc');next.removeAttribute('src');next.hidden=true;await new Promise(function(resolve,reject){var timer=setTimeout(function(){next.onload=null;reject(Error('Prototype loading timed out. Please try again.'));},15000);next.onload=function(){clearTimeout(timer);next.onload=null;resolve();};var bridgeScript='<script>addEventListener("keydown",function(event){if(event.key==="Escape")parent.postMessage({type:"portfolio-prototype-close"},"*");});<\/script>';next.srcdoc=html.replace(/^\s*<!doctype html>/i,function(doctype){return doctype+'<meta http-equiv="Content-Security-Policy" content="'+policy+'">'+bridgeScript;});frame.replaceWith(next);frame=next;});if(request!==serial||generation!==VAULT.generation||!VAULT.open||!dialog.open||!frame.isConnected)return;frame.hidden=false;notice.textContent='';frame.focus();
+        }catch(error){if(request===serial&&host.isConnected)notice.textContent=error.message;}
+        finally{launch.disabled=false;}
+      }
+      launch.addEventListener('click',start);host.querySelector('[data-prototype-restart]').addEventListener('click',start);
+      host.querySelector('[data-prototype-fullscreen]').addEventListener('click',function(){if(frame.requestFullscreen)frame.requestFullscreen().catch(function(){});});
+      function onMessage(event){if(event.source===frame.contentWindow&&event.origin==='null'&&event.data?.type==='portfolio-prototype-close'&&dialog.open){dialog.close();reset();}}
+      function reset(){window.removeEventListener('message',onMessage);serial++;frame.removeAttribute('srcdoc');frame.hidden=true;launch.disabled=false;notice.textContent='';if(host.isConnected)launch.focus();}
+      host.querySelector('[data-prototype-close]').addEventListener('click',function(){dialog.close();reset();});
+      dialog.addEventListener('cancel',function(event){event.preventDefault();dialog.close();reset();});dialog.addEventListener('close',reset);
+    });
     watchOutlines(root);
     SP=null;
     var sm=document.querySelectorAll('#spM img'), left=sm.length;
@@ -251,7 +275,7 @@
   window.addEventListener('resize',function(){ splitLayout(); });
 
   /* Server-authorized private projects. Passwords and keys never enter storage. */
-  var VAULT={open:false, after:null, cards:[], images:[], media:[], order:{first:[],last:[]}, generation:0};
+  var VAULT={open:false, after:null, cards:[], images:[], media:[], order:{first:[],last:[]}, prototypes:{}, generation:0};
   try { sessionStorage.removeItem('adVault'); } catch (_) {}
   async function privateApi(path, data){
     var response=await fetch('/api/'+path,{method:data?'POST':'GET',credentials:'same-origin',cache:'no-store',headers:data?{'Content-Type':'application/json'}:{},body:data?JSON.stringify(data):undefined});
@@ -269,6 +293,7 @@
     VAULT.media=Object.keys(data.media||{});
     VAULT.images=Object.keys(data.img);
     VAULT.cards=data.cards.map(function(c){ c.private=true; return c; });
+    VAULT.prototypes=data.prototypes||{};
     VAULT.order=data.order||{first:[],last:[]};
     VAULT.open=true;
   }
@@ -288,7 +313,7 @@
     else setTimeout(function(){ var i=document.getElementById('lockPass'); if(i && innerWidth>640 && views.more.classList.contains('is-on')) i.focus(); },50);
   }
   function clearVault(message){
-    VAULT.generation++;
+    closePrototypes();VAULT.generation++;
     Object.keys(CASES).forEach(function(k){ if(CASES[k].private) delete CASES[k]; });
     VAULT.images.forEach(function(k){ delete IMG[k]; });
     VAULT.media.forEach(function(k){ delete PORTFOLIO_PROJECTS.media[k]; });
@@ -298,7 +323,7 @@
     document.getElementById('lbC').textContent='';
     document.getElementById('more-grid').replaceChildren();
     if(wasPrivate){ document.getElementById('caseRoot').replaceChildren(); SP=null; }
-    VAULT.open=false; VAULT.order={first:[],last:[]}; VAULT.cards=[]; VAULT.images=[]; VAULT.media=[]; VAULT.after=null;
+    VAULT.open=false; VAULT.prototypes={}; VAULT.order={first:[],last:[]}; VAULT.cards=[]; VAULT.images=[]; VAULT.media=[]; VAULT.after=null;
     document.getElementById('lockPass').value='';
     document.getElementById('lockErr').textContent=message||'';
     if(wasPrivate) location.hash='#more-projects';

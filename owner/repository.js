@@ -45,6 +45,13 @@
     if(data.media?.[key])project.media[key]=data.media[key];
     if(!written.has(filename)){files.push(['projects/'+slug+'/'+filename,image.bytes]);written.add(filename);}
    }
+   const protoRefs=new Set();for(const block of [...(project.case.blocks||[]),...(project.case.description||[])])if(block.t==='prototype')protoRefs.add(block.v);
+   if(protoRefs.size)project.prototypes={};
+   for(const key of protoRefs){
+    const url=data.prototypes?.[key];if(!/^\/api\/private\/prototypes\/[a-f0-9]{64}$/.test(url||'')||!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(key))throw Error('Nieprawidłowy prototyp.');
+    const response=await fetch(url.replace('/api/private/','/api/owner/'),{cache:'no-store'});if(!response.ok)throw Error('Nie można pobrać prototypu.');
+    const filename='prototypes/'+key+'.html.gz';files.push(['projects/'+slug+'/'+filename,new Uint8Array(await response.arrayBuffer())]);project.prototypes[key]=filename;
+   }
    files.push(['projects/'+slug+'/project.json',JSON.stringify(project,null,2)+'\n']);
   }
   if(!data.cards.length)throw Error('Brak prywatnych projektów do pobrania.');

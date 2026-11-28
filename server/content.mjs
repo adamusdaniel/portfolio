@@ -25,6 +25,9 @@ export function validateContent(data) {
     if(value.hero) privateImage(value.hero);
     if(Array.isArray(value.gallery)) value.gallery.forEach(privateImage);
     for(const block of [...(value.blocks || []),...(value.description || [])]) if(block.t==='img') privateImage(block.v);
+    for(const block of [...(value.blocks||[]),...(value.description||[])])if(block.t==='prototype'){
+      if(typeof block.v!=='string'||!Object.hasOwn(data.prototypes||{},block.v)||typeof block.title!=='string'||!block.title.trim())throw Error('Brak prototypu lub jego tytułu.');
+    }
     if (!c.title || !c.desc || !Array.isArray(c.tags) || !value.title || !Array.isArray(value.details) || !['long','showcase'].includes(value.type)) throw new Error('Niekompletna karta lub projekt.');
     if (value.type==='long' && !Array.isArray(value.blocks)) throw new Error('Brak blocks.');
     if (value.type==='showcase' && (!value.hero || !Array.isArray(value.gallery) || !value.gallery.length || !Array.isArray(value.description))) throw new Error('Brak hero, gallery lub description.');
@@ -32,6 +35,8 @@ export function validateContent(data) {
   for (const [key,value] of Object.entries(data.img)) {
     if (!key.startsWith('private/') || !/^\/api\/private\/images\/[a-f0-9]{64}$/.test(value)) throw new Error('Grafiki muszą korzystać z chronionego API.');
   }
+  if(data.prototypes!==undefined && (!data.prototypes || typeof data.prototypes!=='object' || Array.isArray(data.prototypes)))throw Error('Nieprawidłowe prototypy.');
+  for(const [key,value] of Object.entries(data.prototypes||{}))if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(key)||typeof value!=='string'||!/^\/api\/private\/prototypes\/[a-f0-9]{64}$/.test(value))throw Error('Prototypy muszą korzystać z chronionego API.');
   function walk(value) {
     if (Array.isArray(value)) value.forEach(walk);
     else if(value && typeof value==='object') Object.values(value).forEach(walk);
