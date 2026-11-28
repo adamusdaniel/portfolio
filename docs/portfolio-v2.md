@@ -59,3 +59,5 @@ Private repository synchronization uses `server/sync.mjs` (GitHub Actions OIDC),
 Private executable prototypes use the structured `prototype` block, protected gzip HTML artifacts, and a sandboxed iframe. Generic support is in `server/prototypes.mjs`; actual application source and compiled assets must remain outside this public repository. See the private-access guide for limits, build and verification.
 
 Private prototypes load automatically inline when the authenticated case opens, without moving focus or opening a modal. Restart and fullscreen controls remain available. Leaving the case or losing access clears the embedded document.
+
+Prototype descriptions support escaped `**bold**` emphasis. The isolated player cancels anchor navigation and form submissions so fragment links cannot load the portfolio inside the prototype. Application-specific device frames and retained search state belong in the private prototype source.
