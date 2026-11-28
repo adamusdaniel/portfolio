@@ -195,7 +195,7 @@
         '<div class="split-col"><div class="split-in split-text" id="spT">'+(rest.length?'<div class="case-body">'+blocks(rest)+'</div>':'')+'</div></div>'+
         '</div></div></div>';
     }
-    var pool=isPriv?VAULT.cards:ORDER;
+    var pool=isPriv?orderedProjects(VAULT.cards):ORDER;
     var more=pool.filter(function(card){return card.slug!==slug;}).slice(0,3);
     var nav='<div class="case-more"><h2 class="section-title">More projects</h2><div class="grid">'+projectGrid(more)+'</div></div>';
     if(RO) root.querySelectorAll('.card').forEach(function(card){RO.unobserve(card);});
@@ -251,7 +251,7 @@
   window.addEventListener('resize',function(){ splitLayout(); });
 
   /* Server-authorized private projects. Passwords and keys never enter storage. */
-  var VAULT={open:false, after:null, cards:[], images:[], media:[], generation:0};
+  var VAULT={open:false, after:null, cards:[], images:[], media:[], order:{first:[],last:[]}, generation:0};
   try { sessionStorage.removeItem('adVault'); } catch (_) {}
   async function privateApi(path, data){
     var response=await fetch('/api/'+path,{method:data?'POST':'GET',credentials:'same-origin',cache:'no-store',headers:data?{'Content-Type':'application/json'}:{},body:data?JSON.stringify(data):undefined});
@@ -269,14 +269,20 @@
     VAULT.media=Object.keys(data.media||{});
     VAULT.images=Object.keys(data.img);
     VAULT.cards=data.cards.map(function(c){ c.private=true; return c; });
+    VAULT.order=data.order||{first:[],last:[]};
     VAULT.open=true;
+  }
+  function orderedProjects(cards){
+    var first=VAULT.order.first||[],last=VAULT.order.last||[];
+    function rank(slug){var head=first.indexOf(slug),tail=last.indexOf(slug);return head>=0?head:tail>=0?first.length+1+tail:first.length;}
+    return cards.slice().sort(function(a,b){return rank(a.slug)-rank(b.slug);});
   }
   function renderMore(){
     document.getElementById('moreLocked').hidden=VAULT.open;
     document.getElementById('moreOpen').hidden=!VAULT.open;
     if(VAULT.open){
       document.querySelectorAll('#filtersMore button').forEach(function(b){ b.classList.toggle('is-on',b.dataset.f==='all'); b.setAttribute('aria-pressed',String(b.dataset.f==='all')); });
-      document.getElementById('more-grid').innerHTML=projectGrid(ORDER.concat(VAULT.cards));
+      document.getElementById('more-grid').innerHTML=projectGrid(orderedProjects(ORDER.concat(VAULT.cards)));
       watchOutlines(document.getElementById('more-grid'));
     }
     else setTimeout(function(){ var i=document.getElementById('lockPass'); if(i && innerWidth>640 && views.more.classList.contains('is-on')) i.focus(); },50);
@@ -292,7 +298,7 @@
     document.getElementById('lbC').textContent='';
     document.getElementById('more-grid').replaceChildren();
     if(wasPrivate){ document.getElementById('caseRoot').replaceChildren(); SP=null; }
-    VAULT.open=false; VAULT.cards=[]; VAULT.images=[]; VAULT.media=[]; VAULT.after=null;
+    VAULT.open=false; VAULT.order={first:[],last:[]}; VAULT.cards=[]; VAULT.images=[]; VAULT.media=[]; VAULT.after=null;
     document.getElementById('lockPass').value='';
     document.getElementById('lockErr').textContent=message||'';
     if(wasPrivate) location.hash='#more-projects';

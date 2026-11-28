@@ -15,6 +15,15 @@ AUDIENCE = 'portfolio-private-sync'
 def sources(root):
     root = pathlib.Path(root).resolve()
     result = {'cards': [], 'cases': {}, 'img': {}, 'media': {}}
+    order_file = root / 'order.json'
+    if order_file.exists():
+        order = json.loads(order_file.read_text(encoding='utf8'))
+        if not isinstance(order, dict) or not isinstance(order.get('first'), list) or not isinstance(order.get('last'), list):
+            raise ValueError('Order requires first and last lists')
+        ids = order['first'] + order['last']
+        if len(ids) > 200 or any(not isinstance(item, str) or not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', item) for item in ids) or len(set(ids)) != len(ids):
+            raise ValueError('Invalid or duplicate project order')
+        result['order'] = order
     inline_images = {}
     images = {}
     for source in sorted((root / 'projects').glob('*/project.json')):

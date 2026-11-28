@@ -117,7 +117,7 @@ export function createAccess({store, env, now = Date.now, archive, verifySync = 
         if(req.method==='GET' && path==='/api/owner/content') {
           const uploaded=await store.get('content-current',{type:'json'}) || {cards:[],cases:{},img:{},media:{}};
           const existing=archive?await archive.content():{cards:[],cases:{},img:{},media:{}};
-          return json({cards:[...existing.cards.filter(card=>!uploaded.cards.some(c=>c.slug===card.slug)),...uploaded.cards],cases:{...existing.cases,...uploaded.cases},img:{...existing.img,...uploaded.img},media:{...existing.media,...uploaded.media}});
+          return json({cards:[...existing.cards.filter(card=>!uploaded.cards.some(c=>c.slug===card.slug)),...uploaded.cards],cases:{...existing.cases,...uploaded.cases},img:{...existing.img,...uploaded.img},media:{...existing.media,...uploaded.media},...(uploaded.order?{order:uploaded.order}:{})});
         }
         if(req.method==='GET' && path==='/api/owner/projects') {
           const uploaded=await store.get('content-current',{type:'json'});
@@ -169,7 +169,7 @@ export function createAccess({store, env, now = Date.now, archive, verifySync = 
             if(current && !current.etag) fail(503,'Nie można bezpiecznie zapisać zmiany.');
             const previous=current?.data || {cards:[],cases:{},img:{},media:{}};
             const ids=new Set(data.cards.map(card=>card.slug));
-            const merged={cards:[...previous.cards.filter(card=>!ids.has(card.slug)),...data.cards],cases:{...previous.cases,...data.cases},img:{...previous.img,...data.img},media:{...previous.media,...data.media}};
+            const merged={cards:[...previous.cards.filter(card=>!ids.has(card.slug)),...data.cards],cases:{...previous.cases,...data.cases},img:{...previous.img,...data.img},media:{...previous.media,...data.media},...(data.order!==undefined?{order:data.order}:previous.order?{order:previous.order}:{})};
             if(JSON.stringify(merged).length>2000000) fail(413,'Łączny tekst projektów przekracza limit 2 MB.');
             const result=await store.setJSON('content-current',merged,current?{onlyIfMatch:current.etag}:{onlyIfNew:true});
             if(!result.modified) fail(409,'Projekty zmieniły się podczas importu. Wgraj pakiet ponownie.');
@@ -235,7 +235,7 @@ export function createAccess({store, env, now = Date.now, archive, verifySync = 
         const data = await store.get('content-current',{type:'json'});
         const existing=archive ? await archive.content() : {cards:[],cases:{},img:{},media:{}};
         const uploaded=data || {cards:[],cases:{},img:{},media:{}};
-        return json({cards:[...existing.cards.filter(card=>!uploaded.cards.some(c=>c.slug===card.slug)),...uploaded.cards],cases:{...existing.cases,...uploaded.cases},img:{...existing.img,...uploaded.img},media:{...existing.media,...uploaded.media}});
+        return json({cards:[...existing.cards.filter(card=>!uploaded.cards.some(c=>c.slug===card.slug)),...uploaded.cards],cases:{...existing.cases,...uploaded.cases},img:{...existing.img,...uploaded.img},media:{...existing.media,...uploaded.media},...(uploaded.order?{order:uploaded.order}:{})});
       }
       const asset = path.match(/^\/api\/private\/images\/([a-f0-9]{64})$/);
       if (req.method === 'GET' && asset) {

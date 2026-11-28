@@ -20,6 +20,7 @@
   const data=await api('content'),files=[],cache=new Map();
   const templates=[['publish.py','publish.py'],['publish-workflow.yml','.github/workflows/publish.yml'],['README.md','README.md'],['gitignore.txt','.gitignore']];
   for(const [source,target] of templates){const r=await fetch('/owner/repository/'+source,{cache:'no-store'});if(!r.ok)throw Error('Nie można pobrać plików synchronizacji.');files.push([target,await r.text()]);}
+  if(data.order)files.push(['order.json',JSON.stringify(data.order,null,2)+'\n']);
   for(let index=0;index<data.cards.length;index++){
    const card=data.cards[index],slug=card.slug;
    if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug))throw Error('Nieprawidłowa nazwa projektu.');

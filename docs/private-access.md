@@ -149,3 +149,7 @@ GitHub Actions uzyskuje krótkotrwały token OIDC i wysyła go w nagłówku Auth
 Endpointy `/api/sync/images` i `/api/sync/content` pozwalają wyłącznie wgrywać obrazy i aktualizować prywatną treść. Nie przyznają sesji czytelnikowi ani dostępu do haseł i rekordów odbiorców. Bieżące API treści i obrazów nadal wymaga sesji odbiorcy; eksport i podglądy właściciela wymagają jego osobnej sesji.
 
 Workflow używa `contents: read` i `id-token: write`; checkout jest przypięty do pełnego SHA i nie zapisuje poświadczeń w Git. Nie uruchamia npm ani kodu pobieranego z publicznego repozytorium. Nie tworzymy nowego hostingu ani płatnej usługi. GitHub Actions zużywa limit dostępny w planie konta (sprawdź GitHub → Settings → Billing and licensing / Budgets and alerts). Nie ustawiaj płatnego budżetu. Limity Netlify Functions, transferu i magazynu nadal obowiązują. Push treści nie wymaga nowego deployu publicznej strony.
+
+### Kolejność All projects
+
+W prywatnym repozytorium plik `order.json` ma obiekt z listami `first` (początek) i `last` (koniec). Wartości to nazwy techniczne `slug`, także publicznych projektów. Pozostałe i przyszłe projekty są wyświetlane pomiędzy nimi, stabilnie w kolejności danych. Publikator przesyła tę konfigurację wraz z treścią. Import bez konfiguracji zachowuje ostatni zapis. Eksport ZIP właściciela zawiera aktualny `order.json`. Kolejność jest pobierana dopiero po autoryzacji, a strona główna pozostaje niezależna.

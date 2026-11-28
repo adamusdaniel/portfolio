@@ -1,6 +1,12 @@
 const publicSlugs = new Set(['buchfix','loyalty','niewidomi']);
 export function validateContent(data) {
   if (!data || !Array.isArray(data.cards) || !data.cases || !data.img || typeof data.cases!=='object' || typeof data.img!=='object') throw new Error('Wymagane cards, cases i img.');
+  if(data.order!==undefined){
+    const order=data.order;
+    if(!order || typeof order!=='object' || !Array.isArray(order.first) || !Array.isArray(order.last)) throw new Error('Kolejność wymaga list first i last.');
+    const ids=[...order.first,...order.last];
+    if(ids.length>200 || ids.some(id=>typeof id!=='string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) || new Set(ids).size!==ids.length) throw new Error('Nieprawidłowa lub powtórzona nazwa w kolejności.');
+  }
   const privateImage = value => {
     if(typeof value!=='string' || !value.startsWith('private/') || !Object.hasOwn(data.img,value)) throw new Error('Każdy obraz musi należeć do prywatnego pakietu.');
   };
