@@ -89,6 +89,8 @@ try{
   assert.equal(remoteLoads,1);assert.deepEqual(await page.locator('[data-prototype] iframe').evaluate(el=>[el.clientWidth,el.clientHeight]),[357,812]);
   assert.equal(await page.locator('[data-prototype] iframe').getAttribute('sandbox'),'allow-scripts allow-same-origin');
   const child=page.frames().find(f=>f.parentFrame()===page.mainFrame());assert(await child.evaluate(()=>{try{void parent.document.body;return false;}catch{return true;}}));
+  await page.locator('[data-prototype] iframe').evaluate(el=>window.scrollTo({top:el.getBoundingClientRect().top+scrollY-120,behavior:'instant'}));
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   await remote.locator('#demo').click();assert.equal(await remote.locator('#demo').textContent(),'1');
   await page.locator('[data-prototype-restart]').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
   await page.locator('[data-prototype-restart]').click();await remote.locator('#demo').filter({hasText:'0'}).waitFor();assert.equal(remoteLoads,2);
@@ -101,8 +103,8 @@ try{
  console.log('PASS revocation removes a running prototype and denies its direct URL.');
  const admin=await browser.newContext({ignoreHTTPSErrors:true});assert.equal((await admin.request.post(base+'/api/owner/login',{headers:{Origin:base},data:{password:s.password}})).status(),200);
  const adminPage=await admin.newPage();await adminPage.goto(base+'/owner/');await adminPage.locator('#panel').waitFor();
- await writeFile(temp+'/packed.gz',packed);const downloading=adminPage.waitForEvent('download');await adminPage.locator('#exportRepository').click();const download=await downloading;const backup=temp+'/backup.zip';await download.saveAs(backup);
- execFileSync('python3',['-c',"import zipfile,sys,json; z=zipfile.ZipFile(sys.argv[1]); assert z.testzip() is None; p=json.loads(z.read('projects/prototype-fixture/project.json')); assert z.read('projects/prototype-fixture/'+p['prototypes']['fixture'])==open(sys.argv[2],'rb').read()",backup,temp+'/packed.gz']);
+ await writeFile(temp+'/packed.gz',packed);const downloading=adminPage.waitForEvent('download',{timeout:15000});await adminPage.locator('#exportRepository').click();const download=await downloading;const backup=temp+'/backup.zip';await download.saveAs(backup);
+ execFileSync('python3',['-c',"import zipfile,sys,json; z=zipfile.ZipFile(sys.argv[1]); assert z.testzip() is None; remote=json.loads(z.read('projects/external-fixture/project.json')); assert remote['case']['blocks'][0]['externalUrl']=='https://teleporady-rejestracja-wizyty-prototyp.lovable.app/'; assert not remote.get('prototypes'); p=json.loads(z.read('projects/prototype-fixture/project.json')); assert z.read('projects/prototype-fixture/'+p['prototypes']['fixture'])==open(sys.argv[2],'rb').read()",backup,temp+'/packed.gz']);
  await admin.close();console.log('PASS owner ZIP preserves the executable prototype bytes.');
 
 }catch(error){if(browser){for(const c of browser.contexts())for(const p of c.pages()){await p.screenshot({path:'/tmp/prototype-failure.png'}).catch(()=>{});console.log(await p.frameLocator('[data-prototype] iframe').locator('body').innerText().catch(()=>''));}}throw error;}finally{await browser?.close();if(server){server.closeAllConnections();await new Promise(r=>server.close(r));}await rm(temp,{recursive:true,force:true});}

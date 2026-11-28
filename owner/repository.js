@@ -45,7 +45,7 @@
     if(data.media?.[key])project.media[key]=data.media[key];
     if(!written.has(filename)){files.push(['projects/'+slug+'/'+filename,image.bytes]);written.add(filename);}
    }
-   const protoRefs=new Set();for(const block of [...(project.case.blocks||[]),...(project.case.description||[])])if(block.t==='prototype')protoRefs.add(block.v);
+   const protoRefs=new Set();for(const block of [...(project.case.blocks||[]),...(project.case.description||[])])if(block.t==='prototype'&&!block.externalUrl)protoRefs.add(block.v);
    if(protoRefs.size)project.prototypes={};
    for(const key of protoRefs){
     const url=data.prototypes?.[key];if(!/^\/api\/private\/prototypes\/[a-f0-9]{64}$/.test(url||'')||!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(key))throw Error('Nieprawidłowy prototyp.');
