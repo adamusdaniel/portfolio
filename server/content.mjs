@@ -26,7 +26,7 @@ export function validateContent(data) {
     if(Array.isArray(value.gallery)) value.gallery.forEach(privateImage);
     for(const block of [...(value.blocks || []),...(value.description || [])]) if(block.t==='img') privateImage(block.v);
     for(const block of [...(value.blocks||[]),...(value.description||[])])if(block.t==='prototype'){
-      if(typeof block.v!=='string'||!Object.hasOwn(data.prototypes||{},block.v)||typeof block.title!=='string'||!block.title.trim())throw Error('Brak prototypu lub jego tytułu.');
+      if(typeof block.v!=='string'||typeof block.title!=='string'||!block.title.trim()||(block.externalUrl!==undefined ? block.externalUrl!=='https://teleporady-rejestracja-wizyty-prototyp.lovable.app/' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(block.v) : !Object.hasOwn(data.prototypes||{},block.v)))throw Error('Brak prototypu lub jego tytułu.');
     }
     if (!c.title || !c.desc || !Array.isArray(c.tags) || !value.title || !Array.isArray(value.details) || !['long','showcase'].includes(value.type)) throw new Error('Niekompletna karta lub projekt.');
     if (value.type==='long' && !Array.isArray(value.blocks)) throw new Error('Brak blocks.');

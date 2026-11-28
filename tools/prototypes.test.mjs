@@ -33,3 +33,17 @@ test('invalid, oversized and missing prototype artifacts cannot replace private 
  assert.equal(await s.store.get('content-current'),null);
  const unsafe=content('https://public.test/app');assert.equal((await s.request('owner/content/import',{cookie:owner,data:unsafe})).status,400);
 });
+test('only the explicitly approved external prototype can be embedded in authenticated content',async()=>{
+ const s=setup(),owner=s.cookie(await s.request('owner/login',{data:{password:s.password}}));
+ const data=content('unused');delete data.prototypes;const block=data.cases['interactive-fixture'].blocks[0];block.externalUrl='https://teleporady-rejestracja-wizyty-prototyp.lovable.app/';
+ assert.equal((await s.request('owner/content/import',{cookie:owner,data})).status,200);
+ assert.equal((await s.request('private/content')).status,401);
+ const grant=await(await s.request('owner/grants',{cookie:owner,data:{label:'External fixture',password:'FixtureRemote123'}})).json();
+ const cookie=s.cookie(await s.request('access/login',{data:{password:grant.password}}));
+ assert.equal((await s.request('private/content',{cookie})).status,200);
+ for(const externalUrl of ['https://evil.test/','javascript:alert(1)','https://teleporady-rejestracja-wizyty-prototyp.lovable.app.evil.test/','https://teleporady-rejestracja-wizyty-prototyp.lovable.app/?redirect=evil','https://user:password@teleporady-rejestracja-wizyty-prototyp.lovable.app/']){
+  block.externalUrl=externalUrl;assert.equal((await s.request('owner/content/import',{cookie:owner,data})).status,400);
+ }
+ await s.request(`owner/grants/${grant.grant.id}/revoke`,{cookie:owner,data:{version:grant.grant.version}});
+ assert.equal((await s.request('private/content',{cookie})).status,401);
+});

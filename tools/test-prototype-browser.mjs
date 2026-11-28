@@ -13,6 +13,7 @@ const packed=actual?await readFile(process.env.PRIVATE_PROTOTYPE_FILE):gzipSync(
 const s=setup(),owner=s.cookie(await s.request('owner/login',{data:{password:s.password}}));
 const upload=await s.request('owner/prototypes',{cookie:owner,data:{base64:packed.toString('base64')}});assert.equal(upload.status,200);const {url}=await upload.json();
 const data={cards:[{slug:'prototype-fixture',title:'Private prototype fixture',desc:'Local test only',tags:[],cover:'typographic'}],cases:{'prototype-fixture':{type:'long',title:'Private prototype fixture',details:[],blocks:[{t:'prototype',v:'fixture',title:'Interactive test',description:'Search for **taryfy**. Test only'}]}},img:{},prototypes:{fixture:url}};
+data.cards.push({slug:'external-fixture',title:'External fixture',desc:'Test only',tags:[],cover:'typographic'});data.cases['external-fixture']={type:'long',title:'External fixture',details:[],blocks:[{t:'prototype',v:'external-test',title:'External interactive fixture',externalUrl:'https://teleporady-rejestracja-wizyty-prototyp.lovable.app/'}]};
 assert.equal((await s.request('owner/content/import',{cookie:owner,data})).status,200);
 const grant=await(await s.request('owner/grants',{cookie:owner,data:{label:'Browser test',password:'PrototypeTest123',noExpiry:true}})).json();
 const temp=await mkdtemp('/tmp/prototype-browser-');let server,browser;
@@ -76,7 +77,26 @@ try{
   assert.equal(await page.locator('[data-prototype-launch]').count(),0);
   assert(!await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth));console.log('PASS '+width+'px: phone frame, emphasized query, retained search, blocked navigation, fullscreen, restart, isolation and no overflow.');
  }
- await page.frameLocator('[data-prototype] iframe').locator('button').first().waitFor();
+ for(const width of [375,768,1440]){
+  await page.setViewportSize({width,height:950});
+  let remoteLoads=0;
+  await page.route('https://teleporady-rejestracja-wizyty-prototyp.lovable.app/**',route=>{
+   remoteLoads++;assert.equal(route.request().headers().cookie,undefined);
+   return route.fulfill({status:200,contentType:'text/html',body:'<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><button id="demo">0</button><script>let n=0;document.querySelector("button").onclick=()=>document.querySelector("button").textContent=++n;</script></body></html>'});
+  });
+  await page.goto(base+'/?external-test='+width+'#private/external-fixture');
+  const remote=page.frameLocator('[data-prototype] iframe');await remote.locator('#demo').waitFor();
+  assert.equal(remoteLoads,1);assert.deepEqual(await page.locator('[data-prototype] iframe').evaluate(el=>[el.clientWidth,el.clientHeight]),[357,812]);
+  assert.equal(await page.locator('[data-prototype] iframe').getAttribute('sandbox'),'allow-scripts allow-same-origin');
+  const child=page.frames().find(f=>f.parentFrame()===page.mainFrame());assert(await child.evaluate(()=>{try{void parent.document.body;return false;}catch{return true;}}));
+  await remote.locator('#demo').click();assert.equal(await remote.locator('#demo').textContent(),'1');
+  await page.locator('[data-prototype-restart]').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+  await page.locator('[data-prototype-restart]').click();await remote.locator('#demo').filter({hasText:'0'}).waitFor();assert.equal(remoteLoads,2);
+  if(width===375){await page.locator('[data-prototype-fullscreen]').click();await page.waitForFunction(()=>document.fullscreenElement?.classList.contains('prototype-external-stage'));await page.evaluate(()=>document.exitFullscreen());}
+  assert(!await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth));
+  await page.unroute('https://teleporady-rejestracja-wizyty-prototyp.lovable.app/**');
+  console.log('PASS external '+width+'px: mocked Lovable origin, automatic embed, phone size, restart, fullscreen, cross-origin isolation and no portfolio cookie forwarding.');
+ }
  await s.request(`owner/grants/${grant.grant.id}/revoke`,{cookie:owner,data:{version:grant.grant.version}});await page.evaluate(()=>window.dispatchEvent(new Event('focus')));await page.locator('#moreLocked').waitFor();assert.equal(await page.locator('[data-prototype] iframe').count(),0);assert.equal((await ctx.request.get(base+url)).status(),401);
  console.log('PASS revocation removes a running prototype and denies its direct URL.');
  const admin=await browser.newContext({ignoreHTTPSErrors:true});assert.equal((await admin.request.post(base+'/api/owner/login',{headers:{Origin:base},data:{password:s.password}})).status(),200);

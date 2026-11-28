@@ -89,7 +89,12 @@
       if(b.t==='ul') return '<ul>'+b.v.map(function(i){return '<li>'+i+'</li>'}).join('')+'</ul>';
       if(b.t==='ol') return '<ol'+(b.style==='steps'?' class="x-steps"':'')+'>'+b.v.map(function(i){return '<li>'+i+'</li>'}).join('')+'</ol>';
       if(b.t==='html') return '<div class="x">'+b.v+'</div>';
-      if(b.t==='prototype') return '<section class="case-prototype" data-prototype="'+esc(b.v)+'"><h2>'+esc(b.title)+'</h2>'+(b.description?'<p>'+esc(b.description).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')+'</p>':'')+'<div class="prototype-player" aria-label="'+esc(b.title)+'"><div class="prototype-actions"><strong>'+esc(b.title)+'</strong><button type="button" class="btn ghost" data-prototype-restart><span>Restart</span></button><button type="button" class="btn ghost" data-prototype-fullscreen><span>Fullscreen</span></button></div><iframe title="'+esc(b.title)+'" sandbox="allow-scripts" allow="fullscreen" referrerpolicy="no-referrer" hidden></iframe></div></section>';
+      if(b.t==='prototype') {
+        var external=b.externalUrl==='https://teleporady-rejestracja-wizyty-prototyp.lovable.app/'?b.externalUrl:'';
+        var frame='<iframe title="'+esc(b.title)+'" sandbox="allow-scripts'+(external?' allow-same-origin':'')+'" allow="fullscreen" referrerpolicy="no-referrer" hidden></iframe>';
+        if(external)frame='<div class="prototype-external-stage"><div class="prototype-external-fit"><div class="prototype-external-device"><div class="prototype-phone-status" aria-hidden="true"><span>9:41</span><span class="prototype-phone-island"></span><span>▰ ▰</span></div>'+frame+'<div class="prototype-phone-home" aria-hidden="true"><span></span></div></div></div></div>';
+        return '<section class="case-prototype" data-prototype="'+esc(b.v)+'"'+(external?' data-external-prototype="'+esc(external)+'"':'')+'><h2>'+esc(b.title)+'</h2>'+(b.description?'<p>'+esc(b.description).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')+'</p>':'')+'<div class="prototype-player" aria-label="'+esc(b.title)+'"><div class="prototype-actions"><strong>'+esc(b.title)+'</strong><button type="button" class="btn ghost" data-prototype-restart><span>Restart</span></button><button type="button" class="btn ghost" data-prototype-fullscreen><span>Fullscreen</span></button></div>'+frame+'</div>'+(external?'<p class="prototype-external-note">Hosted on Lovable. Use fictional details only. If the embedded prototype does not display, <a href="'+esc(external)+'" target="_blank" rel="noopener noreferrer">open the prototype in a new tab</a>.</p>':'')+'</section>';
+      }
       if(b.t==='img') return caseFigure(b,false);
       return '';
     })();
@@ -206,10 +211,18 @@
     root.querySelectorAll('[data-case-anchor]').forEach(function(button){button.addEventListener('click',function(){var heading=root.querySelector('#'+button.dataset.caseAnchor);if(heading)scrollToSection(heading,true);});});
     root.querySelectorAll('[data-prototype]').forEach(function(host){
       var player=host.querySelector('.prototype-player'),frame=host.querySelector('iframe'),restart=host.querySelector('[data-prototype-restart]'),serial=0;
-      var url=VAULT.prototypes[host.dataset.prototype],notice=document.createElement('p');notice.setAttribute('role','status');player.insertBefore(notice,frame);
+      var external=host.dataset.externalPrototype,url=external||VAULT.prototypes[host.dataset.prototype],notice=document.createElement('p'),resizeObserver;notice.setAttribute('role','status');player.insertBefore(notice,player.querySelector('.prototype-actions').nextSibling);
+      if(external){var stage=host.querySelector('.prototype-external-stage'),fit=host.querySelector('.prototype-external-fit'),device=host.querySelector('.prototype-external-device');var resize=function(){var scale=Math.min(1,Math.max(0.1,(stage.clientWidth-24)/371),(stage.clientHeight-24)/882);fit.style.width=371*scale+'px';fit.style.height=882*scale+'px';device.style.transform='scale('+scale+')';};resizeObserver=new ResizeObserver(resize);resizeObserver.observe(stage);resize();}
       async function start(){
         if(restart.disabled)return;var request=++serial,generation=VAULT.generation;restart.disabled=true;frame.hidden=true;notice.textContent='Loading prototype…';
         try{
+          if(external){
+            if(url!=='https://teleporady-rejestracja-wizyty-prototyp.lovable.app/'||!VAULT.open)throw Error('Prototype unavailable.');
+            var remote=frame.cloneNode(false);remote.removeAttribute('srcdoc');remote.removeAttribute('src');remote.hidden=false;
+            await new Promise(function(resolve,reject){var timer=setTimeout(function(){remote.onload=null;reject(Error('Prototype loading timed out. Try opening it in a new tab.'));},20000);remote.onload=function(){clearTimeout(timer);remote.onload=null;resolve();};remote.src=url;frame.replaceWith(remote);frame=remote;});
+            if(request===serial&&generation===VAULT.generation&&VAULT.open&&host.isConnected)notice.textContent='';
+            return;
+          }
           if(!/^\/api\/private\/prototypes\/[a-f0-9]{64}$/.test(url||''))throw Error('Prototype unavailable.');
           var response=await fetch(url,{credentials:'same-origin',cache:'no-store'});if(!response.ok)throw Error('Could not load the prototype. Check your access and try again.');
           var html=await response.text();if(request!==serial||generation!==VAULT.generation||!VAULT.open||!host.isConnected)return;
@@ -221,8 +234,8 @@
         finally{if(request===serial)restart.disabled=false;}
       }
       restart.addEventListener('click',start);
-      host.querySelector('[data-prototype-fullscreen]').addEventListener('click',function(){if(frame.requestFullscreen)frame.requestFullscreen().catch(function(){});});
-      host.resetPrototype=function(){serial++;frame.removeAttribute('srcdoc');frame.hidden=true;restart.disabled=false;notice.textContent='';};
+      host.querySelector('[data-prototype-fullscreen]').addEventListener('click',function(){var target=external?host.querySelector('.prototype-external-stage'):frame;if(target.requestFullscreen)target.requestFullscreen().catch(function(){});});
+      host.resetPrototype=function(){if(resizeObserver)resizeObserver.disconnect();serial++;frame.removeAttribute('src');frame.removeAttribute('srcdoc');frame.hidden=true;restart.disabled=false;notice.textContent='';};
       start();
     });
     watchOutlines(root);
