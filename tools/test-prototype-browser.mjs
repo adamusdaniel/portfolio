@@ -51,7 +51,7 @@ try{
   }
   assert.equal(child.url(),frameUrl);assert.equal(ctx.pages().length,1);assert(page.url().endsWith('#private/prototype-fixture'));
   if(actual){
-   assert(await frame.locator('.iphone-device').isVisible());
+   assert(await frame.locator('.iphone-device').isVisible());assert.deepEqual(await frame.locator('.iphone-screen').evaluate(el=>[el.clientWidth,el.clientHeight]),[357,812]);
    await frame.getByRole('button',{name:'Dowiedz się więcej›',exact:true}).click();
    await frame.getByRole('status').waitFor();assert.equal(child.url(),frameUrl);await frame.getByRole('button',{name:'Dowiedz się więcej›',exact:true}).click();
    await child.evaluate(()=>{window.__events=[];for(const type of ['pointerdown','pointerup','click'])document.addEventListener(type,e=>window.__events.push({type,button:e.target.closest('button')?.textContent.trim(),x:e.clientX,y:e.clientY}),true);});
@@ -67,6 +67,8 @@ try{
   if(width===375 && await page.evaluate(()=>document.fullscreenEnabled)){
    await page.locator('[data-prototype-fullscreen]').click();await page.waitForFunction(()=>document.fullscreenElement?.tagName==='IFRAME');assert(await child.evaluate(()=>document.compatMode==='CSS1Compat'));assert.equal(child.url(),frameUrl);if(actual){assert(await frame.locator('.iphone-device').isVisible());assert(await child.evaluate(()=>Array.from(document.querySelectorAll('a')).length===0));}await page.evaluate(()=>document.exitFullscreen());
   }
+  await page.locator('[data-prototype-restart]').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   await page.locator('[data-prototype-restart]').click();
   if(actual)await frame.getByRole('button',{name:'Jestem klientem',exact:true}).waitFor();else await frame.locator('#count').filter({hasText:'0'}).waitFor();
   assert(await page.locator('[data-prototype] iframe').isVisible());
