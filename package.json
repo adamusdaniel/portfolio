@@ -5,7 +5,8 @@
     "build": "node tools/build-site.mjs",
     "test": "node --test tools/access.test.mjs tools/archive.test.mjs tools/sync.test.mjs tools/prototypes.test.mjs",
     "test:browser": "node tools/test-portfolio-browser.cjs",
-    "test:access:browser": "node tools/test-access-browser.mjs"
+    "test:access:browser": "node tools/test-access-browser.mjs",
+    "test:mobile": "node tools/test-mobile-browser.mjs"
   },
   "dependencies": {
     "@netlify/blobs": "^10.0.0",

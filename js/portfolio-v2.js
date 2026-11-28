@@ -93,7 +93,7 @@
         var external=b.externalUrl==='https://teleporady-rejestracja-wizyty-prototyp.lovable.app/'?b.externalUrl:'';
         var frame='<iframe title="'+esc(b.title)+'" sandbox="allow-scripts'+(external?' allow-same-origin':'')+'" allow="fullscreen" referrerpolicy="no-referrer" hidden></iframe>';
         if(external)frame='<div class="prototype-external-stage"><div class="prototype-external-fit"><div class="prototype-external-device"><div class="prototype-phone-status" aria-hidden="true"><span>9:41</span><span class="prototype-phone-island"></span><span>▰ ▰</span></div>'+frame+'<div class="prototype-phone-home" aria-hidden="true"><span></span></div></div></div></div>';
-        return '<section class="case-prototype" data-prototype="'+esc(b.v)+'"'+(external?' data-external-prototype="'+esc(external)+'"':'')+'><h2>'+esc(b.title)+'</h2>'+(b.description?'<p>'+esc(b.description).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')+'</p>':'')+'<div class="prototype-player" aria-label="'+esc(b.title)+'"><div class="prototype-actions"><strong>'+esc(b.title)+'</strong><button type="button" class="btn ghost" data-prototype-restart><span>Restart</span></button><button type="button" class="btn ghost" data-prototype-fullscreen><span>Fullscreen</span></button></div>'+frame+'</div>'+(external?'<p class="prototype-external-note">Hosted on Lovable. Use fictional details only. If the embedded prototype does not display, <a href="'+esc(external)+'" target="_blank" rel="noopener noreferrer">open the prototype in a new tab</a>.</p>':'')+'</section>';
+        return '<section class="case-prototype" data-prototype="'+esc(b.v)+'"'+(external?' data-external-prototype="'+esc(external)+'"':'')+'><h2>'+esc(b.title)+'</h2>'+(b.description?'<p>'+esc(b.description).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')+'</p>':'')+'<dialog open class="prototype-player" role="region" aria-label="'+esc(b.title)+'"><div class="prototype-actions"><strong>'+esc(b.title)+'</strong><button type="button" class="btn ghost" data-prototype-restart><span>Restart</span></button><button type="button" class="btn ghost" data-prototype-fullscreen aria-expanded="false"><span>Fullscreen</span></button><button type="button" class="btn ghost" data-prototype-exit hidden><span>Close fullscreen</span></button></div>'+frame+'</dialog>'+(external?'<p class="prototype-external-note">Hosted on Lovable. Use fictional details only. If the embedded prototype does not display, <a href="'+esc(external)+'" target="_blank" rel="noopener noreferrer">open the prototype in a new tab</a>.</p>':'')+'</section>';
       }
       if(b.t==='img') return caseFigure(b,false);
       return '';
@@ -228,14 +228,42 @@
           var html=await response.text();if(request!==serial||generation!==VAULT.generation||!VAULT.open||!host.isConnected)return;
           var policy="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'";
           var next=frame.cloneNode(false);next.removeAttribute('srcdoc');next.removeAttribute('src');next.hidden=true;
-          await new Promise(function(resolve,reject){var timer=setTimeout(function(){next.onload=null;reject(Error('Prototype loading timed out. Please try again.'));},15000);next.onload=function(){clearTimeout(timer);next.onload=null;resolve();};var navigationGuard='<script>addEventListener("click",function(event){if(event.composedPath().some(function(node){return node.tagName==="A"||node.tagName==="AREA";}))event.preventDefault();},true);addEventListener("submit",function(event){event.preventDefault();},true);<\/script>';next.srcdoc=html.replace(/^\s*<!doctype html>/i,function(doctype){return doctype+'<meta http-equiv="Content-Security-Policy" content="'+policy+'">'+navigationGuard;});frame.replaceWith(next);frame=next;});
+          await new Promise(function(resolve,reject){var timer=setTimeout(function(){next.onload=null;reject(Error('Prototype loading timed out. Please try again.'));},15000);next.onload=function(){clearTimeout(timer);next.onload=null;resolve();};var navigationGuard='<script>addEventListener("click",function(event){if(event.composedPath().some(function(node){return node.tagName==="A"||node.tagName==="AREA";}))event.preventDefault();},true);addEventListener("submit",function(event){event.preventDefault();},true);addEventListener("keydown",function(event){if(event.key==="Escape")parent.postMessage({type:"portfolio-prototype-escape"},"*");});<\/script>';next.srcdoc=html.replace(/^\s*<!doctype html>/i,function(doctype){return doctype+'<meta http-equiv="Content-Security-Policy" content="'+policy+'">'+navigationGuard;});frame.replaceWith(next);frame=next;});
           if(request!==serial||generation!==VAULT.generation||!VAULT.open||!host.isConnected)return;frame.hidden=false;notice.textContent='';
         }catch(error){if(request===serial&&host.isConnected)notice.textContent=error.message;}
         finally{if(request===serial)restart.disabled=false;}
       }
       restart.addEventListener('click',start);
-      host.querySelector('[data-prototype-fullscreen]').addEventListener('click',function(){var target=external?host.querySelector('.prototype-external-stage'):frame;if(target.requestFullscreen)target.requestFullscreen().catch(function(){});});
-      host.resetPrototype=function(){if(resizeObserver)resizeObserver.disconnect();serial++;frame.removeAttribute('src');frame.removeAttribute('srcdoc');frame.hidden=true;restart.disabled=false;notice.textContent='';};
+      var expandButton=host.querySelector('[data-prototype-fullscreen]'),exitButton=host.querySelector('[data-prototype-exit]'),expanded=false,modal=false,savedY=0,savedBodyTop='',inertSiblings=[];
+      function fitExpandedViewport(){if(expanded&&window.visualViewport){player.style.setProperty('--prototype-viewport-height',window.visualViewport.height+'px');player.style.setProperty('--prototype-viewport-top',window.visualViewport.offsetTop+'px');}}
+      function exitExpanded(restoreFocus){
+        if(!expanded)return;expanded=false;
+        if(modal){modal=false;player.close();}
+        player.classList.remove('is-expanded');player.style.removeProperty('--prototype-viewport-height');player.style.removeProperty('--prototype-viewport-top');player.setAttribute('open','');player.setAttribute('role','region');player.removeAttribute('aria-modal');
+        document.documentElement.classList.remove('prototype-expanded');document.body.style.top=savedBodyTop;
+        inertSiblings.forEach(function(item){item.node.inert=item.previous;});inertSiblings=[];
+        expandButton.hidden=false;expandButton.setAttribute('aria-expanded','false');exitButton.hidden=true;
+        window.scrollTo({top:savedY,left:0,behavior:'instant'});
+        if(restoreFocus&&host.isConnected)expandButton.focus({preventScroll:true});
+      }
+      expandButton.addEventListener('click',function(){
+        if(expanded)return;expanded=true;savedY=window.scrollY;savedBodyTop=document.body.style.top;
+        document.body.style.top=-savedY+'px';document.documentElement.classList.add('prototype-expanded');
+        player.classList.add('is-expanded');player.setAttribute('role','dialog');player.setAttribute('aria-modal','true');
+        expandButton.hidden=true;expandButton.setAttribute('aria-expanded','true');exitButton.hidden=false;
+        // Promote the existing player to the top layer; do not move or recreate the iframe.
+        // This also works on iPhone Safari without the Fullscreen API.
+        if(typeof player.showModal==='function'){player.removeAttribute('open');try{player.showModal();modal=true;}catch(error){player.setAttribute('open','');}}
+        for(var branch=player;branch.parentElement&&branch!==document.body;branch=branch.parentElement){Array.from(branch.parentElement.children).forEach(function(node){if(node!==branch){inertSiblings.push({node:node,previous:node.inert});node.inert=true;}});}
+        fitExpandedViewport();exitButton.focus({preventScroll:true});
+      });
+      exitButton.addEventListener('click',function(){exitExpanded(true);});
+      player.addEventListener('cancel',function(event){event.preventDefault();exitExpanded(true);});
+      player.addEventListener('keydown',function(event){if(expanded&&event.key==='Escape'){event.preventDefault();exitExpanded(true);}});
+      function onPrototypeMessage(event){if(expanded&&event.source===frame.contentWindow&&event.data?.type==='portfolio-prototype-escape'&&event.origin===(external?new URL(external).origin:'null'))exitExpanded(true);}
+      window.addEventListener('message',onPrototypeMessage);
+      if(window.visualViewport){window.visualViewport.addEventListener('resize',fitExpandedViewport);window.visualViewport.addEventListener('scroll',fitExpandedViewport);}
+      host.resetPrototype=function(){exitExpanded(false);if(window.visualViewport){window.visualViewport.removeEventListener('resize',fitExpandedViewport);window.visualViewport.removeEventListener('scroll',fitExpandedViewport);}window.removeEventListener('message',onPrototypeMessage);if(resizeObserver)resizeObserver.disconnect();serial++;frame.removeAttribute('src');frame.removeAttribute('srcdoc');frame.hidden=true;restart.disabled=false;notice.textContent='';};
       start();
     });
     watchOutlines(root);

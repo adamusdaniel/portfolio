@@ -29,12 +29,12 @@ try{
  });
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='https://localhost:'+server.address().port;
  browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});
- let ctx=await browser.newContext({ignoreHTTPSErrors:true});const requests=[];let page=await ctx.newPage();page.setDefaultTimeout(15000);page.on('request',r=>requests.push(r.url()));await page.route('https://fonts.googleapis.com/**',r=>r.abort());
+ let ctx=await browser.newContext({ignoreHTTPSErrors:true});const requests=[];let page=await ctx.newPage();await page.addInitScript(()=>{Object.defineProperty(Element.prototype,'requestFullscreen',{value:undefined,configurable:true});});page.setDefaultTimeout(15000);page.on('request',r=>requests.push(r.url()));await page.route('https://fonts.googleapis.com/**',r=>r.abort());
  assert.equal((await ctx.request.get(base+url)).status(),401);
  assert.equal((await ctx.request.post(base+'/api/access/login',{headers:{Origin:base},data:{password:grant.password}})).status(),200);
  const raw=await(await ctx.request.get(base+url)).body();assert.equal(createHash('sha256').update(raw).digest('hex'),createHash('sha256').update(gunzipSync(packed)).digest('hex'));
  for(const width of (process.env.PROTOTYPE_VIEWPORT?[Number(process.env.PROTOTYPE_VIEWPORT)]:[375,768,1440])){
-  await ctx.close();ctx=await browser.newContext({ignoreHTTPSErrors:true,viewport:{width,height:Number(process.env.PROTOTYPE_HEIGHT)||950}});assert.equal((await ctx.request.post(base+'/api/access/login',{headers:{Origin:base},data:{password:grant.password}})).status(),200);page=await ctx.newPage();page.setDefaultTimeout(15000);page.on('request',r=>requests.push(r.url()));await page.route('https://fonts.googleapis.com/**',r=>r.abort());
+  await ctx.close();ctx=await browser.newContext({ignoreHTTPSErrors:true,viewport:{width,height:Number(process.env.PROTOTYPE_HEIGHT)||950}});assert.equal((await ctx.request.post(base+'/api/access/login',{headers:{Origin:base},data:{password:grant.password}})).status(),200);page=await ctx.newPage();await page.addInitScript(()=>{Object.defineProperty(Element.prototype,'requestFullscreen',{value:undefined,configurable:true});});page.setDefaultTimeout(15000);page.on('request',r=>requests.push(r.url()));await page.route('https://fonts.googleapis.com/**',r=>r.abort());
   await page.goto(base+'/#private/prototype-fixture');await page.waitForLoadState('networkidle');
   await page.locator('[data-prototype] iframe').evaluate(el=>window.scrollTo({top:el.getBoundingClientRect().top+scrollY-120,behavior:'instant'}));
   assert.equal(await page.locator('.case-prototype p strong').textContent(),'taryfy');
@@ -65,8 +65,8 @@ try{
     await frame.getByPlaceholder('Opisz swoją sprawę').fill(query);await frame.getByRole('button',{name:new RegExp(result)}).click();await frame.getByAltText(alt,{exact:true}).evaluate(img=>img.decode());await frame.getByRole('button',{name:'Wstecz',exact:true}).click();assert.equal(await frame.getByPlaceholder('Opisz swoją sprawę').inputValue(),query);await frame.getByRole('button',{name:new RegExp(result)}).waitFor();
    }
   }else{await frame.locator('#count').click();assert.equal(await frame.locator('#count').textContent(),'1');}
-  if(width===375 && await page.evaluate(()=>document.fullscreenEnabled)){
-   await page.locator('[data-prototype-fullscreen]').click();await page.waitForFunction(()=>document.fullscreenElement?.tagName==='IFRAME');assert(await child.evaluate(()=>document.compatMode==='CSS1Compat'));assert.equal(child.url(),frameUrl);if(actual){assert(await frame.locator('.iphone-device').isVisible());assert(await child.evaluate(()=>Array.from(document.querySelectorAll('a')).length===0));}await page.evaluate(()=>document.exitFullscreen());
+  if(width===375){
+   await page.locator('[data-prototype-fullscreen]').click();await page.waitForFunction(()=>document.querySelector('.prototype-player.is-expanded')?.open);assert(await child.evaluate(()=>document.compatMode==='CSS1Compat'));assert.equal(child.url(),frameUrl);if(!actual)assert.equal(await frame.locator('#count').textContent(),'1');if(actual){assert(await frame.locator('.iphone-device').isVisible());assert(await child.evaluate(()=>Array.from(document.querySelectorAll('a')).length===0));}await frame.locator('body').click({position:{x:3,y:3}});await page.keyboard.press('Escape');await page.waitForFunction(()=>!document.querySelector('.prototype-player.is-expanded'));if(!actual)assert.equal(await frame.locator('#count').textContent(),'1');
   }
   await page.locator('[data-prototype-restart]').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
@@ -94,12 +94,13 @@ try{
   await remote.locator('#demo').click();assert.equal(await remote.locator('#demo').textContent(),'1');
   await page.locator('[data-prototype-restart]').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
   await page.locator('[data-prototype-restart]').click();await remote.locator('#demo').filter({hasText:'0'}).waitFor();assert.equal(remoteLoads,2);
-  if(width===375){await page.locator('[data-prototype-fullscreen]').click();await page.waitForFunction(()=>document.fullscreenElement?.classList.contains('prototype-external-stage'));await page.evaluate(()=>document.exitFullscreen());}
+  if(width===375){await remote.locator('#demo').click();assert.equal(await remote.locator('#demo').textContent(),'1');await page.locator('[data-prototype-fullscreen]').click();await page.waitForFunction(()=>document.querySelector('.prototype-player.is-expanded')?.open);assert.equal(await remote.locator('#demo').textContent(),'1');await page.locator('[data-prototype-exit]').click();assert.equal(await remote.locator('#demo').textContent(),'1');assert.equal(remoteLoads,2);}
   assert(!await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth));
   await page.unroute('https://teleporady-rejestracja-wizyty-prototyp.lovable.app/**');
   console.log('PASS external '+width+'px: mocked Lovable origin, automatic embed, phone size, restart, fullscreen, cross-origin isolation and no portfolio cookie forwarding.');
  }
- await s.request(`owner/grants/${grant.grant.id}/revoke`,{cookie:owner,data:{version:grant.grant.version}});await page.evaluate(()=>window.dispatchEvent(new Event('focus')));await page.locator('#moreLocked').waitFor();assert.equal(await page.locator('[data-prototype] iframe').count(),0);assert.equal((await ctx.request.get(base+url)).status(),401);
+ await page.locator('[data-prototype-fullscreen]').click();await page.locator('.prototype-player.is-expanded').waitFor();
+ await s.request(`owner/grants/${grant.grant.id}/revoke`,{cookie:owner,data:{version:grant.grant.version}});await page.evaluate(()=>window.dispatchEvent(new Event('focus')));await page.locator('#moreLocked').waitFor();assert.equal(await page.locator('[data-prototype] iframe').count(),0);assert.equal((await ctx.request.get(base+url)).status(),401);assert(!await page.evaluate(()=>document.documentElement.classList.contains('prototype-expanded')));
  console.log('PASS revocation removes a running prototype and denies its direct URL.');
  const admin=await browser.newContext({ignoreHTTPSErrors:true});assert.equal((await admin.request.post(base+'/api/owner/login',{headers:{Origin:base},data:{password:s.password}})).status(),200);
  const adminPage=await admin.newPage();await adminPage.goto(base+'/owner/');await adminPage.locator('#panel').waitFor();

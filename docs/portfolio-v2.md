@@ -61,3 +61,10 @@ Private executable prototypes use the structured `prototype` block, protected gz
 Private prototypes load automatically inline when the authenticated case opens, without moving focus or opening a modal. Restart and fullscreen controls remain available. Leaving the case or losing access clears the embedded document.
 
 Prototype descriptions support escaped `**bold**` emphasis. The isolated player cancels anchor navigation and form submissions so fragment links cannot load the portfolio inside the prototype. Application-specific device frames and retained search state belong in the private prototype source.
+
+
+Mobile behavior: root horizontal overscroll is constrained while deliberate local scrollers (project strips, filters and the owner table) remain usable. Contact grids shrink correctly at tablet/landscape widths. Text inputs use at least 16px on mobile to avoid iOS focus zoom; user pinch zoom is retained.
+
+The prototype player is a live, non-modal inline dialog. Fullscreen promotes that same element to a viewport modal with `showModal()`, without moving/reloading its iframe or depending on the element Fullscreen API (unavailable on iPhone Safari). Close/Escape restore page scroll and focus; losing access or leaving the case removes the modal and scroll lock. The visual viewport adjusts the available height for browser chrome, rotation and the software keyboard. Browser chrome may remain visible on iPhone.
+
+Run `npm run test:mobile` after `npm run build`. To include the actual private catalog, set `PORTFOLIO_PRIVATE_ROOT` to its separate checkout; the test imports sources into a transient local HTTPS store and never copies private data into Git or dist. It audits 11 viewport sizes, all home sections, cases, password view, owner panel, clipping, horizontal page pan, local scrolling, images, input sizing and prototype rotation with the Fullscreen API disabled. Remote Lovable is mocked. `PORTFOLIO_BROWSER=webkit` selects WebKit when that browser is installed; Chromium mobile emulation does not establish a real iPhone Safari test.

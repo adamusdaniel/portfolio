@@ -788,3 +788,42 @@ footer{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0p
 .prototype-phone-status{height:38px;flex-shrink:0;position:relative;display:flex;align-items:center;justify-content:space-between;padding:0 22px;font:600 12px sans-serif;color:#111}.prototype-phone-island{position:absolute;top:7px;left:50%;transform:translateX(-50%);width:94px;height:24px;border-radius:20px;background:#19191b}
 .prototype-external-device iframe{box-sizing:border-box;flex:none;width:357px;height:812px;min-height:812px;border:0;border-radius:0;background:white}
 .prototype-phone-home{height:18px;flex-shrink:0;display:flex;align-items:center;justify-content:center}.prototype-phone-home span{width:116px;height:5px;border-radius:5px;background:#19191b}.prototype-external-stage:fullscreen{width:100vw;height:100dvh;border-radius:0}.prototype-external-note{font-size:14px}
+
+/* Constrain the root scrolling surface as well as body (iOS rubber-band pan). */
+html{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}
+@supports(overflow:clip){html,body{overflow-x:clip}}
+
+/* A live, initially non-modal player becomes a viewport dialog on every browser.
+   Keeping its iframe in place preserves queries and booking progress. */
+dialog.prototype-player{position:static;width:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;color:inherit;min-width:0}
+.prototype-player.is-expanded{position:fixed;inset:0;z-index:1000;width:100%;height:100vh;height:100dvh;max-height:none;margin:0;padding:12px;padding: max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:var(--bg-2);overflow:hidden;box-sizing:border-box;overscroll-behavior:contain}
+.prototype-player.is-expanded::backdrop{background:var(--bg-2)}
+.prototype-player.is-expanded>.prototype-actions{flex-shrink:0}
+.prototype-player.is-expanded>iframe,.prototype-player.is-expanded>.prototype-external-stage{flex:1;min-height:0;height:0;width:100%;border-radius:12px}
+html.prototype-expanded{overflow:hidden}
+html.prototype-expanded body{position:fixed;inset-inline:0;width:100%;overflow:hidden}
+.prototype-actions .btn{min-height:44px}
+@media(max-height:500px){.prototype-player.is-expanded .prototype-actions strong{display:none}.prototype-player.is-expanded{gap:6px}}
+
+/* Grid/flex children must be able to shrink instead of widening the page. */
+.contact{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)}
+.contact>*,.form>*,.field,.lock-row input,.case-head,.title-row,.case-body,.split-col,.prototype-actions>*{min-width:0}
+.form{grid-template-columns:repeat(2,minmax(0,1fr))}
+.field input,.field textarea{width:100%;min-width:0}
+.info .row a{max-width:100%;overflow-wrap:anywhere}
+.case-body a,.detail a{overflow-wrap:anywhere}
+@media(max-width:1000px){.contact{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:820px){.form{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){
+  .field input,.field textarea,.lock-row input{font-size:16px}
+  .about-card h3{white-space:normal}
+  .about-card{max-width:100%;min-width:0}
+}
+@media(max-width:640px){
+  .menu a{display:inline-flex;align-items:center;min-height:44px}
+  .back{width:44px;height:44px}
+  .filters button,.case-chapters button{min-height:44px}
+}
+.case-more .grid,.filters,.gallery .thumbs,.grant-table-wrap{overscroll-behavior-x:contain}
+
+.prototype-player.is-expanded{top:var(--prototype-viewport-top,0px);bottom:auto;height:var(--prototype-viewport-height,100dvh)}
