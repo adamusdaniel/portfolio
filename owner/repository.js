@@ -20,6 +20,7 @@
   const data=await api('content'),files=[],cache=new Map();
   const templates=[['publish.py','publish.py'],['publish-workflow.yml','.github/workflows/publish.yml'],['README.md','README.md'],['gitignore.txt','.gitignore']];
   for(const [source,target] of templates){const r=await fetch('/owner/repository/'+source,{cache:'no-store'});if(!r.ok)throw Error('Nie można pobrać plików synchronizacji.');files.push([target,await r.text()]);}
+  if(data.order)files.push(['order.json',JSON.stringify(data.order,null,2)+'\n']);
   for(let index=0;index<data.cards.length;index++){
    const card=data.cards[index],slug=card.slug;
    if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug))throw Error('Nieprawidłowa nazwa projektu.');
@@ -43,6 +44,13 @@
     project.img[key]=filename;
     if(data.media?.[key])project.media[key]=data.media[key];
     if(!written.has(filename)){files.push(['projects/'+slug+'/'+filename,image.bytes]);written.add(filename);}
+   }
+   const protoRefs=new Set();for(const block of [...(project.case.blocks||[]),...(project.case.description||[])])if(block.t==='prototype'&&!block.externalUrl)protoRefs.add(block.v);
+   if(protoRefs.size)project.prototypes={};
+   for(const key of protoRefs){
+    const url=data.prototypes?.[key];if(!/^\/api\/private\/prototypes\/[a-f0-9]{64}$/.test(url||'')||!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(key))throw Error('Nieprawidłowy prototyp.');
+    const response=await fetch(url.replace('/api/private/','/api/owner/'),{cache:'no-store'});if(!response.ok)throw Error('Nie można pobrać prototypu.');
+    const filename='prototypes/'+key+'.html.gz';files.push(['projects/'+slug+'/'+filename,new Uint8Array(await response.arrayBuffer())]);project.prototypes[key]=filename;
    }
    files.push(['projects/'+slug+'/project.json',JSON.stringify(project,null,2)+'\n']);
   }

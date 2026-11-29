@@ -15,6 +15,7 @@ import {setup,png,fixture} from './test-support.mjs';
 const temp=await mkdtemp(path.join(os.tmpdir(),'private-import-'));
 const data=process.env.PRIVATE_CASE_FILE?JSON.parse(await readFile(process.env.PRIVATE_CASE_FILE,'utf8')):{cards:[{slug:'text-case',title:'Private text fixture',desc:'Automated test only',tags:['Web'],cover:'typographic',coverLabel:'Private fixture'}],cases:{'text-case':{type:'long',title:'Private text fixture',tags:['Web'],details:[['Role','Designer']],chapters:[{id:'chapter-one',label:'First chapter'},{id:'chapter-two',label:'Second chapter'}],blocks:[{t:'p',v:'Private test introduction.'},{t:'h',lvl:3,id:'chapter-one',v:'First chapter'},...Array.from({length:8},()=>({t:'p',v:'Private test narrative. '.repeat(30)})),{t:'h',lvl:3,id:'chapter-two',v:'Second chapter'},...Array.from({length:8},()=>({t:'p',v:'Private test conclusion. '.repeat(30)}))]}},img:{}};
 const slug=data.cards[0].slug,c=data.cases[slug];
+data.order={first:[slug,'loyalty'],last:['test-only']};
 let server,browser;
 try {
  execFileSync('openssl',['req','-x509','-newkey','rsa:2048','-nodes','-keyout',path.join(temp,'key.pem'),'-out',path.join(temp,'cert.pem'),'-days','1','-subj','/CN=localhost'],{stdio:'ignore'});
@@ -65,7 +66,7 @@ try {
  const downloadEvent=page.waitForEvent('download');await page.locator('#exportRepository').click();
  const download=await downloadEvent,zipFile=path.join(temp,'private-repository.zip');await download.saveAs(zipFile);
  const extracted=path.join(temp,'exported');
- execFileSync('python3',['-c',"import zipfile,sys,pathlib; z=zipfile.ZipFile(sys.argv[1]); assert z.testzip() is None; assert '.github/workflows/publish.yml' in z.namelist(); z.extractall(sys.argv[2])",zipFile,extracted]);
+ execFileSync('python3',['-c',"import zipfile,sys,pathlib; z=zipfile.ZipFile(sys.argv[1]); assert z.testzip() is None; assert '.github/workflows/publish.yml' in z.namelist(); assert 'order.json' in z.namelist(); z.extractall(sys.argv[2])",zipFile,extracted]);
  execFileSync('python3',[path.join(extracted,'publish.py'),'--check']);
  const sourceCheck=execFileSync('python3',['-c',`import importlib.util,sys,json,hashlib
 spec=importlib.util.spec_from_file_location('p',sys.argv[1]+'/publish.py'); p=importlib.util.module_from_spec(spec);spec.loader.exec_module(p)
@@ -96,7 +97,7 @@ p.main()`,extracted,base]);
   assert(!await view.evaluate(()=>document.documentElement.scrollWidth>innerWidth));assert.equal(await view.locator('.case-chapters button').count(),c.chapters.length);
   for(const chapter of c.chapters){await view.locator(`[data-case-anchor="${chapter.id}"]`).click();await view.waitForTimeout(1350);assert(await view.locator('#'+chapter.id).evaluate(e=>e.getBoundingClientRect().top>=document.getElementById('nav').getBoundingClientRect().bottom+20));}
  }
- await view.goto(base+'/#all-projects');await view.locator('#more-grid').waitFor();assert.equal(await view.locator(`a[href="#private/${slug}"] .card-cover-type`).count(),1);
+ await view.goto(base+'/#all-projects');await view.locator('#more-grid').waitFor();const ordered=await view.locator('#more-grid .card').evaluateAll(cards=>cards.map(card=>card.getAttribute('href').split('/').pop()));assert.deepEqual(ordered.slice(0,2),[slug,'loyalty']);assert.equal(ordered.at(-1),'test-only');assert.deepEqual(await view.locator('#featured .card').evaluateAll(cards=>cards.map(card=>card.getAttribute('href').split('/').pop())),['buchfix','loyalty','niewidomi']);assert.equal(await view.locator(`a[href="#private/${slug}"] .card-cover-type`).count(),1);
  await view.locator(`a[href="#private/${slug}"]`).click();await view.locator('#caseRoot h1').waitFor();assert.deepEqual(errors,[]);
  if(process.env.PRIVATE_CASE_PDF){await view.addStyleTag({content:'@media print{.nav,footer,.socials,.foot,.lb,.case-more,.case-top,.back-sm,.case-chapters{display:none!important}.view{display:none!important}#view-case{display:block!important}.case-body{break-inside:auto}.case-body h2{break-after:avoid}.case-media-pending,.x-cards,.x-stat,.detail{break-inside:avoid}#caseRoot{max-width:none;padding:0 20px}.bg,.dust{display:none}body{background:#2b2828}}'});await view.pdf({path:process.env.PRIVATE_CASE_PDF,format:'A4',printBackground:true,margin:{top:'15mm',bottom:'15mm',left:'12mm',right:'12mm'}});}
  console.log('PASS private import and repository export: original bytes; valid ZIP/workflow; publisher source validation; anonymous denial; chapter navigation; 375/390/768/1280/1440px; existing content preserved.');

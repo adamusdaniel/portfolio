@@ -22,7 +22,7 @@
   }
   function show(name,hash){
     cancelAnchorScroll();
-    if(name!=='case') closeLb();
+    if(name!=='case'){closeLb();closePrototypes();}
     if(name!=='case') document.title=(name==='all'?'Projects':name==='more'?'All projects':'Product Designer')+' · Daniel Adamus';
     for(var k in views) views[k].classList.toggle('is-on',k===name);
     if(name==='all'||name==='more'){ jumpTop(); if(name==='all') popIn(); }
@@ -89,6 +89,12 @@
       if(b.t==='ul') return '<ul>'+b.v.map(function(i){return '<li>'+i+'</li>'}).join('')+'</ul>';
       if(b.t==='ol') return '<ol'+(b.style==='steps'?' class="x-steps"':'')+'>'+b.v.map(function(i){return '<li>'+i+'</li>'}).join('')+'</ol>';
       if(b.t==='html') return '<div class="x">'+b.v+'</div>';
+      if(b.t==='prototype') {
+        var external=b.externalUrl==='https://teleporady-rejestracja-wizyty-prototyp.lovable.app/'?b.externalUrl:'';
+        var frame='<iframe title="'+esc(b.title)+'" sandbox="allow-scripts'+(external?' allow-same-origin':'')+'" allow="fullscreen" referrerpolicy="no-referrer" hidden></iframe>';
+        if(external)frame='<div class="prototype-external-stage"><div class="prototype-external-fit"><div class="prototype-external-device"><div class="prototype-phone-status" aria-hidden="true"><span>9:41</span><span class="prototype-phone-island"></span><span>▰ ▰</span></div>'+frame+'<div class="prototype-phone-home" aria-hidden="true"><span></span></div></div></div></div>';
+        return '<section class="case-prototype" data-prototype="'+esc(b.v)+'"'+(external?' data-external-prototype="'+esc(external)+'"':'')+'><h2>'+esc(b.title)+'</h2>'+(b.description?'<p>'+esc(b.description).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')+'</p>':'')+'<dialog open class="prototype-player" role="region" aria-label="'+esc(b.title)+'"><div class="prototype-actions"><strong>'+esc(b.title)+'</strong><button type="button" class="btn ghost" data-prototype-restart><span>Restart</span></button><button type="button" class="btn ghost" data-prototype-fullscreen aria-expanded="false"><span>Fullscreen</span></button><button type="button" class="btn ghost" data-prototype-exit hidden><span>Close fullscreen</span></button></div>'+frame+'</dialog>'+(external?'<p class="prototype-external-note">Hosted on Lovable. Use fictional details only. If the embedded prototype does not display, <a href="'+esc(external)+'" target="_blank" rel="noopener noreferrer">open the prototype in a new tab</a>.</p>':'')+'</section>';
+      }
       if(b.t==='img') return caseFigure(b,false);
       return '';
     })();
@@ -156,7 +162,9 @@
   document.getElementById('lbN').addEventListener('click',function(){ LB.i=(LB.i+1)%LB.list.length; showLb(); });
   document.getElementById('lb').addEventListener('click',function(e){ if(e.target===this) closeLb(); });
   document.addEventListener('keydown',function(e){ if(!document.getElementById('lb').classList.contains('is-on')) return; if(e.key==='Escape') closeLb(); if(e.key==='ArrowRight') document.getElementById('lbN').click(); if(e.key==='ArrowLeft') document.getElementById('lbP').click(); });
+  function closePrototypes(){document.querySelectorAll('[data-prototype]').forEach(function(host){if(host.resetPrototype)host.resetPrototype();});}
   function renderCase(slug){
+    closePrototypes();
     closeLb();
     var c=CASES[slug], root=document.getElementById('caseRoot');
     root.classList.toggle('tauron-case',slug==='tauron-search');
@@ -195,12 +203,69 @@
         '<div class="split-col"><div class="split-in split-text" id="spT">'+(rest.length?'<div class="case-body">'+blocks(rest)+'</div>':'')+'</div></div>'+
         '</div></div></div>';
     }
-    var pool=isPriv?VAULT.cards:ORDER;
+    var pool=isPriv?orderedProjects(VAULT.cards):ORDER;
     var more=pool.filter(function(card){return card.slug!==slug;}).slice(0,3);
     var nav='<div class="case-more"><h2 class="section-title">More projects</h2><div class="grid">'+projectGrid(more)+'</div></div>';
     if(RO) root.querySelectorAll('.card').forEach(function(card){RO.unobserve(card);});
     root.innerHTML=body+nav;
     root.querySelectorAll('[data-case-anchor]').forEach(function(button){button.addEventListener('click',function(){var heading=root.querySelector('#'+button.dataset.caseAnchor);if(heading)scrollToSection(heading,true);});});
+    root.querySelectorAll('[data-prototype]').forEach(function(host){
+      var player=host.querySelector('.prototype-player'),frame=host.querySelector('iframe'),restart=host.querySelector('[data-prototype-restart]'),serial=0;
+      var external=host.dataset.externalPrototype,url=external||VAULT.prototypes[host.dataset.prototype],notice=document.createElement('p'),resizeObserver;notice.setAttribute('role','status');player.insertBefore(notice,player.querySelector('.prototype-actions').nextSibling);
+      if(external){var stage=host.querySelector('.prototype-external-stage'),fit=host.querySelector('.prototype-external-fit'),device=host.querySelector('.prototype-external-device');var resize=function(){var scale=Math.min(1,Math.max(0.1,(stage.clientWidth-24)/371),(stage.clientHeight-24)/882);fit.style.width=371*scale+'px';fit.style.height=882*scale+'px';device.style.transform='scale('+scale+')';};resizeObserver=new ResizeObserver(resize);resizeObserver.observe(stage);resize();}
+      async function start(){
+        if(restart.disabled)return;var request=++serial,generation=VAULT.generation;restart.disabled=true;frame.hidden=true;notice.textContent='Loading prototype…';
+        try{
+          if(external){
+            if(url!=='https://teleporady-rejestracja-wizyty-prototyp.lovable.app/'||!VAULT.open)throw Error('Prototype unavailable.');
+            var remote=frame.cloneNode(false);remote.removeAttribute('srcdoc');remote.removeAttribute('src');remote.hidden=false;
+            await new Promise(function(resolve,reject){var timer=setTimeout(function(){remote.onload=null;reject(Error('Prototype loading timed out. Try opening it in a new tab.'));},20000);remote.onload=function(){clearTimeout(timer);remote.onload=null;resolve();};remote.src=url;frame.replaceWith(remote);frame=remote;});
+            if(request===serial&&generation===VAULT.generation&&VAULT.open&&host.isConnected)notice.textContent='';
+            return;
+          }
+          if(!/^\/api\/private\/prototypes\/[a-f0-9]{64}$/.test(url||''))throw Error('Prototype unavailable.');
+          var response=await fetch(url,{credentials:'same-origin',cache:'no-store'});if(!response.ok)throw Error('Could not load the prototype. Check your access and try again.');
+          var html=await response.text();if(request!==serial||generation!==VAULT.generation||!VAULT.open||!host.isConnected)return;
+          var policy="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'";
+          var next=frame.cloneNode(false);next.removeAttribute('srcdoc');next.removeAttribute('src');next.hidden=true;
+          await new Promise(function(resolve,reject){var timer=setTimeout(function(){next.onload=null;reject(Error('Prototype loading timed out. Please try again.'));},15000);next.onload=function(){clearTimeout(timer);next.onload=null;resolve();};var navigationGuard='<script>addEventListener("click",function(event){if(event.composedPath().some(function(node){return node.tagName==="A"||node.tagName==="AREA";}))event.preventDefault();},true);addEventListener("submit",function(event){event.preventDefault();},true);addEventListener("keydown",function(event){if(event.key==="Escape")parent.postMessage({type:"portfolio-prototype-escape"},"*");});<\/script>';next.srcdoc=html.replace(/^\s*<!doctype html>/i,function(doctype){return doctype+'<meta http-equiv="Content-Security-Policy" content="'+policy+'">'+navigationGuard;});frame.replaceWith(next);frame=next;});
+          if(request!==serial||generation!==VAULT.generation||!VAULT.open||!host.isConnected)return;frame.hidden=false;notice.textContent='';
+        }catch(error){if(request===serial&&host.isConnected)notice.textContent=error.message;}
+        finally{if(request===serial)restart.disabled=false;}
+      }
+      restart.addEventListener('click',start);
+      var expandButton=host.querySelector('[data-prototype-fullscreen]'),exitButton=host.querySelector('[data-prototype-exit]'),expanded=false,modal=false,savedY=0,savedBodyTop='',inertSiblings=[];
+      function fitExpandedViewport(){if(expanded&&window.visualViewport){player.style.setProperty('--prototype-viewport-height',window.visualViewport.height+'px');player.style.setProperty('--prototype-viewport-top',window.visualViewport.offsetTop+'px');}}
+      function exitExpanded(restoreFocus){
+        if(!expanded)return;expanded=false;
+        if(modal){modal=false;player.close();}
+        player.classList.remove('is-expanded');player.style.removeProperty('--prototype-viewport-height');player.style.removeProperty('--prototype-viewport-top');player.setAttribute('open','');player.setAttribute('role','region');player.removeAttribute('aria-modal');
+        document.documentElement.classList.remove('prototype-expanded');document.body.style.top=savedBodyTop;
+        inertSiblings.forEach(function(item){item.node.inert=item.previous;});inertSiblings=[];
+        expandButton.hidden=false;expandButton.setAttribute('aria-expanded','false');exitButton.hidden=true;
+        window.scrollTo({top:savedY,left:0,behavior:'instant'});
+        if(restoreFocus&&host.isConnected)expandButton.focus({preventScroll:true});
+      }
+      expandButton.addEventListener('click',function(){
+        if(expanded)return;expanded=true;savedY=window.scrollY;savedBodyTop=document.body.style.top;
+        document.body.style.top=-savedY+'px';document.documentElement.classList.add('prototype-expanded');
+        player.classList.add('is-expanded');player.setAttribute('role','dialog');player.setAttribute('aria-modal','true');
+        expandButton.hidden=true;expandButton.setAttribute('aria-expanded','true');exitButton.hidden=false;
+        // Promote the existing player to the top layer; do not move or recreate the iframe.
+        // This also works on iPhone Safari without the Fullscreen API.
+        if(typeof player.showModal==='function'){player.removeAttribute('open');try{player.showModal();modal=true;}catch(error){player.setAttribute('open','');}}
+        for(var branch=player;branch.parentElement&&branch!==document.body;branch=branch.parentElement){Array.from(branch.parentElement.children).forEach(function(node){if(node!==branch){inertSiblings.push({node:node,previous:node.inert});node.inert=true;}});}
+        fitExpandedViewport();exitButton.focus({preventScroll:true});
+      });
+      exitButton.addEventListener('click',function(){exitExpanded(true);});
+      player.addEventListener('cancel',function(event){event.preventDefault();exitExpanded(true);});
+      player.addEventListener('keydown',function(event){if(expanded&&event.key==='Escape'){event.preventDefault();exitExpanded(true);}});
+      function onPrototypeMessage(event){if(expanded&&event.source===frame.contentWindow&&event.data?.type==='portfolio-prototype-escape'&&event.origin===(external?new URL(external).origin:'null'))exitExpanded(true);}
+      window.addEventListener('message',onPrototypeMessage);
+      if(window.visualViewport){window.visualViewport.addEventListener('resize',fitExpandedViewport);window.visualViewport.addEventListener('scroll',fitExpandedViewport);}
+      host.resetPrototype=function(){exitExpanded(false);if(window.visualViewport){window.visualViewport.removeEventListener('resize',fitExpandedViewport);window.visualViewport.removeEventListener('scroll',fitExpandedViewport);}window.removeEventListener('message',onPrototypeMessage);if(resizeObserver)resizeObserver.disconnect();serial++;frame.removeAttribute('src');frame.removeAttribute('srcdoc');frame.hidden=true;restart.disabled=false;notice.textContent='';};
+      start();
+    });
     watchOutlines(root);
     SP=null;
     var sm=document.querySelectorAll('#spM img'), left=sm.length;
@@ -251,7 +316,7 @@
   window.addEventListener('resize',function(){ splitLayout(); });
 
   /* Server-authorized private projects. Passwords and keys never enter storage. */
-  var VAULT={open:false, after:null, cards:[], images:[], media:[], generation:0};
+  var VAULT={open:false, after:null, cards:[], images:[], media:[], order:{first:[],last:[]}, prototypes:{}, generation:0};
   try { sessionStorage.removeItem('adVault'); } catch (_) {}
   async function privateApi(path, data){
     var response=await fetch('/api/'+path,{method:data?'POST':'GET',credentials:'same-origin',cache:'no-store',headers:data?{'Content-Type':'application/json'}:{},body:data?JSON.stringify(data):undefined});
@@ -269,20 +334,27 @@
     VAULT.media=Object.keys(data.media||{});
     VAULT.images=Object.keys(data.img);
     VAULT.cards=data.cards.map(function(c){ c.private=true; return c; });
+    VAULT.prototypes=data.prototypes||{};
+    VAULT.order=data.order||{first:[],last:[]};
     VAULT.open=true;
+  }
+  function orderedProjects(cards){
+    var first=VAULT.order.first||[],last=VAULT.order.last||[];
+    function rank(slug){var head=first.indexOf(slug),tail=last.indexOf(slug);return head>=0?head:tail>=0?first.length+1+tail:first.length;}
+    return cards.slice().sort(function(a,b){return rank(a.slug)-rank(b.slug);});
   }
   function renderMore(){
     document.getElementById('moreLocked').hidden=VAULT.open;
     document.getElementById('moreOpen').hidden=!VAULT.open;
     if(VAULT.open){
       document.querySelectorAll('#filtersMore button').forEach(function(b){ b.classList.toggle('is-on',b.dataset.f==='all'); b.setAttribute('aria-pressed',String(b.dataset.f==='all')); });
-      document.getElementById('more-grid').innerHTML=projectGrid(ORDER.concat(VAULT.cards));
+      document.getElementById('more-grid').innerHTML=projectGrid(orderedProjects(ORDER.concat(VAULT.cards)));
       watchOutlines(document.getElementById('more-grid'));
     }
     else setTimeout(function(){ var i=document.getElementById('lockPass'); if(i && innerWidth>640 && views.more.classList.contains('is-on')) i.focus(); },50);
   }
   function clearVault(message){
-    VAULT.generation++;
+    closePrototypes();VAULT.generation++;
     Object.keys(CASES).forEach(function(k){ if(CASES[k].private) delete CASES[k]; });
     VAULT.images.forEach(function(k){ delete IMG[k]; });
     VAULT.media.forEach(function(k){ delete PORTFOLIO_PROJECTS.media[k]; });
@@ -292,7 +364,7 @@
     document.getElementById('lbC').textContent='';
     document.getElementById('more-grid').replaceChildren();
     if(wasPrivate){ document.getElementById('caseRoot').replaceChildren(); SP=null; }
-    VAULT.open=false; VAULT.cards=[]; VAULT.images=[]; VAULT.media=[]; VAULT.after=null;
+    VAULT.open=false; VAULT.prototypes={}; VAULT.order={first:[],last:[]}; VAULT.cards=[]; VAULT.images=[]; VAULT.media=[]; VAULT.after=null;
     document.getElementById('lockPass').value='';
     document.getElementById('lockErr').textContent=message||'';
     if(wasPrivate) location.hash='#more-projects';

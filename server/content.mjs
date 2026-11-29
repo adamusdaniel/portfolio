@@ -1,6 +1,12 @@
 const publicSlugs = new Set(['buchfix','loyalty','niewidomi']);
 export function validateContent(data) {
   if (!data || !Array.isArray(data.cards) || !data.cases || !data.img || typeof data.cases!=='object' || typeof data.img!=='object') throw new Error('Wymagane cards, cases i img.');
+  if(data.order!==undefined){
+    const order=data.order;
+    if(!order || typeof order!=='object' || !Array.isArray(order.first) || !Array.isArray(order.last)) throw new Error('Kolejność wymaga list first i last.');
+    const ids=[...order.first,...order.last];
+    if(ids.length>200 || ids.some(id=>typeof id!=='string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) || new Set(ids).size!==ids.length) throw new Error('Nieprawidłowa lub powtórzona nazwa w kolejności.');
+  }
   const privateImage = value => {
     if(typeof value!=='string' || !value.startsWith('private/') || !Object.hasOwn(data.img,value)) throw new Error('Każdy obraz musi należeć do prywatnego pakietu.');
   };
@@ -19,6 +25,9 @@ export function validateContent(data) {
     if(value.hero) privateImage(value.hero);
     if(Array.isArray(value.gallery)) value.gallery.forEach(privateImage);
     for(const block of [...(value.blocks || []),...(value.description || [])]) if(block.t==='img') privateImage(block.v);
+    for(const block of [...(value.blocks||[]),...(value.description||[])])if(block.t==='prototype'){
+      if(typeof block.v!=='string'||typeof block.title!=='string'||!block.title.trim()||(block.externalUrl!==undefined ? block.externalUrl!=='https://teleporady-rejestracja-wizyty-prototyp.lovable.app/' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(block.v) : !Object.hasOwn(data.prototypes||{},block.v)))throw Error('Brak prototypu lub jego tytułu.');
+    }
     if (!c.title || !c.desc || !Array.isArray(c.tags) || !value.title || !Array.isArray(value.details) || !['long','showcase'].includes(value.type)) throw new Error('Niekompletna karta lub projekt.');
     if (value.type==='long' && !Array.isArray(value.blocks)) throw new Error('Brak blocks.');
     if (value.type==='showcase' && (!value.hero || !Array.isArray(value.gallery) || !value.gallery.length || !Array.isArray(value.description))) throw new Error('Brak hero, gallery lub description.');
@@ -26,6 +35,8 @@ export function validateContent(data) {
   for (const [key,value] of Object.entries(data.img)) {
     if (!key.startsWith('private/') || !/^\/api\/private\/images\/[a-f0-9]{64}$/.test(value)) throw new Error('Grafiki muszą korzystać z chronionego API.');
   }
+  if(data.prototypes!==undefined && (!data.prototypes || typeof data.prototypes!=='object' || Array.isArray(data.prototypes)))throw Error('Nieprawidłowe prototypy.');
+  for(const [key,value] of Object.entries(data.prototypes||{}))if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(key)||typeof value!=='string'||!/^\/api\/private\/prototypes\/[a-f0-9]{64}$/.test(value))throw Error('Prototypy muszą korzystać z chronionego API.');
   function walk(value) {
     if (Array.isArray(value)) value.forEach(walk);
     else if(value && typeof value==='object') Object.values(value).forEach(walk);

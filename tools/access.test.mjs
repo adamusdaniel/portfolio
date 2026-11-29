@@ -257,3 +257,17 @@ test('legacy header package resolves TAURON slug and owner catalog stays protect
  const a=await create(s,o),recipient=s.cookie(await login(s,a.password));assert.equal((await s.request(preview,{cookie:recipient})).status,401);
  assert.deepEqual(Buffer.from(await (await s.request(preview,{cookie:o})).arrayBuffer()),png);
 });
+
+test('private list order persists across partial imports and remains behind recipient authentication',async()=>{
+ const s=setup(),o=await owner(s),url='/api/'+await image(s,o),data=fixture(url);
+ data.order={first:['test-only','loyalty'],last:['last-case']};
+ assert.equal((await s.request('owner/content/import',{cookie:o,data})).status,200);
+ const update=fixture(url);update.cases['test-only'].title='Updated fixture';
+ assert.equal((await s.request('owner/content/import',{cookie:o,data:update})).status,200);
+ assert.deepEqual((await s.store.get('content-current')).order,data.order);
+ assert.equal((await s.request('private/content')).status,401);
+ const a=await create(s,o),cookie=s.cookie(await login(s,a.password));
+ assert.deepEqual((await (await s.request('private/content',{cookie})).json()).order,data.order);
+ assert.deepEqual((await (await s.request('owner/content',{cookie:o})).json()).order,data.order);
+ for(const order of [{first:['test-only'],last:['test-only']},{first:[],last:'last-case'},null])assert.equal((await s.request('owner/content/import',{cookie:o,data:{...data,order}})).status,400);
+});

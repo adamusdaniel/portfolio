@@ -1,3 +1,4 @@
+import {validatePrototype,prototypeCsp} from './prototypes.mjs';
 import {authorizeSync} from './sync.mjs';
 import {validateContent, imageType} from './content.mjs';
 import { createHash, createHmac, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
@@ -64,7 +65,7 @@ export function createAccess({store, env, now = Date.now, archive, verifySync = 
     try {
       const url = new URL(req.url);
       let path = url.pathname.replace(/\/$/, '');
-      const syncTarget={'/api/sync/images':'/api/owner/images','/api/sync/content':'/api/owner/content/import'}[path];
+      const syncTarget={'/api/sync/prototypes':'/api/owner/prototypes','/api/sync/images':'/api/owner/images','/api/sync/content':'/api/owner/content/import'}[path];
       if(path.startsWith('/api/sync/') && (!syncTarget || req.method!=='POST')) fail(404,'Not found.');
       if(syncTarget){try{await verifySync(req);}catch{fail(401,'Publisher identity rejected.');}path=syncTarget;}
       if (!env.ACCESS_SESSION_SECRET || env.ACCESS_SESSION_SECRET.length < 43 || !/^scrypt:[a-f0-9]{32}:[a-f0-9]{128}$/.test(env.ACCESS_OWNER_PASSWORD_HASH || '')) fail(503, 'Private access is not configured yet.');
@@ -98,6 +99,17 @@ export function createAccess({store, env, now = Date.now, archive, verifySync = 
       if (path.startsWith('/api/owner/')) {
         const s = readSession(req, 'owner');
         if (!syncTarget && (!s || s.version !== ownerVersion())) fail(401, 'Zaloguj się do panelu właściciela.');
+        if(req.method==='POST' && path==='/api/owner/prototypes'){
+          const data=await body(req,4200000);
+          if(typeof data.base64!=='string' || !/^[A-Za-z0-9+/]+={0,2}$/.test(data.base64))fail(400,'Nieprawidłowy prototyp.');
+          const bytes=Buffer.from(data.base64,'base64');try{validatePrototype(bytes);}catch{fail(400,'Prototyp wymaga pliku HTML gzip do 3 MB (maksymalnie 8 MB po rozpakowaniu).');}
+          const id=digest(bytes);await store.set('prototypes-'+id,bytes,{onlyIfNew:true,metadata:{kind:'private-prototype-v1'}});return json({url:'/api/private/prototypes/'+id});
+        }
+        const ownerPrototype=path.match(/^\/api\/owner\/prototypes\/([a-f0-9]{64})$/);
+        if(req.method==='GET' && ownerPrototype){
+          const bytes=await store.get('prototypes-'+ownerPrototype[1],{type:'arrayBuffer'});if(!bytes)fail(404,'Nie znaleziono prototypu.');
+          return new Response(bytes,{headers:{...headers,'Content-Type':'application/gzip','Content-Disposition':'attachment; filename="prototype.html.gz"'}});
+        }
         if (req.method === 'POST' && path === '/api/owner/images') {
           const data=await body(req, 4200000);
           if(typeof data.base64!=='string' || !/^[A-Za-z0-9+/]+={0,2}$/.test(data.base64)) fail(400,'Nieprawidłowy obraz.');
@@ -117,7 +129,7 @@ export function createAccess({store, env, now = Date.now, archive, verifySync = 
         if(req.method==='GET' && path==='/api/owner/content') {
           const uploaded=await store.get('content-current',{type:'json'}) || {cards:[],cases:{},img:{},media:{}};
           const existing=archive?await archive.content():{cards:[],cases:{},img:{},media:{}};
-          return json({cards:[...existing.cards.filter(card=>!uploaded.cards.some(c=>c.slug===card.slug)),...uploaded.cards],cases:{...existing.cases,...uploaded.cases},img:{...existing.img,...uploaded.img},media:{...existing.media,...uploaded.media}});
+          return json({cards:[...existing.cards.filter(card=>!uploaded.cards.some(c=>c.slug===card.slug)),...uploaded.cards],cases:{...existing.cases,...uploaded.cases},img:{...existing.img,...uploaded.img},media:{...existing.media,...uploaded.media},prototypes:{...uploaded.prototypes},...(uploaded.order?{order:uploaded.order}:{})});
         }
         if(req.method==='GET' && path==='/api/owner/projects') {
           const uploaded=await store.get('content-current',{type:'json'});
@@ -163,13 +175,14 @@ export function createAccess({store, env, now = Date.now, archive, verifySync = 
           for (const value of Object.values(data.img)) {
             if(!await store.getMetadata('images-'+value.split('/').pop())) fail(400,'Brak wgranego obrazu.');
           }
+          for(const value of Object.values(data.prototypes||{}))if(!await store.getMetadata('prototypes-'+value.split('/').pop()))fail(400,'Brak wgranego prototypu.');
           // Import selected cases without dropping unrelated uploaded projects.
           if(path.endsWith('/import')) {
             const current=await store.getWithMetadata('content-current',{type:'json'});
             if(current && !current.etag) fail(503,'Nie można bezpiecznie zapisać zmiany.');
             const previous=current?.data || {cards:[],cases:{},img:{},media:{}};
             const ids=new Set(data.cards.map(card=>card.slug));
-            const merged={cards:[...previous.cards.filter(card=>!ids.has(card.slug)),...data.cards],cases:{...previous.cases,...data.cases},img:{...previous.img,...data.img},media:{...previous.media,...data.media}};
+            const merged={cards:[...previous.cards.filter(card=>!ids.has(card.slug)),...data.cards],cases:{...previous.cases,...data.cases},img:{...previous.img,...data.img},media:{...previous.media,...data.media},prototypes:{...previous.prototypes,...data.prototypes},...(data.order!==undefined?{order:data.order}:previous.order?{order:previous.order}:{})};
             if(JSON.stringify(merged).length>2000000) fail(413,'Łączny tekst projektów przekracza limit 2 MB.');
             const result=await store.setJSON('content-current',merged,current?{onlyIfMatch:current.etag}:{onlyIfNew:true});
             if(!result.modified) fail(409,'Projekty zmieniły się podczas importu. Wgraj pakiet ponownie.');
@@ -235,7 +248,12 @@ export function createAccess({store, env, now = Date.now, archive, verifySync = 
         const data = await store.get('content-current',{type:'json'});
         const existing=archive ? await archive.content() : {cards:[],cases:{},img:{},media:{}};
         const uploaded=data || {cards:[],cases:{},img:{},media:{}};
-        return json({cards:[...existing.cards.filter(card=>!uploaded.cards.some(c=>c.slug===card.slug)),...uploaded.cards],cases:{...existing.cases,...uploaded.cases},img:{...existing.img,...uploaded.img},media:{...existing.media,...uploaded.media}});
+        return json({cards:[...existing.cards.filter(card=>!uploaded.cards.some(c=>c.slug===card.slug)),...uploaded.cards],cases:{...existing.cases,...uploaded.cases},img:{...existing.img,...uploaded.img},media:{...existing.media,...uploaded.media},prototypes:{...uploaded.prototypes},...(uploaded.order?{order:uploaded.order}:{})});
+      }
+      const prototype=path.match(/^\/api\/private\/prototypes\/([a-f0-9]{64})$/);
+      if(req.method==='GET' && prototype){
+        await grant(req);const bytes=await store.get('prototypes-'+prototype[1],{type:'arrayBuffer'});if(!bytes)fail(404,'Prototype not found.');
+        return new Response(bytes,{headers:{...headers,'Content-Type':'text/html; charset=utf-8','Content-Encoding':'gzip','Content-Security-Policy':prototypeCsp,'Permissions-Policy':'camera=(), microphone=(), geolocation=(), payment=()'}});
       }
       const asset = path.match(/^\/api\/private\/images\/([a-f0-9]{64})$/);
       if (req.method === 'GET' && asset) {

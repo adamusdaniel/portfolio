@@ -22,6 +22,12 @@ class PrivateRepositoryTests(unittest.TestCase):
             result, images, inline = publisher.sources(root)
             self.assertEqual(images['private/fixture/cover'], raw)
             self.assertEqual(result['cases']['fixture']['title'], 'Fixture')
+            order = {'first':['fixture'], 'last':['last-case']}
+            (root/'order.json').write_text(json.dumps(order))
+            self.assertEqual(publisher.sources(root)[0]['order'], order)
+            (root/'order.json').write_text(json.dumps({'first':['fixture'], 'last':['fixture']}))
+            with self.assertRaises(ValueError): publisher.sources(root)
+            (root/'order.json').unlink()
             data['img']['private/fixture/cover'] = '../../../../outside.png'
             manifest.write_text(json.dumps(data))
             with self.assertRaises(ValueError): publisher.sources(root)
