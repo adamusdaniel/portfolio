@@ -90,10 +90,18 @@
     return html;
   }
   var WIDE_CASE_IMAGES=new Set(["content/buchfix/image_5.webp", "content/buchfix/image_2.webp", "content/buchfix/image_1.webp", "content/buchfix/image_3.webp", "content/buchfix/image_6.webp", "content/buchfix/image_7.webp", "content/buchfix/image_4.webp", "content/loyalty/image_1.webp", "content/loyalty/image_3.webp", "content/loyalty/image_4.webp", "content/loyalty/image_5.webp", "content/loyalty/image_6.webp", "content/loyalty/image_7.webp", "content/newsletter/image_1.webp", "content/newsletter/image_2.webp", "content/newsletter/image_7.webp", "content/newsletter/image_8.webp", "content/niewidomi/image_3.webp", "content/niewidomi/image_4.webp", "content/ticketly/image_4.webp", "content/ticketly/image_5.webp", "content/ticketly/image_6.webp", "content/ticketly/image_7.webp", "content/traininfo/image_4.webp", "content/traininfo/image_6.webp", "content/traininfo/image_7.webp"]);
-  function caseFigure(b,shot){
+  function imageDimensions(meta){
+    return Number.isInteger(meta?.width)&&meta.width>0&&Number.isInteger(meta.height)&&meta.height>0
+      ? ' width="'+meta.width+'" height="'+meta.height+'"'
+      : '';
+  }
+  function caseFigure(b,shot,framed){
     var meta=Object.assign({},PORTFOLIO_PROJECTS.media[b.v]||{},b);
     var cls=shot?'shot':'case-figure'+(b.mobile?' tauron-mobile is-mobile':(b.layout==='wide'||WIDE_CASE_IMAGES.has(b.v.replace(/^private\/archive\//,''))?' is-wide':''));
-    return '<figure class="'+cls+'" data-image-key="'+esc(b.v)+'"><img src="'+esc(im(b.v))+'" alt="'+esc(meta.alt||'Project interface')+'"'+(meta.width?' width="'+meta.width+'" height="'+meta.height+'"':'')+' loading="lazy">'+(meta.caption?'<figcaption>'+(meta.title?'<strong>'+esc(meta.title)+'</strong>':'')+esc(meta.caption)+'</figcaption>':'')+'</figure>';
+    var img='<img src="'+esc(im(b.v))+'" alt="'+esc(meta.alt||'Project interface')+'"'+imageDimensions(meta)+' loading="lazy">';
+    if(framed) img='<div class="case-figure-frame">'+img+'</div>';
+    var caption=meta.caption?'<figcaption>'+(meta.title?'<strong>'+esc(meta.title)+'</strong>':'')+esc(meta.caption)+'</figcaption>':'';
+    return '<figure class="'+cls+'" data-image-key="'+esc(b.v)+'">'+img+caption+'</figure>';
   }
   function block(b){
     return (function(){
@@ -109,7 +117,7 @@
         if(external)frame='<div class="prototype-external-stage"><div class="prototype-external-fit"><div class="prototype-external-device"><div class="prototype-phone-status" aria-hidden="true"><span>9:41</span><span class="prototype-phone-island"></span><span>▰ ▰</span></div>'+frame+'<div class="prototype-phone-home" aria-hidden="true"><span></span></div></div></div></div>';
         return '<section class="case-prototype" data-prototype="'+esc(b.v)+'"'+(external?' data-external-prototype="'+esc(external)+'"':'')+'><h2>'+esc(b.title)+'</h2>'+(b.description?'<p>'+esc(b.description).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')+'</p>':'')+'<dialog open class="prototype-player" role="region" aria-label="'+esc(b.title)+'"><div class="prototype-actions"><strong>'+esc(b.title)+'</strong><button type="button" class="btn ghost" data-prototype-restart><span>Restart</span></button><button type="button" class="btn ghost" data-prototype-fullscreen aria-expanded="false"><span>Fullscreen</span></button><button type="button" class="btn ghost" data-prototype-exit hidden><span>Close fullscreen</span></button></div>'+frame+'</dialog>'+(external?'<p class="prototype-external-note">Hosted on Lovable. Use fictional details only. If the embedded prototype does not display, <a href="'+esc(external)+'" target="_blank" rel="noopener noreferrer">open the prototype in a new tab</a>.</p>':'')+'</section>';
       }
-      if(b.t==='figure-grid') return '<div class="case-figure-grid">'+b.v.map(function(figure){return caseFigure(figure,false);}).join('')+'</div>';
+      if(b.t==='figure-grid') return '<div class="case-figure-grid">'+b.v.map(function(figure){return caseFigure(figure,false,true);}).join('')+'</div>';
       if(b.t==='img') return caseFigure(b,false);
       return '';
     })();
@@ -195,7 +203,10 @@
     var title='<div class="title-row"><a class="back back-sm" href="'+caseList()+'" data-go="all" aria-label="Back to projects"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 5l-7 7 7 7"/></svg></a><h1 class="case-title">'+c.title+'</h1></div>'+(c.subtitle?'<p class="case-sub">'+c.subtitle+'</p>':'');
     var chapters=(c.chapters||[]).filter(function(chapter){return /^[a-z][a-z0-9-]*$/.test(chapter.id||'');});
     var chapterNav=chapters.length?'<nav class="case-chapters" aria-label="Case study chapters">'+chapters.map(function(chapter){return '<button type="button" data-case-anchor="'+chapter.id+'">'+esc(chapter.label)+'</button>';}).join('')+'</nav>':'';
-    var hero=c.hero?'<div class="case-hero"><img src="'+im(c.hero)+'" alt="'+esc(c.title)+' — project overview"></div>':'';
+    var heroMeta=PORTFOLIO_PROJECTS.media[c.hero];
+    var heroSize=imageDimensions(heroMeta);
+    var heroStyle=heroSize?' style="--hero-width:'+heroMeta.width+'px;--hero-ratio:'+heroMeta.width+'/'+heroMeta.height+'"':'';
+    var hero=c.hero?'<div class="case-hero"'+heroStyle+'><img src="'+esc(im(c.hero))+'" alt="'+esc(c.title)+' — project overview"'+heroSize+' fetchpriority="high"></div>':'';
     var lead='<div class="case-lead">'+back+hero+'</div>';
     function caseHead(intro){
       return '<div class="case-head">'+title+'<div class="case-body intro-lead">'+blocks(intro)+'</div>'+d.pills+'</div>'+

@@ -94,8 +94,8 @@ window.PORTFOLIO_PROJECTS= {
           "v": "content/buchfix/image_2.webp",
           "alt": "BuchFix: Information architecture and screen organisation.",
           "caption": "Information architecture and screen organisation.",
-          "width": 1400,
-          "height": 1293
+          "width": 1649,
+          "height": 1523
         },
         {
           "t": "h",
@@ -178,15 +178,15 @@ window.PORTFOLIO_PROJECTS= {
         },
         {
           "t": "html",
-          "v": "<ol class=\"x-process\"><li><strong>Stakeholder workshops</strong><span>Stakeholder workshops to define business goals, color palette, and UX priorities.</span></li><li><strong>Lo-fi wireframes</strong><span>Lo-fi wireframes to validate user flows and task logic.</span></li><li><strong>Hi-fi UI design</strong><span>Hi-fi UI design with autolayouts for development readiness.</span></li><li><strong>Component system</strong><span>Component system and style guide to ensure consistency.</span></li><li><strong>Usability reviews</strong><span>Internal usability reviews and refinements.</span></li></ol>"
+          "v": "<ol class=\"x-process\"><li><strong>Stakeholder workshops</strong><div class=\"x-process-methods\"><span>Stakeholder workshops to define business goals, color palette, and UX priorities.</span></div></li><li><strong>Lo-fi wireframes</strong><div class=\"x-process-methods\"><span>Lo-fi wireframes to validate user flows and task logic.</span></div></li><li><strong>Hi-fi UI design</strong><div class=\"x-process-methods\"><span>Hi-fi UI design with autolayouts for development readiness.</span></div></li><li><strong>Component system</strong><div class=\"x-process-methods\"><span>Component system and style guide to ensure consistency.</span></div></li><li><strong>Usability reviews</strong><div class=\"x-process-methods\"><span>Internal usability reviews and refinements.</span></div></li></ol>"
         },
         {
           "t": "img",
           "v": "content/buchfix/image_3.webp",
           "alt": "BuchFix: Mobile layouts for discovering salons and booking services.",
           "caption": "Mobile layouts for discovering salons and booking services.",
-          "width": 1400,
-          "height": 1058
+          "width": 1649,
+          "height": 1246
         },
         {
           "t": "h",
@@ -304,8 +304,8 @@ window.PORTFOLIO_PROJECTS= {
         {
           "t": "ul",
           "v": [
-            "<strong>Scope Definition and Data Analysis:</strong>I meticulously defined the project scope, performed quantity data checks, and conducted detailed analyses of usage patterns to benchmark the MVP’s performance.",
-            "<strong>Field Studies and Quality Data Gathering:</strong>Engaging directly with users through field studies allowed me to capture firsthand insights into their interactions with the app.",
+            "<strong>Scope Definition and Data Analysis:</strong> I meticulously defined the project scope, performed quantity data checks, and conducted detailed analyses of usage patterns to benchmark the MVP’s performance.",
+            "<strong>Field Studies and Quality Data Gathering:</strong> Engaging directly with users through field studies allowed me to capture firsthand insights into their interactions with the app.",
             "<strong>Heuristic Evaluation:</strong> I conducted a heuristic evaluation that uncovered several usability issues. For example, users frequently found the loyalty program overly complex and had difficulty understanding how rewards and bonus points were activated."
           ]
         },
@@ -329,12 +329,12 @@ window.PORTFOLIO_PROJECTS= {
         {
           "t": "ul",
           "v": [
-            "<strong>Simplified Points Tile:</strong>We streamlined the points tile to display only the total points, keeping the interaction consistent but highlighting the most important information. This change allows users to easily track their progress without unnecessary clutter.",
-            "<strong>Reordered Widgets:</strong>The order of the widgets was adjusted to align with the natural flow of the loyalty process: first, users gather points, then they can use bonus points, and finally, they redeem rewards. This restructuring ensures a more intuitive user journey.",
-            "<strong>Reward and Bonus Detail Page:</strong>A dedicated page was created to provide detailed information about available rewards and bonus points, giving users clarity on how to earn and use their points effectively.",
-            "<strong>Coupon Deactivation Option:</strong>To avoid confusion, we introduced the ability to deactivate a coupon if a product isn’t purchased, ensuring users are only rewarded when they complete the necessary actions.",
-            "<strong>Integration of Digital Receipts with Points History</strong>By combining digital receipts with points history, users can clearly see where and when their points were collected or spent, reducing confusion and providing a seamless experience.",
-            "<strong>Suggested Bonus Points and Rewards on the Loyalty Points Overview Page:</strong>We displayed suggested bonus point options and rewards directly on the homepage to encourage engagement and provide users with personalized recommendations right from the start."
+            "<strong>Simplified Points Tile:</strong> We streamlined the points tile to display only the total points, keeping the interaction consistent but highlighting the most important information. This change allows users to easily track their progress without unnecessary clutter.",
+            "<strong>Reordered Widgets:</strong> The order of the widgets was adjusted to align with the natural flow of the loyalty process: first, users gather points, then they can use bonus points, and finally, they redeem rewards. This restructuring ensures a more intuitive user journey.",
+            "<strong>Reward and Bonus Detail Page:</strong> A dedicated page was created to provide detailed information about available rewards and bonus points, giving users clarity on how to earn and use their points effectively.",
+            "<strong>Coupon Deactivation Option:</strong> To avoid confusion, we introduced the ability to deactivate a coupon if a product isn’t purchased, ensuring users are only rewarded when they complete the necessary actions.",
+            "<strong>Integration of Digital Receipts with Points History:</strong> By combining digital receipts with points history, users can clearly see where and when their points were collected or spent, reducing confusion and providing a seamless experience.",
+            "<strong>Suggested Bonus Points and Rewards on the Loyalty Points Overview Page:</strong> We displayed suggested bonus point options and rewards directly on the homepage to encourage engagement and provide users with personalized recommendations right from the start."
           ]
         },
         {
@@ -643,8 +643,8 @@ window.PORTFOLIO_PROJECTS= {
           "v": "content/niewidomi/image_4.webp",
           "alt": "Moovit: Navigation and route guidance interface.",
           "caption": "Navigation and route guidance interface.",
-          "width": 1400,
-          "height": 684
+          "width": 3462,
+          "height": 1691
         },
         {
           "t": "h",
@@ -722,9 +722,9 @@ window.PORTFOLIO_PROJECTS= {
   "images": {
     "content/buchfix/hero.webp": "content/media/d44ab8b199d06e45.webp",
     "content/buchfix/image_5.webp": "content/media/04f3778dbd104abe.webp",
-    "content/buchfix/image_2.webp": "content/media/72e42cb3505f500f.webp",
+    "content/buchfix/image_2.webp": "content/buchfix/image_2.png",
     "content/buchfix/image_1.webp": "content/media/b52335bad67663ce.webp",
-    "content/buchfix/image_3.webp": "content/media/cc2ee16276d3cf57.webp",
+    "content/buchfix/image_3.webp": "content/buchfix/image_3.png",
     "content/buchfix/image_6.webp": "content/media/e86e80861a7e318a.webp",
     "content/buchfix/image_7.webp": "content/media/ab64081101117fc1.webp",
     "content/buchfix/image_4.webp": "content/media/d32f4bfbb2938d05.webp",
@@ -738,7 +738,7 @@ window.PORTFOLIO_PROJECTS= {
     "content/loyalty/thumbnail.webp": "content/media/1e207d131d5f805d.webp",
     "content/niewidomi/hero.webp": "content/media/a27a5c921e5afe98.webp",
     "content/niewidomi/image_3.webp": "content/niewidomi/new photos/image_3.png",
-    "content/niewidomi/image_4.webp": "content/media/1c26b08053a83145.webp",
+    "content/niewidomi/image_4.webp": "content/niewidomi/image_4.png",
     "content/niewidomi/image_5.webp": "content/niewidomi/new photos/image_4.png",
     "content/niewidomi/thumbnail.webp": "content/media/ee37f5b112c3944f.webp",
     "content/loyalty/new_images/Product buing.png": "content/loyalty/new_images/Product buing.png",
@@ -757,16 +757,16 @@ window.PORTFOLIO_PROJECTS= {
       "height": 650
     },
     "content/buchfix/image_2.webp": {
-      "width": 1400,
-      "height": 1293
+      "width": 1649,
+      "height": 1523
     },
     "content/buchfix/image_1.webp": {
       "width": 1400,
       "height": 1293
     },
     "content/buchfix/image_3.webp": {
-      "width": 1400,
-      "height": 1058
+      "width": 1649,
+      "height": 1246
     },
     "content/buchfix/image_6.webp": {
       "width": 1400,
@@ -825,8 +825,8 @@ window.PORTFOLIO_PROJECTS= {
       "height": 435
     },
     "content/niewidomi/image_4.webp": {
-      "width": 1400,
-      "height": 684
+      "width": 3462,
+      "height": 1691
     },
     "content/niewidomi/image_5.webp": {
       "width": 800,
