@@ -1,4 +1,4 @@
-window.PORTFOLIO_PROJECTS={
+window.PORTFOLIO_PROJECTS= {
   "cases": {
     "buchfix": {
       "slug": "buchfix",
@@ -177,15 +177,8 @@ window.PORTFOLIO_PROJECTS={
           "v": "The UX/UI process involved iterative stages:"
         },
         {
-          "t": "ol",
-          "v": [
-            "Stakeholder workshops to define business goals, color palette, and UX priorities.",
-            "Lo-fi wireframes to validate user flows and task logic.",
-            "Hi-fi UI design with autolayouts for development readiness.",
-            "Component system and style guide to ensure consistency.",
-            "Internal usability reviews and refinements."
-          ],
-          "style": "steps"
+          "t": "html",
+          "v": "<ol class=\"x-process\"><li><strong>Stakeholder workshops</strong><span>Stakeholder workshops to define business goals, color palette, and UX priorities.</span></li><li><strong>Lo-fi wireframes</strong><span>Lo-fi wireframes to validate user flows and task logic.</span></li><li><strong>Hi-fi UI design</strong><span>Hi-fi UI design with autolayouts for development readiness.</span></li><li><strong>Component system</strong><span>Component system and style guide to ensure consistency.</span></li><li><strong>Usability reviews</strong><span>Internal usability reviews and refinements.</span></li></ol>"
         },
         {
           "t": "img",
@@ -296,8 +289,8 @@ window.PORTFOLIO_PROJECTS={
           "v": "content/loyalty/image_1.webp",
           "alt": "Loyalty: Overview of the loyalty app and points experience.",
           "caption": "Overview of the loyalty app and points experience.",
-          "width": 1357,
-          "height": 839
+          "width": 2714,
+          "height": 1678
         },
         {
           "t": "h",
@@ -358,8 +351,8 @@ window.PORTFOLIO_PROJECTS={
           "v": "content/loyalty/image_3.webp",
           "alt": "Loyalty: Loyalty programme screens across the customer journey.",
           "caption": "Loyalty programme screens across the customer journey.",
-          "width": 1357,
-          "height": 839
+          "width": 2714,
+          "height": 1678
         },
         {
           "t": "h",
@@ -387,12 +380,45 @@ window.PORTFOLIO_PROJECTS={
           "v": "The types of challenges include:"
         },
         {
-          "t": "img",
-          "v": "content/loyalty/image_4.webp",
-          "alt": "Loyalty: Reward and bonus-point components.",
-          "caption": "Reward and bonus-point components.",
-          "width": 1357,
-          "height": 807
+          "t": "figure-grid",
+          "v": [
+            {
+              "t": "img",
+              "v": "content/loyalty/new_images/Product buing.png",
+              "alt": "Product buying challenge",
+              "title": "Product buying",
+              "caption": "Buy selected products to make progress towards the challenge.",
+              "width": 686,
+              "height": 560
+            },
+            {
+              "t": "img",
+              "v": "content/loyalty/new_images/Spending.png",
+              "alt": "Spending challenge",
+              "title": "Spending",
+              "caption": "Spend the required amount to complete the challenge.",
+              "width": 686,
+              "height": 560
+            },
+            {
+              "t": "img",
+              "v": "content/loyalty/new_images/Store visiting.png",
+              "alt": "Store visiting challenge",
+              "title": "Store visiting",
+              "caption": "Visit the store the required number of times.",
+              "width": 686,
+              "height": 560
+            },
+            {
+              "t": "img",
+              "v": "content/loyalty/new_images/Points collecting.png",
+              "alt": "Points collecting challenge",
+              "title": "Points collecting",
+              "caption": "Collect the required number of loyalty points.",
+              "width": 686,
+              "height": 560
+            }
+          ]
         },
         {
           "t": "p",
@@ -407,8 +433,8 @@ window.PORTFOLIO_PROJECTS={
           "v": "content/loyalty/image_5.webp",
           "alt": "Loyalty: Challenge screens and progress presentation.",
           "caption": "Challenge screens and progress presentation.",
-          "width": 1357,
-          "height": 956
+          "width": 2714,
+          "height": 1912
         },
         {
           "t": "label",
@@ -427,8 +453,8 @@ window.PORTFOLIO_PROJECTS={
           "v": "content/loyalty/image_6.webp",
           "alt": "Loyalty: Gamification flow and connected reward states.",
           "caption": "Gamification flow and connected reward states.",
-          "width": 1383,
-          "height": 485
+          "width": 2766,
+          "height": 970
         },
         {
           "t": "p",
@@ -453,8 +479,8 @@ window.PORTFOLIO_PROJECTS={
           "v": "content/loyalty/image_7.webp",
           "alt": "Loyalty: Workshop and concept-development boards.",
           "caption": "Workshop and concept-development boards.",
-          "width": 1357,
-          "height": 1045
+          "width": 2714,
+          "height": 2090
         },
         {
           "t": "h",
@@ -558,6 +584,14 @@ window.PORTFOLIO_PROJECTS={
           "v": "After completing this phase of research, we made the decision to narrow down the target group to just blind people. People with visual impairments have completely different problems."
         },
         {
+          "t": "img",
+          "v": "content/niewidomi/new photos/image_1.png",
+          "alt": "Field research at a public transport stop",
+          "caption": "Field research at a public transport stop.",
+          "width": 1600,
+          "height": 920
+        },
+        {
           "t": "h",
           "lvl": 3,
           "v": "Problems"
@@ -588,8 +622,8 @@ window.PORTFOLIO_PROJECTS={
           "v": "content/niewidomi/image_3.webp",
           "alt": "Moovit: Interface states for the accessible public-transport experience.",
           "caption": "Interface states for the accessible public-transport experience.",
-          "width": 850,
-          "height": 435
+          "width": 1700,
+          "height": 727
         },
         {
           "t": "h",
@@ -630,8 +664,8 @@ window.PORTFOLIO_PROJECTS={
           "v": "content/niewidomi/image_5.webp",
           "alt": "Moovit: Research context for accessible public transport.",
           "caption": "Research context for accessible public transport.",
-          "width": 800,
-          "height": 451
+          "width": 1600,
+          "height": 902
         },
         {
           "t": "p",
@@ -696,18 +730,22 @@ window.PORTFOLIO_PROJECTS={
     "content/buchfix/image_4.webp": "content/media/d32f4bfbb2938d05.webp",
     "content/buchfix/thumbnail.webp": "content/media/558dadf23d5c131d.webp",
     "content/loyalty/hero.webp": "content/media/584d902e976b0fd8.webp",
-    "content/loyalty/image_1.webp": "content/media/4a78099a4ed2c9d1.webp",
-    "content/loyalty/image_3.webp": "content/media/d0e0eae8e0aa95b4.webp",
-    "content/loyalty/image_4.webp": "content/media/a47cf419461a6ed4.webp",
-    "content/loyalty/image_5.webp": "content/media/e312c5bf1fe6077f.webp",
-    "content/loyalty/image_6.webp": "content/media/83499b6ba5b116fc.webp",
-    "content/loyalty/image_7.webp": "content/media/d695569094d5445f.webp",
+    "content/loyalty/image_1.webp": "content/loyalty/new_images/image_1.png",
+    "content/loyalty/image_3.webp": "content/loyalty/new_images/image_3.png",
+    "content/loyalty/image_5.webp": "content/loyalty/new_images/image_5 18.36.32.png",
+    "content/loyalty/image_6.webp": "content/loyalty/new_images/image_6.png",
+    "content/loyalty/image_7.webp": "content/loyalty/new_images/image_7 18.36.32.png",
     "content/loyalty/thumbnail.webp": "content/media/1e207d131d5f805d.webp",
     "content/niewidomi/hero.webp": "content/media/a27a5c921e5afe98.webp",
-    "content/niewidomi/image_3.webp": "content/media/544b1a24f149d05d.webp",
+    "content/niewidomi/image_3.webp": "content/niewidomi/new photos/image_3.png",
     "content/niewidomi/image_4.webp": "content/media/1c26b08053a83145.webp",
-    "content/niewidomi/image_5.webp": "content/media/5bec9dc50d04aead.webp",
-    "content/niewidomi/thumbnail.webp": "content/media/ee37f5b112c3944f.webp"
+    "content/niewidomi/image_5.webp": "content/niewidomi/new photos/image_4.png",
+    "content/niewidomi/thumbnail.webp": "content/media/ee37f5b112c3944f.webp",
+    "content/loyalty/new_images/Product buing.png": "content/loyalty/new_images/Product buing.png",
+    "content/loyalty/new_images/Spending.png": "content/loyalty/new_images/Spending.png",
+    "content/loyalty/new_images/Store visiting.png": "content/loyalty/new_images/Store visiting.png",
+    "content/loyalty/new_images/Points collecting.png": "content/loyalty/new_images/Points collecting.png",
+    "content/niewidomi/new photos/image_1.png": "content/niewidomi/new photos/image_1.png"
   },
   "media": {
     "content/buchfix/hero.webp": {

@@ -39,11 +39,25 @@
     else if(h.indexOf('#project/')===0){ var slug=h.slice(9); if(Object.hasOwn(CASES,slug)&&!CASES[slug].private){renderCase(slug);show('case');}else{location.hash='#private/'+slug;} }
     else if(h==='#home'){ show('home'); if(window.__booted) window.scrollTo({top:0,behavior:'smooth'}); else jumpTop(); } else show('home',h);
   }
+  function caseList(){
+    var origin=history.state?.caseList;
+    if(origin==='#projects'||origin==='#all-projects') return origin;
+    return location.hash.startsWith('#private/')?'#all-projects':'#projects';
+  }
   document.addEventListener('click',function(e){
-    var a=e.target.closest('[data-go]'); if(!a) return;
+    var a=e.target.closest('[data-go]');
+    if(!a||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey) return;
     e.preventDefault();
     var target=a.getAttribute('href');
-    if(location.hash!==target) history.pushState(null,'',target);
+    if(location.hash!==target){
+      var state=null;
+      if(a.dataset.go==='case'){
+        var origin=views.case.classList.contains('is-on')?caseList():
+          views.more.classList.contains('is-on')?'#all-projects':'#projects';
+        state={caseList:origin};
+      }
+      history.pushState(state,'',target);
+    }
     route();
   });
   if('scrollRestoration' in history) history.scrollRestoration='manual';
@@ -79,7 +93,7 @@
   function caseFigure(b,shot){
     var meta=Object.assign({},PORTFOLIO_PROJECTS.media[b.v]||{},b);
     var cls=shot?'shot':'case-figure'+(b.mobile?' tauron-mobile is-mobile':(b.layout==='wide'||WIDE_CASE_IMAGES.has(b.v.replace(/^private\/archive\//,''))?' is-wide':''));
-    return '<figure class="'+cls+'" data-image-key="'+esc(b.v)+'"><img src="'+im(b.v)+'" alt="'+esc(meta.alt||'Project interface')+'"'+(meta.width?' width="'+meta.width+'" height="'+meta.height+'"':'')+' loading="lazy">'+(meta.caption?'<figcaption>'+esc(meta.caption)+'</figcaption>':'')+'</figure>';
+    return '<figure class="'+cls+'" data-image-key="'+esc(b.v)+'"><img src="'+esc(im(b.v))+'" alt="'+esc(meta.alt||'Project interface')+'"'+(meta.width?' width="'+meta.width+'" height="'+meta.height+'"':'')+' loading="lazy">'+(meta.caption?'<figcaption>'+(meta.title?'<strong>'+esc(meta.title)+'</strong>':'')+esc(meta.caption)+'</figcaption>':'')+'</figure>';
   }
   function block(b){
     return (function(){
@@ -95,6 +109,7 @@
         if(external)frame='<div class="prototype-external-stage"><div class="prototype-external-fit"><div class="prototype-external-device"><div class="prototype-phone-status" aria-hidden="true"><span>9:41</span><span class="prototype-phone-island"></span><span>▰ ▰</span></div>'+frame+'<div class="prototype-phone-home" aria-hidden="true"><span></span></div></div></div></div>';
         return '<section class="case-prototype" data-prototype="'+esc(b.v)+'"'+(external?' data-external-prototype="'+esc(external)+'"':'')+'><h2>'+esc(b.title)+'</h2>'+(b.description?'<p>'+esc(b.description).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')+'</p>':'')+'<dialog open class="prototype-player" role="region" aria-label="'+esc(b.title)+'"><div class="prototype-actions"><strong>'+esc(b.title)+'</strong><button type="button" class="btn ghost" data-prototype-restart><span>Restart</span></button><button type="button" class="btn ghost" data-prototype-fullscreen aria-expanded="false"><span>Fullscreen</span></button><button type="button" class="btn ghost" data-prototype-exit hidden><span>Close fullscreen</span></button></div>'+frame+'</dialog>'+(external?'<p class="prototype-external-note">Hosted on Lovable. Use fictional details only. If the embedded prototype does not display, <a href="'+esc(external)+'" target="_blank" rel="noopener noreferrer">open the prototype in a new tab</a>.</p>':'')+'</section>';
       }
+      if(b.t==='figure-grid') return '<div class="case-figure-grid">'+b.v.map(function(figure){return caseFigure(figure,false);}).join('')+'</div>';
       if(b.t==='img') return caseFigure(b,false);
       return '';
     })();
@@ -102,6 +117,7 @@
   /* ---- global project card component: used on Home, Projects and inside every case study ---- */
   function projectCard(p){
     return '<a class="card" href="#'+(p.private?'private':'project')+'/'+p.slug+'" data-go="case" data-tags="'+esc(p.tags.join(', '))+'">'+
+      '<svg class="outline" aria-hidden="true"></svg>'+
       (p.cover==='typographic'?'<div class="card-img card-cover-type"><span>Product design</span><strong>'+esc(p.coverLabel||p.title)+'</strong><span>'+esc(p.tags.join(' · '))+'</span></div>':'<div class="card-img"><img src="'+im(p.thumb)+'" alt="'+esc(p.title)+'" loading="lazy"></div>')+
       '<div class="tags">'+p.tags.map(function(x){return '<span class="tag">'+esc(x)+'</span>'}).join('')+'</div>'+
       '<div class="card-text"><h3>'+esc(p.title)+'</h3><p>'+esc(p.desc)+'</p></div>'+
@@ -175,29 +191,30 @@
     var prev=ORDER[(i-1+ORDER.length)%ORDER.length], next=ORDER[(i+1)%ORDER.length];
     var d=splitDetails(c.details);
     if(c.tags) d.pills='<div class="kw">'+c.tags.map(function(t){return '<span class="tag">'+esc(t)+'</span>'}).join('')+'</div>';
-    var isPriv=!!(c&&c.private); var back='<div class="case-top"><a class="back" href="'+(isPriv?'#all-projects':'#projects')+'" data-go="all" aria-label="Back to projects"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 5l-7 7 7 7"/></svg></a></div>';
-    var title='<div class="title-row"><a class="back back-sm" href="'+(isPriv?'#all-projects':'#projects')+'" data-go="all" aria-label="Back to projects"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 5l-7 7 7 7"/></svg></a><h1 class="case-title">'+c.title+'</h1></div>'+(c.subtitle?'<p class="case-sub">'+c.subtitle+'</p>':'');
+    var isPriv=!!(c&&c.private); var back='<div class="case-top"><a class="back" href="'+caseList()+'" data-go="all" aria-label="Back to projects"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 5l-7 7 7 7"/></svg></a></div>';
+    var title='<div class="title-row"><a class="back back-sm" href="'+caseList()+'" data-go="all" aria-label="Back to projects"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 5l-7 7 7 7"/></svg></a><h1 class="case-title">'+c.title+'</h1></div>'+(c.subtitle?'<p class="case-sub">'+c.subtitle+'</p>':'');
     var chapters=(c.chapters||[]).filter(function(chapter){return /^[a-z][a-z0-9-]*$/.test(chapter.id||'');});
     var chapterNav=chapters.length?'<nav class="case-chapters" aria-label="Case study chapters">'+chapters.map(function(chapter){return '<button type="button" data-case-anchor="'+chapter.id+'">'+esc(chapter.label)+'</button>';}).join('')+'</nav>':'';
-    var body='', imgs=[];
+    var hero=c.hero?'<div class="case-hero"><img src="'+im(c.hero)+'" alt="'+esc(c.title)+' — project overview"></div>':'';
+    var lead='<div class="case-lead">'+back+hero+'</div>';
+    function caseHead(intro){
+      return '<div class="case-head">'+title+'<div class="case-body intro-lead">'+blocks(intro)+'</div>'+d.pills+'</div>'+
+        '<div class="roles">'+d.tiles+'</div>';
+    }
+    var body='';
     if(c.type==='long'){
-      imgs=[].concat(c.blocks.filter(function(b){return b.t==='img'}).map(function(b){return b.v}));
-      body='<div class="case-lead">'+back+(c.hero?'<div class="case-hero" data-lb="0"><img src="'+im(c.hero)+'" alt="'+esc(c.title)+' — project overview"></div>':'')+'</div>'+(function(){
+      body=lead+(function(){
         var bl=c.blocks, pd=bl.findIndex(function(b){return b.t==='h'&&/project description/i.test(b.v)}), s0, e0;
         if(pd>=0){ s0=pd+1; } else { s0=0; }
         e0=s0; while(e0<bl.length && (bl[e0].t==='p'||bl[e0].t==='ul'||bl[e0].t==='ol')) e0++;
         var intro=bl.slice(s0,e0), rest=bl.slice(0,pd>=0?pd:0).concat(bl.slice(e0));
-        return '<div class="case-head">'+title+d.pills+'<div class="case-body intro-lead">'+blocks(intro)+'</div></div>'+
-          '<div class="roles">'+d.tiles+'</div>'+chapterNav+
+        return caseHead(intro)+chapterNav+
           '<div class="case-body long-body">'+blocks(rest)+'</div>';
       })();
     } else {
-      imgs=c.gallery.slice();
       var k0=c.description.findIndex(function(b){return b.t==='h'}); if(k0<0) k0=c.description.length;
       var intro=c.description.slice(0,k0), rest=c.description.slice(k0);
-      body='<div class="case-lead">'+back+'<div class="case-hero"><img src="'+im(c.hero)+'" alt="'+esc(c.title)+' — project overview"></div></div>'+
-        '<div class="case-head">'+title+d.pills+'<div class="case-body intro-lead">'+blocks(intro)+'</div></div>'+
-        '<div class="roles">'+d.tiles+'</div>'+
+      body=lead+caseHead(intro)+
         '<div class="split-track" id="splitTrack"><div class="split-stage"><div class="split">'+
         '<div class="split-col"><div class="split-in split-media" id="spM">'+c.gallery.map(function(g){return caseFigure({v:g},true);}).join('')+'</div></div>'+
         '<div class="split-col"><div class="split-in split-text" id="spT">'+(rest.length?'<div class="case-body">'+blocks(rest)+'</div>':'')+'</div></div>'+
@@ -414,7 +431,7 @@
   });
 
   /* nav state */
-  function onScroll(){ nav.classList.toggle('is-scrolled',window.scrollY>40); var fab=document.getElementById('backFab'); var onMore=views.more.classList.contains('is-on'); var onAll=views.all.classList.contains('is-on')||onMore; fab.setAttribute('href', onMore?'#all-projects':(onAll?'#projects':(location.hash.indexOf('#private/')===0?'#all-projects':'#projects'))); fab.dataset.go=onAll?'home':'all'; fab.classList.toggle('is-on', (views.case.classList.contains('is-on')||onAll) && window.scrollY>(onAll?160:320)); }
+  function onScroll(){ nav.classList.toggle('is-scrolled',window.scrollY>40); var fab=document.getElementById('backFab'); var onMore=views.more.classList.contains('is-on'); var onAll=views.all.classList.contains('is-on')||onMore; fab.setAttribute('href', onAll?'#projects':caseList()); fab.dataset.go=onAll?'home':'all'; fab.classList.toggle('is-on', (views.case.classList.contains('is-on')||onAll) && window.scrollY>(onAll?160:320)); }
   window.addEventListener('scroll',onScroll,{passive:true}); onScroll();
 
   /* section spy */
