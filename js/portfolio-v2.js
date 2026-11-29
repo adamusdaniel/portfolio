@@ -125,7 +125,6 @@
   /* ---- global project card component: used on Home, Projects and inside every case study ---- */
   function projectCard(p){
     return '<a class="card" href="#'+(p.private?'private':'project')+'/'+p.slug+'" data-go="case" data-tags="'+esc(p.tags.join(', '))+'">'+
-      '<svg class="outline" aria-hidden="true"></svg>'+
       (p.cover==='typographic'?'<div class="card-img card-cover-type"><span>Product design</span><strong>'+esc(p.coverLabel||p.title)+'</strong><span>'+esc(p.tags.join(' · '))+'</span></div>':'<div class="card-img"><img src="'+im(p.thumb)+'" alt="'+esc(p.title)+'" loading="lazy"></div>')+
       '<div class="tags">'+p.tags.map(function(x){return '<span class="tag">'+esc(x)+'</span>'}).join('')+'</div>'+
       '<div class="card-text"><h3>'+esc(p.title)+'</h3><p>'+esc(p.desc)+'</p></div>'+
@@ -133,26 +132,8 @@
       '<span class="arrow" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg></span></a>';
   }
   function projectGrid(list){ return list.map(projectCard).join(''); }
-  /* size every dashed outline in real pixels: 1px stroke fully inside, radius taken from the card */
-  function sizeOutline(card){
-    var svg=card.querySelector('.outline'); if(!svg) return;
-    var w=card.clientWidth, h=card.clientHeight; if(!w||!h) return;
-    var r=Math.max(0,(parseFloat(getComputedStyle(card).borderTopLeftRadius)||24)-.5), a=.5, b=w-.5, c=h-.5;
-    var P=2*(w-1-2*r)+2*(h-1-2*r)+2*Math.PI*r, n=Math.max(4,Math.round(P/20)), g=P/n-12;
-    var d='M'+(a+r)+' '+a+' H'+(b-r)+' A'+r+' '+r+' 0 0 1 '+b+' '+(a+r)+' V'+(c-r)+' A'+r+' '+r+' 0 0 1 '+(b-r)+' '+c+' H'+(a+r)+' A'+r+' '+r+' 0 0 1 '+a+' '+(c-r)+' V'+(a+r)+' A'+r+' '+r+' 0 0 1 '+(a+r)+' '+a+' Z';
-    svg.setAttribute('viewBox','0 0 '+w+' '+h); svg.setAttribute('width',w); svg.setAttribute('height',h);
-    svg.innerHTML='<path d="'+d+'" fill="none" stroke-dasharray="12 '+g.toFixed(3)+'" stroke-dashoffset="-'+(g/2).toFixed(3)+'"/>';
-  }
-  var RO=window.ResizeObserver? new ResizeObserver(function(es){ es.forEach(function(e){ sizeOutline(e.target); }); }) : null;
-  function watchOutlines(root){ (root||document).querySelectorAll('.card').forEach(function(c){ sizeOutline(c); if(RO) RO.observe(c); }); }
-  window.addEventListener('resize',function(){ watchOutlines(); });
-  window.addEventListener('load',function(){ watchOutlines(); });
-  window.addEventListener('pageshow',function(){ watchOutlines(); });
-  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(function(){ watchOutlines(); });
-  window.addEventListener('hashchange',function(){ requestAnimationFrame(function(){ watchOutlines(); }); setTimeout(watchOutlines,400); });
   document.getElementById('featured').innerHTML=projectGrid(['buchfix','loyalty','niewidomi'].map(function(slug){return ORDER.find(function(card){return card.slug===slug;});}));
 
-  watchOutlines();
 
   function tile(x){ return '<div class="detail"><span>'+esc(x[0])+'</span><strong>'+x[1]+'</strong></div>'; }
   function splitDetails(d){
@@ -234,7 +215,6 @@
     var pool=isPriv?orderedProjects(VAULT.cards):ORDER;
     var more=pool.filter(function(card){return card.slug!==slug;}).slice(0,3);
     var nav='<div class="case-more"><h2 class="section-title">More projects</h2><div class="grid">'+projectGrid(more)+'</div></div>';
-    if(RO) root.querySelectorAll('.card').forEach(function(card){RO.unobserve(card);});
     root.innerHTML=body+nav;
     root.querySelectorAll('[data-case-anchor]').forEach(function(button){button.addEventListener('click',function(){var heading=root.querySelector('#'+button.dataset.caseAnchor);if(heading)scrollToSection(heading,true);});});
     root.querySelectorAll('[data-prototype]').forEach(function(host){
@@ -294,7 +274,6 @@
       host.resetPrototype=function(){exitExpanded(false);if(window.visualViewport){window.visualViewport.removeEventListener('resize',fitExpandedViewport);window.visualViewport.removeEventListener('scroll',fitExpandedViewport);}window.removeEventListener('message',onPrototypeMessage);if(resizeObserver)resizeObserver.disconnect();serial++;frame.removeAttribute('src');frame.removeAttribute('srcdoc');frame.hidden=true;restart.disabled=false;notice.textContent='';};
       start();
     });
-    watchOutlines(root);
     SP=null;
     var sm=document.querySelectorAll('#spM img'), left=sm.length;
     sm.forEach(function(i){ if(i.complete){ if(--left===0) splitLayout(); } else i.addEventListener('load',function(){ if(--left===0) splitLayout(); }); });
@@ -377,7 +356,6 @@
     if(VAULT.open){
       document.querySelectorAll('#filtersMore button').forEach(function(b){ b.classList.toggle('is-on',b.dataset.f==='all'); b.setAttribute('aria-pressed',String(b.dataset.f==='all')); });
       document.getElementById('more-grid').innerHTML=projectGrid(orderedProjects(ORDER.concat(VAULT.cards)));
-      watchOutlines(document.getElementById('more-grid'));
     }
     else setTimeout(function(){ var i=document.getElementById('lockPass'); if(i && innerWidth>640 && views.more.classList.contains('is-on')) i.focus(); },50);
   }
