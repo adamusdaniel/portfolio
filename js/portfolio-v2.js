@@ -188,9 +188,9 @@
     var heroSize=imageDimensions(heroMeta);
     var heroStyle=heroSize?' style="--hero-width:'+heroMeta.width+'px;--hero-ratio:'+heroMeta.width+'/'+heroMeta.height+'"':'';
     var hero=c.hero?'<div class="case-hero"'+heroStyle+'><img src="'+esc(im(c.hero))+'" alt="'+esc(c.title)+' — project overview"'+heroSize+' fetchpriority="high"></div>':'';
-    var lead='<div class="case-lead">'+back+hero+'</div>';
+    var lead='<div class="case-lead">'+back+hero+d.pills+'</div>';
     function caseHead(intro){
-      return '<div class="case-head">'+title+'<div class="case-body intro-lead">'+blocks(intro)+'</div>'+d.pills+'</div>'+
+      return '<div class="case-head">'+title+'<div class="case-body intro-lead">'+blocks(intro)+'</div></div>'+
         '<div class="roles">'+d.tiles+'</div>';
     }
     var body='';

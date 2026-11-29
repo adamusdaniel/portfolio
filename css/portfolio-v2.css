@@ -335,6 +335,7 @@ footer{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0p
 .show .desc li::before{content:"";position:absolute;left:0;top:.6em;width:7px;height:7px;border-radius:50%;background:var(--band)}
 .show .desc li b{color:var(--text);font-weight:500}
 .kw{display:flex;flex-wrap:wrap;gap:8px}
+.case-hero + .kw{margin-top:12px}
 .case-meta{display:grid;grid-template-columns:3fr 1fr;gap:48px;align-items:start}
 @media(max-width:900px){.case-meta{grid-template-columns:1fr}}
 @media(max-width:900px){.show{grid-template-columns:1fr}}
