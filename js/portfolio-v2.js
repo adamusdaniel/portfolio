@@ -490,7 +490,7 @@
   /* hero typing after the photo has loaded */
   (function(){
     var img=document.getElementById('heroPhoto'), out=document.getElementById('typed'), caret=document.getElementById('caret');
-    var text="I'm Daniel", i=0, started=false;
+    var text="I’m Daniel.", i=0, started=false;
     function type(){ if(i<text.length){ out.textContent+=text.charAt(i++); setTimeout(type, 42+Math.random()*34); } else { document.querySelector('.hero-text').classList.add('typed-done'); } }
     function start(){ if(started) return; started=true; setTimeout(type,500); }
     if(img.complete) start(); else { img.addEventListener('load',start); img.addEventListener('error',start); }
@@ -498,7 +498,7 @@
   })();
 
   /* years of experience: first role in the CV started 04.2020 */
-  (function(){ var s=new Date(2020,3,1), n=new Date(); var y=n.getFullYear()-s.getFullYear(); if(n.getMonth()<s.getMonth()) y--; document.getElementById('yrs').textContent=y; document.querySelectorAll('.yrs-inline').forEach(function(e){e.textContent=y}); })();
+  (function(){ var s=new Date(2020,3,1), n=new Date(); var y=n.getFullYear()-s.getFullYear(); if(n.getMonth()<s.getMonth()) y--; document.getElementById('yrs').textContent=y; })();
 
   /* recommendations: infinite strip — autoplay to the right, drag / swipe / wheel to browse */
   (function(){

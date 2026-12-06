@@ -41,7 +41,7 @@ try{
   try{
    const origin='https://localhost:'+server.address().port;
    if(req.url.startsWith('/api/')){const chunks=[];for await(const chunk of req)chunks.push(chunk);const response=await handle(new Request(origin+req.url,{method:req.method,headers:req.headers,...(req.method==='POST'?{body:Buffer.concat(chunks)}:{})}));res.writeHead(response.status,Object.fromEntries(response.headers));res.end(Buffer.from(await response.arrayBuffer()));return;}
-   const pathname=new URL(req.url,origin).pathname,file=path.resolve('dist','.'+pathname+(pathname.endsWith('/')?'index.html':''));assert(file.startsWith(path.resolve('dist')+'/'));
+   const pathname=decodeURIComponent(new URL(req.url,origin).pathname),file=path.resolve('dist','.'+pathname+(pathname.endsWith('/')?'index.html':''));assert(file.startsWith(path.resolve('dist')+'/'));
    const raw=await readFile(file);res.writeHead(200,{'Content-Type':{'.js':'text/javascript','.css':'text/css','.html':'text/html','.png':'image/png','.webp':'image/webp'}[path.extname(file)]||'application/octet-stream'});res.end(raw);
   }catch{res.writeHead(404);res.end();}
  });

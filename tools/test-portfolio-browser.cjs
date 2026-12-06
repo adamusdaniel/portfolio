@@ -15,7 +15,7 @@ async function checkCase(page, slug) {
       figures: figures.length,
       captions: root.querySelectorAll('figcaption').length,
       keyboard: figures.every(f => f.tabIndex === 0),
-      tags: [...root.querySelectorAll('.case-head .tag')].map(t => t.textContent),
+      tags: [...root.querySelectorAll('.case-lead .tag')].map(t => t.textContent),
       metadata: [...root.querySelectorAll('.roles .detail>span')].map(t => t.textContent),
       overflow: document.documentElement.scrollWidth > innerWidth,
     };
