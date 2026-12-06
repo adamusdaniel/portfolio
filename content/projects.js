@@ -212,14 +212,6 @@ window.PORTFOLIO_PROJECTS= {
           "v": "I worked across scope definition, research, ideation, design and validation. The regional launch gave us a real programme to study before the retailer rolled it out nationally."
         },
         {
-          "t": "img",
-          "v": "content/loyalty/image_1.webp",
-          "alt": "Loyalty: Overview of the loyalty app and points experience.",
-          "caption": "Overview of the loyalty app and points experience.",
-          "width": 2714,
-          "height": 1678
-        },
-        {
           "t": "h",
           "lvl": 3,
           "v": "What the regional pilot showed us"
@@ -235,6 +227,14 @@ window.PORTFOLIO_PROJECTS= {
         {
           "t": "p",
           "v": "We could make those rules easier to understand in the app. The missed activation step needed a separate decision. Even a clearer offer would still leave customers with something to remember."
+        },
+        {
+          "t": "img",
+          "v": "content/loyalty/image_1.webp",
+          "alt": "Loyalty: Overview of the loyalty app and points experience.",
+          "caption": "Overview of the loyalty app and points experience.",
+          "width": 2714,
+          "height": 1678
         },
         {
           "t": "h",
