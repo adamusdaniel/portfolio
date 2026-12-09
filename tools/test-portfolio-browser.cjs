@@ -90,6 +90,17 @@ async function checkCase(page, slug) {
       await page.locator('#moreLocked').waitFor();
       assert(await page.locator('#view-case').isHidden());
       await page.goto(`${base}/#home`);
+      assert.equal(await page.locator('#portfolioAccessActions a').first().textContent(),'See all projects');
+      // A fresh gated load initially hides the recommendations carousel.
+      await page.goto(`${base}/?carousel-check=1#all-projects`);
+      await page.locator('#moreLocked').waitFor();
+      await page.locator('.menu [data-sec="home"]').click();
+      await page.waitForFunction(()=>{
+        const wrap=document.getElementById('quotesWrap');
+        const track=document.getElementById('quotes');
+        return wrap.clientWidth>0 && parseFloat(track.style.getPropertyValue('--vw'))===wrap.clientWidth &&
+          track.firstElementChild.offsetWidth>wrap.clientWidth/3;
+      });
       const slugs = await page.locator('#featured .card').evaluateAll(cards => cards.map(c => c.getAttribute('href').split('/')[1]));
       assert.deepEqual(slugs,['loyalty','niewidomi','buchfix']);
       for (const slug of slugs) await checkCase(page, slug);

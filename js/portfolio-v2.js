@@ -540,7 +540,18 @@
     items.forEach(function(c){ var k=c.cloneNode(true); k.setAttribute('aria-hidden','true'); track.appendChild(k); });
     items.slice().reverse().forEach(function(c){ var k=c.cloneNode(true); k.setAttribute('aria-hidden','true'); track.insertBefore(k,track.firstChild); });
     var x=0, target=0, L=0, step=0, raf, timer, dragging=false, sx=0, sxv=0, moved=false, idle;
-    function measure(){ track.style.setProperty('--vw', wrap.clientWidth+'px'); var gap=parseFloat(getComputedStyle(track).columnGap)||24; step=track.children[0].getBoundingClientRect().width+gap; L=step*n; }
+    function measure(){
+      var width=wrap.clientWidth;
+      if(!width) return;
+      var index=step?Math.round(target/step):n;
+      track.style.setProperty('--vw',width+'px');
+      var gap=parseFloat(getComputedStyle(track).columnGap)||24;
+      var nextStep=track.children[0].getBoundingClientRect().width+gap;
+      if(nextStep===step) return;
+      step=nextStep;
+      L=step*n;
+      x=target=index*step;
+    }
     function wrapX(){ if(x>=2*L){x-=L;target-=L;} if(x<0){x+=L;target+=L;} }
     function tick(){
       x+= (target-x)*0.14; if(Math.abs(target-x)<0.3) x=target;
@@ -551,8 +562,8 @@
     }
     var dotsEl=document.getElementById('qDots'); dotsEl.innerHTML=items.map(function(){return '<i></i>'}).join('');
     function dots(){ var i=((Math.round(target/step)%n)+n)%n; dotsEl.querySelectorAll('i').forEach(function(d,k){d.classList.toggle('on',k===i)}); }
-    function snap(){ target=Math.round(target/step)*step; }
-    function next(){ target=Math.round(target/step)*step+step; }
+    function snap(){ if(step) target=Math.round(target/step)*step; }
+    function next(){ if(step) target=Math.round(target/step)*step+step; }
     function play(){ clearInterval(timer); timer=setInterval(next,5000); }
     function pause(){ clearInterval(timer); }
     function resumeLater(){ clearTimeout(idle); idle=setTimeout(play,4000); }
@@ -566,8 +577,9 @@
     wrap.addEventListener('click',function(e){ if(moved){ e.preventDefault(); e.stopPropagation(); } },true);
     wrap.addEventListener('mouseenter',pause); wrap.addEventListener('mouseleave',function(){ if(!dragging) play(); });
     document.addEventListener('visibilitychange',function(){ document.hidden?pause():play(); });
-    window.addEventListener('resize',function(){ var i=Math.round(target/step); measure(); target=i*step; x=target; });
-    measure(); x=target=L; /* start on the originals */
+    // Direct links can start with the home view hidden. Measure again when it becomes visible.
+    new ResizeObserver(measure).observe(wrap);
+    measure();
     tick(); play();
   })();
 })();

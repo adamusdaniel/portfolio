@@ -78,7 +78,7 @@ try{
    ['#project/loyalty','#project/niewidomi','#project/buchfix']);
   const accessActions=page.locator('#portfolioAccessActions');
   assert(await accessActions.isVisible());
-  assert.deepEqual(await accessActions.getByRole('link').allTextContents(),['Unlock portfolio','Request access']);
+  assert.deepEqual(await accessActions.getByRole('link').allTextContents(),['See all projects','Request access']);
   assert.equal(await page.locator('#filtersMore button').count(),0);
   const review=screenshotDir && (width===375 || width===1440);
   if(review){
@@ -90,7 +90,7 @@ try{
   for(const input of await page.locator('.field input,.field textarea').all())assert(parseFloat(await input.evaluate(e=>getComputedStyle(e).fontSize))>=16,'iOS auto-zoom risk in contact field');
   await accessActions.getByRole('link',{name:'Request access'}).click();
   assert.equal(new URL(page.url()).hash,'#contact');
-  await accessActions.getByRole('link',{name:'Unlock portfolio'}).click();
+  await accessActions.getByRole('link',{name:'See all projects'}).click();
   assert.equal(new URL(page.url()).hash,'#all-projects');
   await page.locator('#moreLocked').waitFor();
   await geometry('locked '+width);
