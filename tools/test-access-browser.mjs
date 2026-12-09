@@ -53,7 +53,7 @@ try {
  await owner.locator('summary').click();await owner.locator('#bundle').setInputFiles(bundle);await owner.locator('#upload button').click();await owner.getByText(/^Projekty wgrane\./).waitFor();
  const recipientContext=await browser.newContext({ignoreHTTPSErrors:true,viewport:{width:375,height:900}});const recipient=await recipientContext.newPage();recipient.on('pageerror',e=>errors.push(e.message));
  await recipient.route('https://fonts.googleapis.com/**',r=>r.abort());
- await recipient.goto(base+'/#more-projects');await recipient.locator('#lockPass').fill('wrong');await recipient.locator('#lockBtn').click();await recipient.locator('#lockErr').filter({hasText:'Invalid password'}).waitFor();
+ await recipient.goto(base+'/#more-projects');await recipient.locator('#lockPass').fill('wrong');await recipient.locator('#lockBtn').click();await recipient.locator('#lockErr').filter({hasText:"That password doesn't seem to be correct."}).waitFor();
  await recipient.locator('#lockPass').fill(password);await recipient.locator('#lockBtn').click();await recipient.locator('#more-grid .card').first().waitFor();
  assert.equal(await recipient.locator('#more-grid .card').count(),12);
  assert(await recipient.locator('#more-grid .card[href="#private/tauron-search"]').isVisible());
@@ -112,7 +112,7 @@ try {
  const resetPassword=await owner.locator('#newPassword').inputValue();assert.notEqual(resetPassword,password);
  assert.equal((await recipient.request.get(base+src)).status(),401);
  await recipient.reload();await recipient.locator('#lockPass').waitFor();
- await recipient.locator('#lockPass').fill(password);await recipient.locator('#lockBtn').click();await recipient.locator('#lockErr').filter({hasText:'Invalid password'}).waitFor();
+ await recipient.locator('#lockPass').fill(password);await recipient.locator('#lockBtn').click();await recipient.locator('#lockErr').filter({hasText:"That password doesn't seem to be correct."}).waitFor();
  await recipient.locator('#lockPass').fill(resetPassword);await recipient.locator('#lockBtn').click();await recipient.locator('#caseRoot h1').waitFor();
  await owner.getByRole('button',{name:/^Wyłącz:/}).click();await owner.getByText('Dostęp został wyłączony.',{exact:true}).waitFor();
  assert.equal((await recipient.request.get(base+'/api/private/content')).status(),401);

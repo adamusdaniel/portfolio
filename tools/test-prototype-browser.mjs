@@ -36,6 +36,8 @@ try{
  for(const width of (process.env.PROTOTYPE_VIEWPORT?[Number(process.env.PROTOTYPE_VIEWPORT)]:[375,768,1440])){
   await ctx.close();ctx=await browser.newContext({ignoreHTTPSErrors:true,viewport:{width,height:Number(process.env.PROTOTYPE_HEIGHT)||950}});assert.equal((await ctx.request.post(base+'/api/access/login',{headers:{Origin:base},data:{password:grant.password}})).status(),200);page=await ctx.newPage();await page.addInitScript(()=>{Object.defineProperty(Element.prototype,'requestFullscreen',{value:undefined,configurable:true});});page.setDefaultTimeout(15000);page.on('request',r=>requests.push(r.url()));await page.route('https://fonts.googleapis.com/**',r=>r.abort());
   await page.goto(base+'/#private/prototype-fixture');await page.waitForLoadState('networkidle');
+  await page.waitForLoadState('load');
+  await page.waitForTimeout(100); // Let the route's deferred top reset finish before positioning the frame.
   await page.locator('[data-prototype] iframe').evaluate(el=>window.scrollTo({top:el.getBoundingClientRect().top+scrollY-120,behavior:'instant'}));
   assert.equal(await page.locator('.case-prototype p strong').textContent(),'taryfy');
   const frame=page.frameLocator('[data-prototype] iframe');await frame.locator('button').first().waitFor();
@@ -89,12 +91,14 @@ try{
   assert.equal(remoteLoads,1);assert.deepEqual(await page.locator('[data-prototype] iframe').evaluate(el=>[el.clientWidth,el.clientHeight]),[357,812]);
   assert.equal(await page.locator('[data-prototype] iframe').getAttribute('sandbox'),'allow-scripts allow-same-origin');
   const child=page.frames().find(f=>f.parentFrame()===page.mainFrame());assert(await child.evaluate(()=>{try{void parent.document.body;return false;}catch{return true;}}));
+  await page.waitForLoadState('load');
+  await page.waitForTimeout(100); // Let the route's deferred top reset finish before positioning the frame.
   await page.locator('[data-prototype] iframe').evaluate(el=>window.scrollTo({top:el.getBoundingClientRect().top+scrollY-120,behavior:'instant'}));
   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
-  await remote.locator('#demo').click();assert.equal(await remote.locator('#demo').textContent(),'1');
+  await remote.locator('#demo').click();await remote.locator('#demo').filter({hasText:/^1$/}).waitFor();
   await page.locator('[data-prototype-restart]').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
   await page.locator('[data-prototype-restart]').click();await remote.locator('#demo').filter({hasText:'0'}).waitFor();assert.equal(remoteLoads,2);
-  if(width===375){await remote.locator('#demo').click();assert.equal(await remote.locator('#demo').textContent(),'1');await page.locator('[data-prototype-fullscreen]').click();await page.waitForFunction(()=>document.querySelector('.prototype-player.is-expanded')?.open);assert.equal(await remote.locator('#demo').textContent(),'1');await page.locator('[data-prototype-exit]').click();assert.equal(await remote.locator('#demo').textContent(),'1');assert.equal(remoteLoads,2);}
+  if(width===375){await remote.locator('#demo').click();await remote.locator('#demo').filter({hasText:/^1$/}).waitFor();await page.locator('[data-prototype-fullscreen]').click();await page.waitForFunction(()=>document.querySelector('.prototype-player.is-expanded')?.open);assert.equal(await remote.locator('#demo').textContent(),'1');await page.locator('[data-prototype-exit]').click();assert.equal(await remote.locator('#demo').textContent(),'1');assert.equal(remoteLoads,2);}
   assert(!await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth));
   await page.unroute('https://teleporady-rejestracja-wizyty-prototyp.lovable.app/**');
   console.log('PASS external '+width+'px: mocked Lovable origin, automatic embed, phone size, restart, fullscreen, cross-origin isolation and no portfolio cookie forwarding.');

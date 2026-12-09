@@ -67,7 +67,7 @@ async function checkCase(page, slug) {
       const errors = [];
       page.on('pageerror', error => errors.push(error.message));
       await page.goto(`${base}/#home`);
-      assert.deepEqual(await page.locator('#featured .card').evaluateAll(cards=>cards.map(c=>c.getAttribute('href').split('/')[1])),['buchfix','loyalty','niewidomi']);
+      assert.deepEqual(await page.locator('#featured .card').evaluateAll(cards=>cards.map(c=>c.getAttribute('href').split('/')[1])),['loyalty','niewidomi','buchfix']);
       await page.locator('.menu [data-sec="projects"]').click();
       assert.equal(new URL(page.url()).hash,'#projects');
       assert(await page.locator('#view-home').evaluate(e=>e.classList.contains('is-on')));
@@ -91,8 +91,31 @@ async function checkCase(page, slug) {
       assert(await page.locator('#view-case').isHidden());
       await page.goto(`${base}/#home`);
       const slugs = await page.locator('#featured .card').evaluateAll(cards => cards.map(c => c.getAttribute('href').split('/')[1]));
-      assert.deepEqual(slugs,['buchfix','loyalty','niewidomi']);
+      assert.deepEqual(slugs,['loyalty','niewidomi','buchfix']);
       for (const slug of slugs) await checkCase(page, slug);
+      if(width===375){
+        await page.goto(`${base}/#contact`);
+        let requests=0;
+        await page.route(url=>url.href===base+'/',async route=>{
+          assert.equal(route.request().method(),'POST');
+          const payload=new URLSearchParams(route.request().postData());
+          assert.equal(payload.get('form-name'),'contact');
+          assert.equal(payload.get('bot-field'),'');
+          requests++;
+          return route.fulfill({status:requests===1?500:200,body:''});
+        });
+        await page.locator('#f-send').click();
+        assert.equal(requests,0);
+        await page.locator('#f-name').fill('Local test');
+        await page.locator('#f-email').fill('local@example.test');
+        await page.locator('#f-msg').fill('Local intercepted request');
+        await page.locator('#f-send').click();
+        await page.locator('.sent-err').filter({hasText:"Your message couldn't be sent. Please try again."}).waitFor();
+        assert.equal(requests,1);
+        await page.locator('#f-send').click();
+        await page.locator('.sent[role=status]').filter({hasText:'Thanks for getting in touch.'}).waitFor();
+        assert.equal(requests,2);
+      }
       assert.deepEqual(errors, []);
       console.log(`PASS ${width}px: 3 public cases, protected full list, homepage scroll, titles/tags, metadata, accessible images, focus, overflow, home title`);
       await page.close();

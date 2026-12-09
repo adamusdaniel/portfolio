@@ -115,7 +115,7 @@
         var external=b.externalUrl==='https://teleporady-rejestracja-wizyty-prototyp.lovable.app/'?b.externalUrl:'';
         var frame='<iframe title="'+esc(b.title)+'" sandbox="allow-scripts'+(external?' allow-same-origin':'')+'" allow="fullscreen" referrerpolicy="no-referrer" hidden></iframe>';
         if(external)frame='<div class="prototype-external-stage"><div class="prototype-external-fit"><div class="prototype-external-device"><div class="prototype-phone-status" aria-hidden="true"><span>9:41</span><span class="prototype-phone-island"></span><span>▰ ▰</span></div>'+frame+'<div class="prototype-phone-home" aria-hidden="true"><span></span></div></div></div></div>';
-        return '<section class="case-prototype" data-prototype="'+esc(b.v)+'"'+(external?' data-external-prototype="'+esc(external)+'"':'')+'><h2>'+esc(b.title)+'</h2>'+(b.description?'<p>'+esc(b.description).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')+'</p>':'')+'<dialog open class="prototype-player" role="region" aria-label="'+esc(b.title)+'"><div class="prototype-actions"><strong>'+esc(b.title)+'</strong><button type="button" class="btn ghost" data-prototype-restart><span>Restart</span></button><button type="button" class="btn ghost" data-prototype-fullscreen aria-expanded="false"><span>Fullscreen</span></button><button type="button" class="btn ghost" data-prototype-exit hidden><span>Close fullscreen</span></button></div>'+frame+'</dialog>'+(external?'<p class="prototype-external-note">Hosted on Lovable. Use fictional details only. If the embedded prototype does not display, <a href="'+esc(external)+'" target="_blank" rel="noopener noreferrer">open the prototype in a new tab</a>.</p>':'')+'</section>';
+        return '<section class="case-prototype"'+(/^[a-z][a-z0-9-]*$/.test(b.id||'')?' id="'+b.id+'"':'')+' data-prototype="'+esc(b.v)+'"'+(external?' data-external-prototype="'+esc(external)+'"':'')+'><h2>'+esc(b.title)+'</h2>'+(b.description?'<p>'+esc(b.description).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')+'</p>':'')+'<dialog open class="prototype-player" role="region" aria-label="'+esc(b.title)+'"><div class="prototype-actions"><strong>'+esc(b.title)+'</strong><button type="button" class="btn ghost" data-prototype-restart><span>Restart</span></button><button type="button" class="btn ghost" data-prototype-fullscreen aria-expanded="false"><span>Fullscreen</span></button><button type="button" class="btn ghost" data-prototype-exit hidden><span>Close fullscreen</span></button></div>'+frame+'</dialog>'+(external?'<p class="prototype-external-note">Hosted on Lovable. Use fictional details only. If the embedded prototype does not display, <a href="'+esc(external)+'" target="_blank" rel="noopener noreferrer">open the prototype in a new tab</a>.</p>':'')+'</section>';
       }
       if(b.t==='figure-grid') return '<div class="case-figure-grid">'+b.v.map(function(figure){return caseFigure(figure,false,true);}).join('')+'</div>';
       if(b.t==='img') return caseFigure(b,false);
@@ -124,7 +124,7 @@
   }
   /* ---- global project card component: used on Home, Projects and inside every case study ---- */
   function projectCard(p){
-    return '<a class="card" href="#'+(p.private?'private':'project')+'/'+p.slug+'" data-go="case" data-tags="'+esc(p.tags.join(', '))+'">'+
+    return '<a class="card" href="#'+(p.private?'private':'project')+'/'+p.slug+'" data-go="case" data-tags="'+esc(p.tags.join(', '))+'" data-category="'+projectCategory(p)+'">'+
       (p.cover==='typographic'?'<div class="card-img card-cover-type"><span>Product design</span><strong>'+esc(p.coverLabel||p.title)+'</strong><span>'+esc(p.tags.join(' · '))+'</span></div>':'<div class="card-img"><img src="'+im(p.thumb)+'" alt="'+esc(p.title)+'" loading="lazy"></div>')+
       '<div class="tags">'+p.tags.map(function(x){return '<span class="tag">'+esc(x)+'</span>'}).join('')+'</div>'+
       '<div class="card-text"><h3>'+esc(p.title)+'</h3><p>'+esc(p.desc)+'</p></div>'+
@@ -132,7 +132,7 @@
       '<span class="arrow" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg></span></a>';
   }
   function projectGrid(list){ return list.map(projectCard).join(''); }
-  document.getElementById('featured').innerHTML=projectGrid(['buchfix','loyalty','niewidomi'].map(function(slug){return ORDER.find(function(card){return card.slug===slug;});}));
+  document.getElementById('featured').innerHTML=projectGrid(['loyalty','niewidomi','buchfix'].map(function(slug){return ORDER.find(function(card){return card.slug===slug;});}));
 
 
   function tile(x){ return '<div class="detail"><span>'+esc(x[0])+'</span><strong>'+x[1]+'</strong></div>'; }
@@ -199,12 +199,21 @@
         var bl=c.blocks, pd=bl.findIndex(function(b){return b.t==='h'&&/project description/i.test(b.v)}), s0, e0;
         if(pd>=0){ s0=pd+1; } else { s0=0; }
         e0=s0; while(e0<bl.length && (bl[e0].t==='p'||bl[e0].t==='ul'||bl[e0].t==='ol')) e0++;
+        var approvedOverview=bl[0]?.t==='h' && bl[0].v==='Project overview';
+        if(approvedOverview){
+          e0=1;
+          while(e0<bl.length && bl[e0].t==='p') e0++;
+        }
         var intro=bl.slice(s0,e0), rest=bl.slice(0,pd>=0?pd:0).concat(bl.slice(e0));
         return caseHead(intro)+chapterNav+
           '<div class="case-body long-body">'+blocks(rest)+'</div>';
       })();
     } else {
       var k0=c.description.findIndex(function(b){return b.t==='h'}); if(k0<0) k0=c.description.length;
+      else if(k0===0 && c.description[0].v==='Project overview'){
+        k0=1;
+        while(k0<c.description.length && c.description[k0].t==='p') k0++;
+      }
       var intro=c.description.slice(0,k0), rest=c.description.slice(k0);
       body=lead+caseHead(intro)+
         '<div class="split-track" id="splitTrack"><div class="split-stage"><div class="split">'+
@@ -344,20 +353,45 @@
     VAULT.prototypes=data.prototypes||{};
     VAULT.order=data.order||{first:[],last:[]};
     VAULT.open=true;
+    syncPortfolioTeaser();
   }
   function orderedProjects(cards){
     var first=VAULT.order.first||[],last=VAULT.order.last||[];
     function rank(slug){var head=first.indexOf(slug),tail=last.indexOf(slug);return head>=0?head:tail>=0?first.length+1+tail:first.length;}
     return cards.slice().sort(function(a,b){return rank(a.slug)-rank(b.slug);});
   }
+  function projectCategory(card){
+    var project=CASES[card.slug];
+    if(project?.category==='ai' && card.private) return 'ai';
+    return project?.type==='showcase'?'showcase':'product';
+  }
+  function filterButton(key,label,count,active){
+    return '<button type="button" class="'+(active?'is-on':'')+'" data-f="'+key+'" aria-pressed="'+active+'">'+label+' <span>('+count+')</span></button>';
+  }
+  function syncPortfolioTeaser(){
+    document.getElementById('portfolioTeaser').hidden=VAULT.open;
+    document.getElementById('portfolioUnlocked').hidden=!VAULT.open;
+  }
   function renderMore(){
+    syncPortfolioTeaser();
     document.getElementById('moreLocked').hidden=VAULT.open;
     document.getElementById('moreOpen').hidden=!VAULT.open;
     if(VAULT.open){
-      document.querySelectorAll('#filtersMore button').forEach(function(b){ b.classList.toggle('is-on',b.dataset.f==='all'); b.setAttribute('aria-pressed',String(b.dataset.f==='all')); });
-      document.getElementById('more-grid').innerHTML=projectGrid(orderedProjects(ORDER.concat(VAULT.cards)));
+      var cards=orderedProjects(ORDER.concat(VAULT.cards));
+      var counts={product:0,ai:0,showcase:0};
+      cards.forEach(function(card){counts[projectCategory(card)]++;});
+      var labels={'product':'Product Design','ai':'AI & Workflows','showcase':'Design Showcase'};
+      document.getElementById('filtersMore').innerHTML=
+        filterButton('all','All',cards.length,true)+Object.keys(labels).filter(function(key){
+          return counts[key]>0;
+        }).map(function(key){return filterButton(key,labels[key],counts[key],false);}).join('');
+      document.getElementById('more-grid').innerHTML=projectGrid(cards);
+      document.getElementById('catalogueStatus').textContent='';
+    } else {
+      document.getElementById('filtersMore').replaceChildren();
+      document.getElementById('catalogueStatus').textContent='';
+      setTimeout(function(){ var i=document.getElementById('lockPass'); if(i && innerWidth>640 && views.more.classList.contains('is-on')) i.focus(); },50);
     }
-    else setTimeout(function(){ var i=document.getElementById('lockPass'); if(i && innerWidth>640 && views.more.classList.contains('is-on')) i.focus(); },50);
   }
   function clearVault(message){
     closePrototypes();VAULT.generation++;
@@ -386,8 +420,8 @@
       var go=VAULT.after; VAULT.after=null;
       if(go){ if(go!==location.hash) location.hash=go; else route(); }
       else { renderMore(); popInGrid('#more-grid'); }
-    } catch(ex){ err.textContent=ex.message; inp.value=''; inp.focus(); }
-    finally { btn.disabled=false; btn.querySelector('span').textContent='Unlock'; }
+    } catch(ex){ err.textContent=ex.status===401 ? "That password doesn't seem to be correct. Please try again." : ex.message; inp.value=''; inp.focus(); }
+    finally { btn.disabled=false; btn.querySelector('span').textContent='Unlock portfolio'; }
   });
   document.getElementById('lockAgain').addEventListener('click',async function(){
     clearVault();
@@ -416,7 +450,13 @@
     var b=e.target.closest('button'); if(!b) return;
     this.querySelectorAll('button').forEach(function(x){x.classList.toggle('is-on',x===b); x.setAttribute('aria-pressed',String(x===b))});
     var f=b.dataset.f;
-    document.querySelectorAll('#more-grid .card').forEach(function(c){ c.classList.toggle('is-hidden', f!=='all' && (c.dataset.tags||'').toLowerCase().split(', ').indexOf(f)===-1); });
+    var visible=0;
+    document.querySelectorAll('#more-grid .card').forEach(function(c){
+      var hide=f!=='all' && c.dataset.category!==f;
+      c.classList.toggle('is-hidden',hide);
+      if(!hide) visible++;
+    });
+    document.getElementById('catalogueStatus').textContent=visible?visible+' projects shown.':'No projects in this category.';
   });
 
   /* nav state */
@@ -472,33 +512,18 @@
     var data=new URLSearchParams(new FormData(form)).toString();
     var t0=Date.now();
     var after=function(fn){ var wait=Math.max(0,2000-(Date.now()-t0)); setTimeout(fn,wait); };
-    var ok=function(){ after(function(){ form.innerHTML='<div class="sent">Your message was sent, thank you!</div>'; }); };
-    var fail=function(code){ after(function(){
+    var ok=function(){ after(function(){ form.innerHTML='<div class="sent" role="status">Thanks for getting in touch.</div>'; }); };
+    var fail=function(){ after(function(){
         btn.innerHTML='<span>Send message</span>'; btn.disabled=false;
-        var e=document.createElement('div'); e.className='sent sent-err';
-        e.textContent='Something went wrong'+(code?' ('+code+')':'')+'. Please try again or write to hello@adamusdaniel.com.';
+        var e=document.createElement('div'); e.className='sent sent-err'; e.setAttribute('role','alert');
+        e.textContent="Your message couldn't be sent. Please try again.";
         form.appendChild(e); }); };
     var post=function(url){ return fetch(url,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:data}); };
-    post('/').then(function(r){ if(r.ok){ ok(); return; }
-        return post(location.pathname).then(function(r2){ if(r2.ok) ok(); else fail(r2.status); }); })
-      .catch(function(){ fail('no connection'); });
+    post('/').then(function(r){ if(r.ok) ok(); else fail(); }).catch(fail);
   });
   document.getElementById('yr').textContent=new Date().getFullYear();
   window.addEventListener('hashchange',function(){ setTimeout(function(){ window.dispatchEvent(new Event('resize')); },60); });
   document.querySelectorAll('.btn').forEach(function(b){ b.addEventListener('mousemove',function(e){ var r=b.getBoundingClientRect(); b.style.setProperty('--x',(e.clientX-r.left)+'px'); b.style.setProperty('--y',(e.clientY-r.top)+'px'); }); });
-
-  /* hero typing after the photo has loaded */
-  (function(){
-    var img=document.getElementById('heroPhoto'), out=document.getElementById('typed'), caret=document.getElementById('caret');
-    var text="I’m Daniel.", i=0, started=false;
-    function type(){ if(i<text.length){ out.textContent+=text.charAt(i++); setTimeout(type, 42+Math.random()*34); } else { document.querySelector('.hero-text').classList.add('typed-done'); } }
-    function start(){ if(started) return; started=true; setTimeout(type,500); }
-    if(img.complete) start(); else { img.addEventListener('load',start); img.addEventListener('error',start); }
-    setTimeout(start,2200);
-  })();
-
-  /* years of experience: first role in the CV started 04.2020 */
-  (function(){ var s=new Date(2020,3,1), n=new Date(); var y=n.getFullYear()-s.getFullYear(); if(n.getMonth()<s.getMonth()) y--; document.getElementById('yrs').textContent=y; })();
 
   /* recommendations: infinite strip — autoplay to the right, drag / swipe / wheel to browse */
   (function(){

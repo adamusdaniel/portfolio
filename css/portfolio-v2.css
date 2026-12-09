@@ -56,9 +56,6 @@ p{margin:0}
 .band .container{position:relative;min-height:var(--bandh);display:flex;align-items:center}
 .hero-text{max-width:50%;padding-block:56px;position:relative;z-index:1}
 .hero-text h1{font-size:clamp(44px,4.63vw,80px);font-weight:800;line-height:1.36;color:var(--ink-on-band)}
-.caret{display:inline-block;width:.06em;height:.9em;background:var(--ink-on-band);vertical-align:-.08em;margin-left:.06em;animation:blink 1s steps(2,start) infinite}
-@keyframes blink{to{visibility:hidden}}
-.caret.off{display:none}
 .hero-text p{font-size:clamp(18px,1.85vw,32px);color:var(--ink-on-band-2);margin-top:8px;line-height:1.37;font-weight:400}
 /* circle is part of the band; photo sits inside the union of band + circle */
 .shape{position:absolute;right:var(--gutter);top:50%;width:var(--circle);height:var(--circle);transform:translateY(-50%);pointer-events:none}
@@ -87,8 +84,6 @@ p{margin:0}
 @keyframes bloom-m{from{opacity:0;transform:translate(-50%,-45%) scale(.72)}to{opacity:1;transform:translate(-50%,-45%)}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 .hero-text h1{animation:rise .8s var(--ease) .1s both}
-.hero-text p{opacity:0;transform:translateY(16px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
-.hero-text.typed-done p{opacity:1;transform:none}
 .shape img{animation:bloom-img .9s var(--ease) .15s both}
 @keyframes bloom-img{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
 .shape img{transform-origin:50% 40%}
@@ -827,3 +822,34 @@ html.prototype-expanded body{position:fixed;inset-inline:0;width:100%;overflow:h
 .case-body .case-figure-grid figcaption{margin:5px 0 0;padding-inline:4px}
 .case-figure-grid figcaption strong{display:block;margin-bottom:4px}
 @media(max-width:520px){.case-body .case-figure-grid{grid-template-columns:1fr;row-gap:32px}}
+
+/* Homepage actions and the locked portfolio summary. */
+.hero-text .btn { background: var(--ink-on-band); color: var(--band); border-color: var(--ink-on-band); }
+.hero-text .btn.ghost { background: transparent; color: var(--ink-on-band); }
+.hero-text .btn:focus-visible { outline-color: var(--ink-on-band); }
+.v3-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+.v3-intro { max-width: 720px; margin-bottom: var(--space-head); }
+.portfolio-teaser {
+  margin-top: var(--space-head);
+  padding: clamp(16px, 3vw, 36px);
+  border: 1px dashed currentColor;
+  border-radius: 20px;
+}
+.portfolio-teaser h2 { margin: 8px 0; }
+.teaser-label { display: flex; align-items: center; gap: 8px; }
+.teaser-icon { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; }
+.teaser-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
+  gap: 12px;
+  margin: 20px 0;
+}
+.teaser-grid .about-card { min-width: 0; align-items: flex-start; flex-direction: column; border-radius: 16px; padding: 16px; }
+.teaser-grid .about-card h3, .teaser-grid .tag { white-space: normal; }
+.teaser-grid .tags { flex-wrap: wrap; }
+#portfolioUnlocked { margin-top: var(--space-head); }
+#catalogueStatus:empty { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-text h1 { animation: none; }
+}

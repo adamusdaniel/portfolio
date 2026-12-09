@@ -4,7 +4,7 @@ window.PORTFOLIO_PROJECTS= {
       "slug": "buchfix",
       "type": "long",
       "hero": "content/buchfix/hero.webp",
-      "title": "BuchFix — booking for customers, a working calendar for salons",
+      "title": "BuchFix: connecting online booking with the everyday work of salons",
       "details": [
         [
           "Role",
@@ -16,56 +16,80 @@ window.PORTFOLIO_PROJECTS= {
         ],
         [
           "Platform",
-          "Web"
+          "Web (mobile and desktop)"
+        ],
+        [
+          "Status",
+          "Design completed and handed over; development continues. Pilot launch not confirmed."
+        ],
+        [
+          "Project highlights",
+          "Two connected user experiences · Over 200 high-fidelity screens · Responsive component library."
         ]
       ],
       "blocks": [
         {
           "t": "h",
           "lvl": 3,
-          "v": "One appointment, two sides of the product"
+          "v": "Project overview"
         },
         {
           "t": "p",
-          "v": "Someone looking for a salon needs to find a suitable service, compare options and pick a time. On the other side of that booking, the salon needs to know which staff are available, what the appointment is for and how it fits into the day. BuchFix was a mobile-first web platform designed around both sides, starting with the Austrian region of Vorarlberg."
+          "v": "The idea for BuchFix came from an investor in Vorarlberg, Austria. In his conversations with local salons, he had identified an opportunity to introduce online booking. Many of the businesses he knew arranged appointments over the phone or accepted walk-in customers. Someone could visit a salon only to find that everyone was busy."
         },
         {
           "t": "p",
-          "v": "The brief described salons working with a mix of booking tools and manual processes. We wanted to bring local discovery and appointment management together and give salons tools they could use once a customer had booked. The first design was intended for a local pilot before committing to a broader rollout across Austria."
+          "v": "The aim was to create a platform where customers could discover local salons and book a time, while giving salon owners the tools to manage their appointments and customer relationships."
+        },
+        {
+          "t": "p",
+          "v": "I joined at the beginning of the project as the sole designer, working directly with the investor and a developer. I was responsible for the user experience, visual design, responsive layouts and component library. We planned the first version around a pilot in Vorarlberg, with the possibility of expanding further if the service proved useful."
         },
         {
           "t": "img",
           "v": "content/buchfix/image_5.webp",
           "alt": "BuchFix: Overview of the booking flows and connected mobile screens.",
-          "caption": "Mobile screens across the booking platform, from discovering salons to managing appointments.",
+          "caption": "An overview of the mobile booking experience and connected screens.",
           "width": 1400,
           "height": 650
         },
         {
           "t": "h",
           "lvl": 3,
-          "v": "What existing platforms offered salons"
+          "v": "Understanding what salons needed"
         },
         {
           "t": "p",
-          "v": "The need for salons to retain control over their customer relationships came from conversations the project initiator had with salons. We looked at how existing products handled that relationship and compared three approaches. <strong>Fresha</strong> paired a customer-facing marketplace with scheduling, inventory and client tools. <strong>Booksy</strong> combined booking and client management with tools for promoting a salon within its marketplace. <strong>SimplyBook.me</strong> put more emphasis on letting businesses configure and brand their own booking experience."
+          "v": "The investor had already spoken to local salon owners and shared their feedback with me. One of the needs he identified was the ability to maintain a relationship with customers after their appointments. Having access to customer records could help salons stay in touch, send relevant offers and encourage repeat visits, subject to the appropriate marketing permissions."
         },
         {
           "t": "p",
-          "v": "The comparison gave us more context for the need the salons had raised. A marketplace could help a salon get discovered. Once customers started booking, the salon still needed control over its own schedule and customer records. For BuchFix, we put both in the design. Customers could find and compare local salons whenever it suited them. Salons had a dedicated space for their calendar, client records and day-to-day operations."
+          "v": "We also looked at established booking products. Fresha combined a marketplace with salon management tools, Booksy offered booking and promotional features, and SimplyBook.me placed more emphasis on configurable booking experiences and branding."
+        },
+        {
+          "t": "p",
+          "v": "These approaches helped us understand the two sides of BuchFix. The platform needed to help salons reach new customers, but it also needed to be useful to the people running those businesses every day."
         },
         {
           "t": "h",
           "lvl": 3,
-          "v": "My role and how I worked"
+          "v": "Deciding what to include in the first release"
         },
         {
           "t": "p",
-          "v": "I gathered requirements from stakeholders, mapped tasks and designed the flows for customers and salons. In stakeholder workshops we discussed business goals, priorities and the visual direction. I used low-fidelity wireframes to work through early flows and check the logic of individual tasks. We reviewed the early designs mainly with stakeholders and salons interested in the project."
+          "v": "The initial scope was largely defined when I joined. Through discussions with the investor and developer, we worked through the requirements and refined the proposed experience."
         },
         {
           "t": "p",
-          "v": "I then designed the visual identity and responsive UI, starting with mobile and extending to desktop. I delivered more than 200 high-fidelity screens and worked closely with developers. I also prepared a component library and style guide, using constraints and Auto Layout to define how components should adapt across screens."
+          "v": "One of the ideas we decided to postpone was a virtual queue. It could have been useful to customers looking for a visit at short notice, but would have introduced additional implementation complexity. Before investing in it, we wanted to find out whether people would use the platform to register and book appointments in the first place."
+        },
+        {
+          "t": "p",
+          "v": "We also discussed a simpler way to introduce the service to customers who already visited participating salons: stickers with QR codes that would take them directly to the website, where they could book an appointment."
+        },
+        {
+          "t": "p",
+          "v": "This was a proposed way to connect the existing walk-in experience with online booking, without asking customers to install an app."
         },
         {
           "t": "html",
@@ -75,7 +99,7 @@ window.PORTFOLIO_PROJECTS= {
           "t": "img",
           "v": "content/buchfix/image_2.webp",
           "alt": "BuchFix: Information architecture and screen organisation.",
-          "caption": "Information architecture and screen organisation across the two sides of the platform.",
+          "caption": "Information architecture and organisation of the customer and salon experiences.",
           "width": 1649,
           "height": 1523
         },
@@ -86,17 +110,21 @@ window.PORTFOLIO_PROJECTS= {
         },
         {
           "t": "p",
-          "v": "We started from what a customer would need to make a booking at any hour. They could look for a salon by location, service or promotion, then use the salon’s profile to check prices, photos and information about staff before choosing an appointment. The design included registration, sign-in and account management, with a booking history and automated notifications so customers could keep track of their appointments."
+          "v": "I designed the customer journey around discovering a salon, understanding its services and choosing an appointment. Customers could browse by location, service or promotion, and view a salon's prices, photographs and staff before booking."
         },
         {
           "t": "p",
-          "v": "Comparing salons and making a booking belonged to the same journey. The design let a customer move from browsing to choosing a time with the information they had already used to make their choice."
+          "v": "The proposed experience also included registration, account management, booking history and automated appointment notifications. The aim was to let customers make an appointment whenever it suited them, rather than depend on the salon being available to answer a phone call."
+        },
+        {
+          "t": "p",
+          "v": "I started with mobile layouts and adapted them to desktop. This allowed the same booking experience to be accessed from a QR code in a salon, a phone at home or a larger screen."
         },
         {
           "t": "img",
           "v": "content/buchfix/image_3.webp",
           "alt": "BuchFix: Mobile layouts for discovering salons and booking services.",
-          "caption": "Mobile designs for exploring services, viewing a salon profile and selecting an appointment.",
+          "caption": "Mobile layouts for discovering salons, exploring services and making an appointment.",
           "width": 1649,
           "height": 1246
         },
@@ -104,7 +132,7 @@ window.PORTFOLIO_PROJECTS= {
           "t": "img",
           "v": "content/buchfix/image_6.webp",
           "alt": "BuchFix: Desktop and mobile layouts for the customer experience.",
-          "caption": "The client-facing landing page adapts its categories and promoted services to mobile and desktop.",
+          "caption": "Responsive customer-facing layouts on mobile and desktop.",
           "width": 1400,
           "height": 925
         },
@@ -112,7 +140,7 @@ window.PORTFOLIO_PROJECTS= {
           "t": "img",
           "v": "content/buchfix/image_7.webp",
           "alt": "BuchFix: Booking management and calendar interface.",
-          "caption": "Customers can choose a staff member, date and time in the mobile and desktop booking flows.",
+          "caption": "Appointment selection and booking management across screen sizes.",
           "width": 1400,
           "height": 925
         },
@@ -123,49 +151,82 @@ window.PORTFOLIO_PROJECTS= {
         },
         {
           "t": "p",
-          "v": "The dashboard addressed what happens after someone books. A salon needed to see the appointment in its calendar, plan staff schedules and manage its capacity. Client records and basic CRM tools gave salons a place to manage their own customer information. The initial MVP scope also covered promotions, gift cards, subscription options, basic business analytics and review moderation."
+          "v": "Once a customer books an appointment, the salon needs to manage it alongside the rest of its working day. I designed a dashboard covering the calendar, staff schedules and availability, as well as customer records and basic CRM tools."
         },
         {
           "t": "p",
-          "v": "The customer experience and the dashboard share the appointment, but they serve different tasks. The customer needs enough information to choose a service and a time. For the salon, that booking becomes part of a working day alongside other appointments and staff availability."
+          "v": "The proposed scope also included promotions, gift cards, subscriptions, basic business analytics and review moderation. These tools were intended to give salon owners a reason to use BuchFix beyond receiving bookings."
+        },
+        {
+          "t": "p",
+          "v": "The two experiences shared the same appointment but supported different tasks. A customer needed enough information to choose a service and a time. A salon needed to understand what that booking meant for its schedule and its relationship with the customer."
         },
         {
           "t": "img",
           "v": "content/buchfix/image_4.webp",
           "alt": "BuchFix: Calendar and scheduling layouts across screen sizes.",
-          "caption": "The salon calendar and event details shown on mobile and desktop.",
+          "caption": "Salon calendar and scheduling layouts on mobile and desktop.",
           "width": 1400,
           "height": 925
         },
         {
           "t": "h",
           "lvl": 3,
-          "v": "Giving each side a distinct visual identity"
+          "v": "Adapting the visual direction to the project"
         },
         {
           "t": "p",
-          "v": "The client wanted a palette of green, turquoise and blue. I explored a liquid-glass treatment, drawing on the visual direction associated with iOS 26. The customer-facing experience and the dashboard used different colour accents. That gave each side its own identity within a shared design and helped make it clear which part of BuchFix someone was using."
+          "v": "The investor had a clear preference for green, turquoise and blue, and was particularly interested in the Liquid Glass aesthetic that had become popular at the time. We also developed a logo using his initial visual ideas as a starting point."
+        },
+        {
+          "t": "p",
+          "v": "I explored how that direction could work across the platform. As the number of screens grew, working with the more elaborate glass effects became difficult in Figma, and some treatments were challenging to implement in the web interface."
+        },
+        {
+          "t": "p",
+          "v": "We simplified the visual treatment rather than abandon the direction entirely. Different colour accents helped distinguish the customer-facing experience from the salon dashboard, while keeping both recognisable as parts of the same product."
         },
         {
           "t": "img",
           "v": "content/buchfix/image_1.webp",
           "alt": "BuchFix: Visual exploration: colours, typography and interface direction.",
-          "caption": "Visual references, colour palettes and interface studies used to explore the design direction.",
+          "caption": "Colour palettes, visual references and explorations of the interface style.",
           "width": 1400,
           "height": 1293
         },
         {
           "t": "h",
           "lvl": 3,
-          "v": "What the pilot was meant to tell us"
+          "v": "Preparing the design for development"
         },
         {
           "t": "p",
-          "v": "I completed the design for the planned web MVP. Development is now continuing without my involvement. The proposed pilot in Vorarlberg was intended to help the team gather qualitative and quantitative feedback, refine the flows and test the pricing and monetisation model locally. We discussed native apps and a virtual queue as possible directions after the MVP."
+          "v": "I used low-fidelity wireframes to work through the task flows before moving into detailed UI design. I reviewed the designs with the investor and worked closely with the developer throughout the project."
         },
         {
           "t": "p",
-          "v": "The design gives that pilot two connected experiences to evaluate: how customers find and book a salon, and how salon staff manage the appointments that come in."
+          "v": "I delivered more than 200 high-fidelity screens and built a component library with Auto Layout and constraints to support the responsive layouts. The library helped define a consistent visual structure across both parts of the product."
+        },
+        {
+          "t": "p",
+          "v": "Having worked with the developer before, we were able to collaborate directly as I delivered the designs and he implemented them. Development is continuing without my involvement."
+        },
+        {
+          "t": "h",
+          "lvl": 3,
+          "v": "Summary"
+        },
+        {
+          "t": "p",
+          "v": "BuchFix brought online discovery and booking together with the operational tools local salons would need to manage their appointments and customer relationships."
+        },
+        {
+          "t": "p",
+          "v": "The design was prepared for a local web pilot. The next step was to learn whether customers would adopt online booking and whether salons found the platform useful in their daily work. Those findings could inform further improvements, the pricing and monetisation model, and decisions about features such as the virtual queue or native mobile apps."
+        },
+        {
+          "t": "p",
+          "v": "The project is still in development, and I do not have confirmed pilot results or post-launch metrics."
         }
       ],
       "thumb": "content/buchfix/thumbnail.webp",
@@ -178,7 +239,7 @@ window.PORTFOLIO_PROJECTS= {
       "slug": "loyalty",
       "type": "long",
       "hero": "content/loyalty/hero.webp",
-      "title": "Loyalty — from a regional pilot to a nationwide programme",
+      "title": "Loyalty: designing for everyday shopping habits",
       "details": [
         [
           "Role",
@@ -191,92 +252,136 @@ window.PORTFOLIO_PROJECTS= {
         [
           "Platforms",
           "iOS, Android"
+        ],
+        [
+          "Market",
+          "Belgium"
+        ],
+        [
+          "Status",
+          "Nationwide rollout, including monthly Challenges."
+        ],
+        [
+          "Key outcome",
+          "Over one million registered users across the loyalty programme."
         ]
       ],
       "blocks": [
         {
           "t": "h",
           "lvl": 3,
-          "v": "Project description"
+          "v": "Project overview"
         },
         {
           "t": "p",
-          "v": "We piloted the first version of the loyalty programme in one region of the country through the retailer’s app. Customers signed up by email and scanned a QR code at checkout to earn points. One point was worth €0.40 in that version. Customers could redeem their points for discounts or free products, and earn bonus points on selected purchases. The retailer wanted to understand buying patterns and see whether the programme could encourage people to use the app, visit stores more often and increase the average basket value."
+          "v": "I joined the project before the first regional pilot of a retail loyalty programme in Belgium. The MVP had already been designed, and my initial responsibility was to understand how it performed after launch and help shape the next stages of the product."
         },
         {
           "t": "p",
-          "v": "There was a catch. Scanning at checkout earned regular points, but it didn’t activate an offer. A customer could buy the right product, scan the code and still miss the bonus. Some rewards also required activation. It was a small step to remember each time, with a consequence customers might only notice after shopping."
+          "v": "The programme had two main business goals: increasing the frequency of store visits and the average basket value. It would also help the retailer understand what customers bought and which offers they were interested in. We were particularly interested in encouraging visits on quieter shopping days."
         },
         {
           "t": "p",
-          "v": "I worked across scope definition, research, ideation, design and validation. The regional launch gave us a real programme to study before the retailer rolled it out nationally."
+          "v": "There were two designers on the project. My colleague focused more on the visual side, while I worked more closely on product strategy, interaction logic and technical considerations. I initiated data analysis, carried out research, facilitated workshops and designed new features in collaboration with the business and development teams."
+        },
+        {
+          "t": "p",
+          "v": "The basic mechanic was straightforward. Customers registered by email and scanned a QR code at checkout to collect points. One point was worth €0.40 in that version. They could exchange their points for discounts or free products and earn additional points by activating bonus offers."
         },
         {
           "t": "h",
           "lvl": 3,
-          "v": "What the regional pilot showed us"
+          "v": "Learning from the regional pilot"
         },
         {
           "t": "p",
-          "v": "I looked at usage data to establish how the pilot was performing and shape the scope of the redesign. Field studies gave me a closer look at how people interacted with the app. I carried out a heuristic evaluation to examine where the interface made its rules hard to follow. We also drew on feedback from Customer Care and app store reviews. Forgetting to activate bonus offers came up in the research and in requests to Customer Care. Customers who had missed the activation step asked whether the points could still be added."
+          "v": "Once the pilot launched, I started looking at how customers actually used the programme. I analysed usage data, carried out a heuristic evaluation and used field studies to better understand the experience. We also received feedback through Customer Care, app reviews and spreadsheets shared by different stakeholders."
         },
         {
           "t": "p",
-          "v": "A small interaction showed how difficult the programme could be to read. The bonus points tile didn’t behave the way customers expected. It was also easy to forget to activate an offer before shopping. Redeeming points raised a different question: if you activated a reward and then didn’t use it, would you get your points back? People found the programme complicated and had little reason to follow it regularly if they couldn’t predict what they would earn or spend."
+          "v": "With feedback coming from several places, it was difficult to keep track of everything. I created a central document to bring these findings together and help us identify recurring problems and prioritise improvements."
         },
         {
           "t": "p",
-          "v": "We could make those rules easier to understand in the app. The missed activation step needed a separate decision. Even a clearer offer would still leave customers with something to remember."
+          "v": "One of the most common problems was that customers forgot to activate bonus offers before shopping. They could buy the right product, scan their QR code and still miss out on the bonus. Some contacted Customer Care to ask whether their points could be added afterwards."
+        },
+        {
+          "t": "p",
+          "v": "There were other problems too. The bonus points tile didn't behave as customers expected, and the rules of the programme were not always clear. For example, customers weren't sure whether they would get their points back if they activated a reward but didn't use it."
         },
         {
           "t": "img",
           "v": "content/loyalty/image_1.webp",
           "alt": "Loyalty: Overview of the loyalty app and points experience.",
-          "caption": "Overview of the loyalty app and points experience.",
+          "caption": "The initial loyalty experience combined a points balance, bonus offers and rewards in one place.",
           "width": 2714,
           "height": 1678
         },
         {
           "t": "h",
           "lvl": 3,
-          "v": "Making the existing programme easier to follow"
+          "v": "Making the programme easier to use"
         },
         {
           "t": "p",
-          "v": "We reduced the points tile to the total balance and kept the familiar interaction. We organised the overview around the sequence customers needed to understand: collect points, find bonuses, then redeem rewards. Dedicated offer details explained the conditions for bonuses and rewards. We surfaced suggested offers on the overview so people could find them without looking through the rest of the app."
+          "v": "We started by improving the experience within the existing rules of the programme. Rather than redesigning everything, we focused on the parts that caused confusion or made it harder for customers to use their points."
+        },
+        {
+          "t": "ul",
+          "v": [
+            "<strong>Simplifying the points tile.</strong> We kept the familiar interaction but reduced the information on the tile to the total points balance.",
+            "<strong>Reordering the widgets.</strong> We arranged the overview around how the programme worked: collect points, find bonus offers, then redeem rewards.",
+            "<strong>Adding offer details.</strong> Dedicated pages gave customers a place to check the conditions of each bonus or reward before activating it.",
+            "<strong>Introducing coupon deactivation.</strong> Customers could change their minds after activating an offer without having to leave it active.",
+            "<strong>Connecting digital receipts and points history.</strong> Customers could see when and where they had earned or spent their points.",
+            "<strong>Surfacing relevant offers.</strong> Suggested bonuses and rewards became available directly from the loyalty overview, without having to search through the app."
+          ]
         },
         {
           "t": "p",
-          "v": "Some questions arose after a customer had already made a choice. If you activated a coupon and then decided against buying the product, you needed a way to undo it. We designed a way to deactivate the coupon. If you wanted to know why your balance had changed, the total alone gave you very little to go on. We brought digital receipts and points history together so you could see when and where you earned or spent points."
+          "v": "All six improvements were implemented."
         },
         {
           "t": "img",
           "v": "content/loyalty/image_3.webp",
           "alt": "Loyalty: Loyalty programme screens across the customer journey.",
-          "caption": "The points overview brings bonus offers and rewards together. The offer details show which products qualify and where to activate the offer.",
+          "caption": "The redesigned overview follows the order in which customers collect points, discover bonuses and redeem rewards. Offer details provide more room to explain the conditions.",
           "width": 2714,
           "height": 1678
         },
         {
           "t": "h",
           "lvl": 3,
-          "v": "A coupon that didn’t need activating"
+          "v": "Why not activate every offer automatically?"
         },
         {
           "t": "p",
-          "v": "The business needed to keep activation for the existing offers, at least at first. We designed a coupon type that could work alongside them and let customers take part automatically. We called it a Challenge. Customers could see their progress in the app, and a Challenge could take more than one shopping trip to complete."
+          "v": "Making offers easier to understand helped address some of the problems, but it didn't remove the need to remember to activate them."
         },
         {
           "t": "p",
-          "v": "I helped define how Challenges would work and designed the coupon and its detail page. I worked out which information belonged on the card, in the progress bar and on the detail page. I also designed the illustrations and set rules for naming and illustrating coupons so customers could tell what each Challenge asked them to do."
+          "v": "Removing the activation step was an obvious way to reduce the risk of missing an offer. From a business perspective, however, it raised a different problem. Customers could receive discounts without even knowing which offers were available. The retailer was concerned that this would give people fewer reasons to open the app and make it harder to understand which offers they were genuinely interested in."
         },
         {
           "t": "p",
-          "v": "The retailer introduced Challenges when the programme rolled out nationwide. Each month brought a new one, with a type the business could configure to fit the campaign:"
+          "v": "We needed to find a way to make participation easier without losing the reasons for keeping activation in the existing programme. This was one of the problems we addressed with Challenges."
+        },
+        {
+          "t": "h",
+          "lvl": 3,
+          "v": "Introducing monthly Challenges"
         },
         {
           "t": "p",
-          "v": "Depending on the campaign, the reward could be a free product, bonus points or a discount. Challenges gave us a way to offer automatic participation while the existing programme kept its activation step."
+          "v": "Challenges introduced a different way of participating in the loyalty programme. Instead of activating a coupon before shopping, customers could take part automatically and see their progress in the app. A Challenge would typically take more than one shopping trip to complete."
+        },
+        {
+          "t": "p",
+          "v": "We started with one Challenge per month. Customers already had regular points, bonus offers and rewards to keep track of, so we didn't want to introduce too many new things at once. The existing system supported different types of conditions and rewards, which gave us several ways to structure a Challenge around the business goals."
+        },
+        {
+          "t": "p",
+          "v": "Depending on the campaign, customers could receive a free product, additional points or a discount."
         },
         {
           "t": "figure-grid",
@@ -286,7 +391,7 @@ window.PORTFOLIO_PROJECTS= {
               "v": "content/loyalty/new_images/Product buing.png",
               "alt": "Product buying challenge",
               "title": "Product buying",
-              "caption": "Buy selected products.",
+              "caption": "buy selected products.",
               "width": 686,
               "height": 560
             },
@@ -295,7 +400,7 @@ window.PORTFOLIO_PROJECTS= {
               "v": "content/loyalty/new_images/Spending.png",
               "alt": "Spending challenge",
               "title": "Spending",
-              "caption": "Spend a set amount.",
+              "caption": "spend a specified amount.",
               "width": 686,
               "height": 560
             },
@@ -304,7 +409,7 @@ window.PORTFOLIO_PROJECTS= {
               "v": "content/loyalty/new_images/Store visiting.png",
               "alt": "Store visiting challenge",
               "title": "Store visiting",
-              "caption": "Visit the store a set number of times.",
+              "caption": "visit the store a certain number of times.",
               "width": 686,
               "height": 560
             },
@@ -313,69 +418,109 @@ window.PORTFOLIO_PROJECTS= {
               "v": "content/loyalty/new_images/Points collecting.png",
               "alt": "Points collecting challenge",
               "title": "Points collecting",
-              "caption": "Collect a set number of loyalty points.",
+              "caption": "collect a specified number of points.",
               "width": 686,
               "height": 560
             }
           ]
         },
         {
+          "t": "p",
+          "v": "I designed the Challenge coupon, its detail page and how progress was presented across the experience. I also worked on the illustrations and defined rules for naming and illustrating coupons. We needed customers to recognise what each Challenge was asking them to do, understand what they could earn and see how much they had left to complete."
+        },
+        {
+          "t": "p",
+          "v": "Challenges were introduced when the programme rolled out across Belgium. In the longer term, we explored how multiple Challenges and other forms of participation could work alongside the existing programme."
+        },
+        {
           "t": "img",
           "v": "content/loyalty/image_5.webp",
           "alt": "Loyalty: Challenge screens and progress presentation.",
-          "caption": "The points overview shows the Challenge and how much is left to do. The detail page gives customers more room to check the goal, the reward and the offer period. The screens show design variants.",
+          "caption": "The Challenge card gives customers a quick view of their progress, while the detail page explains the goal, reward and campaign period. The screens show design variants.",
           "width": 2714,
           "height": 1912
         },
         {
           "t": "h",
           "lvl": 3,
-          "v": "What might bring someone back between shopping trips"
+          "v": "Giving customers a reason to open the app every day"
         },
         {
           "t": "p",
-          "v": "We kept reviewing data and Customer Care feedback after the pilot. Design sprints and Option Days with managers, directors and other stakeholders helped us work through Challenges and explore a separate gamification direction."
+          "v": "Challenges were one direction we explored. Gamification was another. We wanted to give customers different reasons to engage with the programme rather than relying on the same points and offers all the time."
         },
         {
           "t": "p",
-          "v": "A shopping Challenge might take a few visits to complete. A daily activity could take a moment and unlock a reward that expired soon afterwards. The Advent calendar made that idea concrete. We designed a flow that showed customers a newly unlocked day and an offer when they opened the app. They could open that day, enter the game and shake their phone to reveal a reward. The interaction turned a short visit to the app into something a campaign could renew each day."
+          "v": "One concept I worked on was a campaign in which customers could unlock a new offer each day. When they opened the app, they received an invitation to participate. By completing a simple interaction, such as shaking their phone, they could reveal a bonus or reward that was available for a limited time."
         },
         {
           "t": "p",
-          "v": "We also explored extra points, cashback, personalised offers and ways to time offers for quieter shopping days."
+          "v": "The more interesting question was how to use this mechanic to encourage visits on quieter shopping days. We considered two approaches:"
+        },
+        {
+          "t": "ul",
+          "v": [
+            "<strong>Participation on selected days.</strong> Customers could unlock rewards on days when the business wanted to increase store visits.",
+            "<strong>Daily participation.</strong> Customers could take part every day, but more attractive or better-targeted offers could be scheduled for quieter days."
+          ]
         },
         {
           "t": "p",
-          "v": "We also considered what several Challenges in one month could look like, including badges and leaderboards, and whether future campaigns could extend to the website, newsletters or paper leaflets. These were directions for later development."
+          "v": "I preferred the second approach. Customers would know they had something new to discover each day, without having to remember which days the campaign was running. At the same time, the business could decide when to make particular offers more attractive."
+        },
+        {
+          "t": "p",
+          "v": "Gamification was a new direction for this retailer's loyalty programme, and getting stakeholders on board took time. We looked at similar approaches in the retail industry and discussed how the concept could support shopping habits as well as engagement in the app."
+        },
+        {
+          "t": "p",
+          "v": "I worked with developers on how the game would behave, the interaction itself, the required graphical assets and animations. I left the project while the concept was being implemented."
         },
         {
           "t": "img",
           "v": "content/loyalty/image_6.webp",
           "alt": "Loyalty: Gamification flow and connected reward states.",
-          "caption": "Gamification flow and connected reward states.",
+          "caption": "The campaign concept uses a short interaction to reveal a limited-time reward.",
           "width": 2766,
           "height": 970
+        },
+        {
+          "t": "h",
+          "lvl": 3,
+          "v": "Deciding what to work on next"
+        },
+        {
+          "t": "p",
+          "v": "Throughout the project, we collected ideas and requirements from design and business stakeholders. Before our quarterly Option Days, I reviewed the list and helped select the topics we thought were most important from a design perspective."
+        },
+        {
+          "t": "p",
+          "v": "I facilitated workshops and discussions with the wider team. We considered the problems we wanted to solve, possible approaches, technical feasibility and the effort required from developers. We then voted on priorities together. Both smaller improvements and larger ideas, such as Challenges and gamification, went through this process."
         },
         {
           "t": "img",
           "v": "content/loyalty/image_7.webp",
           "alt": "Loyalty: Workshop and concept-development boards.",
-          "caption": "Workshop and concept-development boards.",
+          "caption": "Workshops brought together different perspectives to explore ideas and agree on priorities.",
           "width": 2714,
           "height": 2090
         },
         {
           "t": "h",
           "lvl": 3,
-          "v": "What we took into the nationwide rollout"
+          "v": "From pilot to a nationwide programme"
         },
         {
           "t": "p",
-          "v": "The regional pilot showed where everyday shopping and the rules of the programme came apart. We clarified the balance, rewards and points history. We addressed missed activation by introducing monthly Challenges alongside the existing offers when the retailer went nationwide."
+          "v": "The regional pilot gave us a chance to learn where customers struggled with the programme and improve the experience before taking it further. We implemented six improvements to the existing experience and introduced monthly Challenges as part of the nationwide rollout."
         },
         {
           "t": "p",
-          "v": "The programme went on to pass one million registered users. Customers also shared positive feedback about the Challenges concept. The registration figure reflects the programme as a whole. My contribution to Challenges was to turn the rules into an experience customers could recognise, understand and follow from the coupon through to the detail page."
+          "v": "The programme went on to reach over one million registered users. This figure reflects the programme as a whole, rather than the impact of an individual feature."
+        },
+        {
+          "t": "p",
+          "v": "For me, one of the most rewarding parts of the project was helping the team develop a different approach to loyalty. Alongside making the existing programme easier to use, I could explore how its mechanics might support the business goals without making participation more complicated for customers."
         }
       ],
       "thumb": "content/loyalty/thumbnail.webp",
@@ -388,19 +533,31 @@ window.PORTFOLIO_PROJECTS= {
       "slug": "niewidomi",
       "type": "long",
       "hero": "content/niewidomi/hero.webp",
-      "title": "Moovit — helping blind passengers use public transport",
+      "title": "Moovit: helping blind passengers navigate public transport",
       "details": [
         [
           "Role",
           "Product Designer"
         ],
         [
+          "Team",
+          "UX Bats, four designers"
+        ],
+        [
           "Project partner",
           "Miquido"
         ],
         [
-          "Team",
-          "UX Bats"
+          "Platform",
+          "Mobile and public-space concept"
+        ],
+        [
+          "Status",
+          "Postgraduate design project, completed and presented as a field-tested concept. Not implemented in Moovit."
+        ],
+        [
+          "Project highlights",
+          "Around 25 hours of conversations with potential users · Digital and physical prototyping · Project distinction received during postgraduate studies."
         ],
         [
           "Company website",
@@ -411,120 +568,211 @@ window.PORTFOLIO_PROJECTS= {
         {
           "t": "h",
           "lvl": 3,
-          "v": "Project description"
+          "v": "Project overview"
         },
         {
           "t": "p",
-          "v": "Miquido asked our team to explore how blind and low-vision people get around a city. We had limited time and a brief that could have led us in many directions. We narrowed the work to blind passengers using public transport, where we could follow a specific journey and test ideas at a real stop."
+          "v": "During my postgraduate studies, our team of four designers worked with Miquido to explore how people with visual impairments navigate a city and how digital products could help them travel more independently."
+        },
+        {
+          "t": "p",
+          "v": "We shared responsibility for the research, concept development and design. I was particularly involved in prototyping and finding a way to test interactions that our design tools could not reproduce directly."
+        },
+        {
+          "t": "p",
+          "v": "We started with a broad brief. Before deciding what kind of product to design, we needed to understand what people already used, where they encountered difficulties and what they actually wanted to change."
         },
         {
           "t": "h",
           "lvl": 3,
-          "v": "What people already used"
+          "v": "Learning from the people we wanted to design for"
         },
         {
           "t": "p",
-          "v": "We spent around 25 hours talking to people about how they got around. We had an almost clear idea of what we could build. Or so we thought."
+          "v": "After around 25 hours of conversations, we thought we had a pretty clear idea of what to build. We were wrong."
         },
         {
           "t": "p",
-          "v": "The blind passengers we spoke to wanted inclusive products they could use on their own phones. Another app made only for blind people held little appeal. An extra device was one more thing to handle while navigating the street. At the same time, people welcomed changes to public space that would make travelling easier. The phone was one part of a journey that also depended on things like tactile paving, the layout of a stop and the information available while waiting."
+          "v": "One of the most important things we learnt was that blind and low-vision people could have quite different needs. We narrowed the project to blind passengers using public transport, giving us a more specific journey to explore."
         },
         {
           "t": "p",
-          "v": "The apps people described made that distinction practical. Participants showed us what happened when they used Jakdojade with a screen reader and where they got stuck. That gave us a view of how they experienced the app in practice. They found mMPK usable, but it was only available on Android at the time, and most people we spoke to used iPhones. Moovit came up in the same conversations. Some participants already used it and found it accessible and easy to use. It was also free. That gave us a starting point for the parts of the journey we could improve on the phone."
+          "v": "The participants we spoke to did not want another app made exclusively for blind people. They already had several apps on their phones and preferred inclusive products they could use independently. Carrying another device was not an appealing solution either. At the same time, people welcomed improvements to the physical environment that would make travelling easier."
+        },
+        {
+          "t": "p",
+          "v": "We looked at the apps participants already used. They showed us where they encountered difficulties when using Jakdojade with a screen reader. Some found mMPK usable, but at the time it was available only on Android, while most of the people we spoke to used iPhones for their accessibility features."
+        },
+        {
+          "t": "p",
+          "v": "Moovit was already familiar to some participants, who considered it accessible and easy to use. It was also free. That gave us a potential starting point for the design."
         },
         {
           "t": "img",
           "v": "content/niewidomi/new photos/image_1.png",
           "alt": "Field research at a public transport stop",
-          "caption": "Field research at a tram stop. We followed how participants travelled through the city and used public transport in context.",
+          "caption": "Field research exploring how blind passengers use public transport in context.",
           "width": 1600,
           "height": 920
         },
         {
           "t": "h",
           "lvl": 3,
-          "v": "Three moments when a passenger needed more information"
+          "v": "Three moments when passengers needed more information"
         },
         {
           "t": "html",
-          "v": "<div class=\"x-num\"><div class=\"x-num-item\"><span>01</span><div><h3 class=\"case-eyebrow\">Is this my bus?</h3><p>A passenger may hear a vehicle arrive without knowing its number. Asking someone nearby can help, but there may be nobody to ask.</p></div></div><div class=\"x-num-item\"><span>02</span><div><h3 class=\"case-eyebrow\">Is there another bus behind it?</h3><p>At a double stop, a second bus can pull in behind the first. It might be the one you need, and it can leave before you realise it was there.</p></div></div><div class=\"x-num-item\"><span>03</span><div><h3 class=\"case-eyebrow\">Am I waiting at the right stop?</h3><p>Several stops can share the same name. Around Rondo Mogilskie in Kraków, knowing the name may still leave you unsure which part of the interchange to wait at.</p></div></div></div>"
+          "v": "<div class=\"x-num\"><div class=\"x-num-item\"><span>01.</span><div><h3 class=\"case-eyebrow\">Is this my bus?</h3><p>A passenger can hear a vehicle arrive without knowing its number. Asking someone nearby is one option, but there may not always be someone available to help. Passengers wanted a way to identify their vehicle independently.</p></div></div><div class=\"x-num-item\"><span>02.</span><div><h3 class=\"case-eyebrow\">Is there another bus behind it?</h3><p>At a double stop, a second bus can arrive behind the first one. It might be the vehicle the passenger is waiting for, but without knowing it has arrived, they could miss it and have to wait for the next one.</p></div></div><div class=\"x-num-item\"><span>03.</span><div><h3 class=\"case-eyebrow\">Am I waiting at the right stop?</h3><p>Several stops can share the same name. Around Rondo Mogilskie in Kraków, knowing the name of the stop does not necessarily tell someone which part of the interchange they should be waiting at.</p></div></div></div>"
         },
         {
           "t": "p",
-          "v": "The first two situations called for information about the arriving vehicle. The third also depended on where the passenger was standing. We carried that distinction into the design."
+          "v": "These situations helped us identify two connected design problems: providing information about approaching vehicles and helping passengers find the right place to wait."
         },
         {
           "t": "h",
           "lvl": 3,
-          "v": "From three ideas to an extension of Moovit"
+          "v": "Choosing to extend an existing product"
         },
         {
           "t": "p",
-          "v": "We used a journey map, a Value Proposition Canvas and an Eisenhower Matrix to work through our research and shape three product ideas. Two turned out to be too large for the time we had. They also asked people to install another app. Extending an app some participants already used let us stay focused on the situations we had identified."
+          "v": "We used a journey map, a Value Proposition Canvas and an Eisenhower Matrix to explore and prioritise three possible product directions. One was to build a new journey planner, while another explored adapting an existing local transport solution."
+        },
+        {
+          "t": "p",
+          "v": "A complete journey planner would have been a substantial project in its own right. More importantly, introducing another app would have gone against what participants had told us. The limitations of the local transport apps also made them a less suitable starting point for the people we had spoken to."
+        },
+        {
+          "t": "p",
+          "v": "We decided to design an extension of Moovit instead. This allowed us to focus on the specific gaps in the public transport experience, rather than recreate a journey planner that participants could already use."
+        },
+        {
+          "t": "h",
+          "lvl": 3,
+          "v": "Exploring the technology behind the idea"
+        },
+        {
+          "t": "p",
+          "v": "To make the concept more realistic, we investigated how approaching vehicles could be identified. We found a publicly available API providing GPS locations for buses and trams."
+        },
+        {
+          "t": "p",
+          "v": "We also considered using beacons. However, that would have required additional infrastructure, introduced costs and potentially involved municipal procurement. After discussing the available location data with technical specialists, we decided to explore a GPS-based approach instead."
+        },
+        {
+          "t": "p",
+          "v": "The intention was to build on technology that was already available, rather than make the entire concept dependent on installing new electronic equipment across the city. The technical reliability of the approach would still need to be tested before implementation."
+        },
+        {
+          "t": "h",
+          "lvl": 3,
+          "v": "Connecting the digital and physical experience"
+        },
+        {
+          "t": "p",
+          "v": "We designed a way for passengers to monitor nearby vehicles and receive spoken notifications about approaching buses and trams. Additional settings would give them control over the information they received, while onboarding would introduce the new features within the familiar Moovit experience."
         },
         {
           "t": "img",
           "v": "content/niewidomi/image_3.webp",
           "alt": "Moovit: Interface states for the accessible public-transport experience.",
-          "caption": "Interface states for the accessible public-transport experience.",
+          "caption": "Proposed interface states for the vehicle-monitoring experience and accessible notifications.",
           "width": 1700,
           "height": 727
         },
         {
           "t": "p",
-          "v": "We mapped the flow and developed wireframes for push notifications, additional settings and a way to identify nearby vehicles. We designed onboarding to explain the new features inside a familiar app."
+          "v": "The second part of the concept was the Safe Zone: a tactile waiting area at a stop that passengers could locate with a white cane or underfoot. It would also give drivers a more predictable place to look for passengers who needed assistance."
         },
         {
           "t": "p",
-          "v": "The other part of the design was the Safe Zone, a tactile area at the stop. Participants had welcomed changes to the physical environment, and finding the right place to wait was itself one of the problems. The Safe Zone marked where a passenger could wait so the driver would be able to see them. We could then explore how directions on the phone and a tactile cue at the stop worked together."
+          "v": "We explored a way to connect this area with the app. When a passenger activated vehicle monitoring or planned a journey, the proposed service could notify the driver that someone at a particular stop might need assistance."
+        },
+        {
+          "t": "p",
+          "v": "This idea could potentially support passengers with reduced mobility as well. For example, a driver could receive information that a passenger using a wheelchair would need a boarding ramp. That was a possible extension of the concept, rather than a feature we validated with wheelchair users."
+        },
+        {
+          "t": "p",
+          "v": "The Safe Zone and the proposed driver notification would require further work with transport operators, including how information would be shared and how the interaction would function in real operating conditions."
         },
         {
           "t": "img",
           "v": "content/niewidomi/image_4.webp",
           "alt": "Moovit: Navigation and route guidance interface.",
-          "caption": "Navigation and route guidance interface.",
+          "caption": "The proposed navigation and route guidance experience connecting digital information with the physical waiting area.",
           "width": 3462,
           "height": 1691
         },
         {
           "t": "h",
           "lvl": 3,
-          "v": "Usability testing at a real stop"
+          "v": "Testing without a screen-reader-compatible prototype"
         },
         {
           "t": "p",
-          "v": "Our Adobe XD prototype didn’t support screen readers. I designed a way to try the new interactions alongside the existing Moovit app. In the same test, participants used Moovit to check the stop. I used a dashboard I’d designed in Adobe XD to play recorded, synthesised announcements at specific points in the journey. Participants could wear the Bluetooth speaker around their neck or hold it close to their ear. I operated the dashboard and speaker during the test."
+          "v": "We faced a practical problem when preparing usability testing. Our Adobe XD prototype did not support screen readers, so simply giving participants the prototype would not let them experience the interaction as they would in everyday life."
         },
         {
           "t": "p",
-          "v": "We made the Safe Zone from cardboard and bottle caps and checked whether participants could detect it with a white cane or underfoot. That was one part of a longer task. Participants had to use the app around the city, reach the stop, find the zone and stand there to wait for the bus. We made a cardboard bus to simulate its arrival. Testing the whole sequence gave the tactile cue and the announcements a real moment in which to help."
+          "v": "I focused on finding a way to simulate the new features alongside the existing Moovit app. We recorded spoken notifications using a speech synthesiser, and I created a dashboard in Adobe XD that allowed me to trigger them at the appropriate moments."
+        },
+        {
+          "t": "p",
+          "v": "Participants used the standard Moovit app during the tests. I operated the dashboard, playing the recorded announcements through a Bluetooth speaker that participants could wear around their neck or hold close to their ear."
+        },
+        {
+          "t": "p",
+          "v": "We conducted the sessions on pavements and at public transport stops. To test the physical part of the experience, we made a Safe Zone using cardboard and bottle caps. Participants could try to detect the tactile surface with a white cane or their feet. We even made a bus out of a cardboard box to simulate its arrival."
+        },
+        {
+          "t": "p",
+          "v": "This allowed us to explore the journey as a connected experience: reaching the stop, finding the waiting area and receiving information about an approaching vehicle. We were testing the interaction and the usefulness of the cues, rather than the production technology that would eventually deliver them."
         },
         {
           "t": "img",
           "v": "content/niewidomi/image_5.webp",
           "alt": "Moovit: Research context for accessible public transport.",
-          "caption": "Left: I triggered recorded announcements from the Adobe XD dashboard and played them through a Bluetooth speaker. Right: a participant used a white cane to look for the tactile Safe Zone made from cardboard and bottle caps.",
+          "caption": "Simulating spoken notifications with an Adobe XD dashboard and a Bluetooth speaker, and testing the tactile Safe Zone made from cardboard and bottle caps.",
           "width": 1600,
           "height": 902
         },
         {
           "t": "h",
           "lvl": 3,
-          "v": "What we changed after the test"
+          "v": "What changed after testing"
         },
         {
           "t": "p",
-          "v": "Participants told us that reassuring phrases such as “don’t worry” added time to an announcement without making them feel more reassured. The messages were spoken. Participants had to listen to the whole message to hear the information they needed. We stripped out that extra wording and shortened the announcements."
+          "v": "One of the most useful lessons was about the way we wrote notifications. Phrases intended to reassure passengers, such as 'don't worry', made spoken messages longer without necessarily making them more helpful. Participants had to listen to the announcement to reach the information they needed."
         },
         {
           "t": "p",
-          "v": "We had considered showing certain notifications automatically the first two times someone used the app after an update. After testing, we dropped that approach. We added a <strong>Learn more</strong> option so people who wanted a fuller explanation could find it without making the basic instructions longer."
+          "v": "We shortened the notifications and revised their vocabulary. We also reconsidered when to announce an approaching vehicle, adjusting the proposed time and distance ranges. Those timings would need further testing."
         },
         {
           "t": "p",
-          "v": "We finished with a concept for extending Moovit and changes informed by field testing. I could simulate the new announcements alongside the app while the team tested the tactile part in the same journey. That let us learn about the experience before the announcements or the Safe Zone needed to work as part of a live service."
+          "v": "We had originally considered automatically introducing some notifications during the first two uses after an app update. Following the tests, we removed that approach and added a Learn more option, allowing people to access more detailed explanations when they wanted them."
+        },
+        {
+          "t": "h",
+          "lvl": 3,
+          "v": "Summary"
+        },
+        {
+          "t": "p",
+          "v": "We completed the project with a concept for extending Moovit, including accessible vehicle notifications and a tactile waiting area. The final presentation received positive feedback from Miquido and our postgraduate programme, and the project received a distinction recognising the team's work and commitment."
+        },
+        {
+          "t": "p",
+          "v": "The concept was not implemented in the live Moovit app. Further testing and collaboration with transport operators would be needed to establish whether the location-based features and the Safe Zone could work reliably in practice."
+        },
+        {
+          "t": "p",
+          "v": "What I particularly valued was that we managed to propose an approach based on existing technology while exploring ways to improve the experience beyond the phone itself."
+        },
+        {
+          "t": "p",
+          "v": "More importantly, this project gave me an opportunity to learn directly from people whose everyday experience of travelling through a city was different from my own. I appreciated how openly the participants shared their experiences and helped us understand what mattered to them. That changed the way I approached the problem, and was one of the most rewarding parts of the project."
         }
       ],
       "thumb": "content/niewidomi/thumbnail.webp",
@@ -538,18 +786,21 @@ window.PORTFOLIO_PROJECTS= {
   "cards": [
     {
       "slug": "buchfix",
-      "desc": "Designing a mobile-first booking platform and salon dashboard for a planned pilot in Vorarlberg, Austria.",
-      "thumb": "content/buchfix/thumbnail.webp"
+      "desc": "A mobile-first booking platform for customers and beauty salons, designed for a planned local pilot in Vorarlberg, Austria.",
+      "thumb": "content/buchfix/thumbnail.webp",
+      "title": "BuchFix: connecting online booking with the everyday work of salons"
     },
     {
       "slug": "loyalty",
-      "desc": "Redesigning a retail loyalty programme, from spotting missed bonuses in a regional pilot to introducing monthly Challenges nationwide.",
-      "thumb": "content/loyalty/thumbnail.webp"
+      "desc": "Developing a retail loyalty programme in Belgium, from improving the regional pilot to introducing monthly Challenges and exploring new campaign mechanics.",
+      "thumb": "content/loyalty/thumbnail.webp",
+      "title": "Loyalty: designing for everyday shopping habits"
     },
     {
       "slug": "niewidomi",
-      "desc": "A public transport concept for blind passengers, developed with Miquido and tested at bus stops with the existing Moovit app.",
-      "thumb": "content/niewidomi/thumbnail.webp"
+      "desc": "Exploring how blind passengers use public transport, extending an existing accessible app and testing digital and tactile interactions at real stops.",
+      "thumb": "content/niewidomi/thumbnail.webp",
+      "title": "Moovit: helping blind passengers navigate public transport"
     }
   ],
   "images": {
@@ -587,31 +838,45 @@ window.PORTFOLIO_PROJECTS= {
     },
     "content/buchfix/image_5.webp": {
       "width": 1400,
-      "height": 650
+      "height": 650,
+      "alt": "BuchFix: Overview of the booking flows and connected mobile screens.",
+      "caption": "An overview of the mobile booking experience and connected screens."
     },
     "content/buchfix/image_2.webp": {
       "width": 1649,
-      "height": 1523
+      "height": 1523,
+      "alt": "BuchFix: Information architecture and screen organisation.",
+      "caption": "Information architecture and organisation of the customer and salon experiences."
     },
     "content/buchfix/image_1.webp": {
       "width": 1400,
-      "height": 1293
+      "height": 1293,
+      "alt": "BuchFix: Visual exploration: colours, typography and interface direction.",
+      "caption": "Colour palettes, visual references and explorations of the interface style."
     },
     "content/buchfix/image_3.webp": {
       "width": 1649,
-      "height": 1246
+      "height": 1246,
+      "alt": "BuchFix: Mobile layouts for discovering salons and booking services.",
+      "caption": "Mobile layouts for discovering salons, exploring services and making an appointment."
     },
     "content/buchfix/image_6.webp": {
       "width": 1400,
-      "height": 925
+      "height": 925,
+      "alt": "BuchFix: Desktop and mobile layouts for the customer experience.",
+      "caption": "Responsive customer-facing layouts on mobile and desktop."
     },
     "content/buchfix/image_7.webp": {
       "width": 1400,
-      "height": 925
+      "height": 925,
+      "alt": "BuchFix: Booking management and calendar interface.",
+      "caption": "Appointment selection and booking management across screen sizes."
     },
     "content/buchfix/image_4.webp": {
       "width": 1400,
-      "height": 925
+      "height": 925,
+      "alt": "BuchFix: Calendar and scheduling layouts across screen sizes.",
+      "caption": "Salon calendar and scheduling layouts on mobile and desktop."
     },
     "content/buchfix/thumbnail.webp": {
       "width": 900,
@@ -623,11 +888,15 @@ window.PORTFOLIO_PROJECTS= {
     },
     "content/loyalty/image_1.webp": {
       "width": 1357,
-      "height": 839
+      "height": 839,
+      "alt": "Loyalty: Overview of the loyalty app and points experience.",
+      "caption": "The initial loyalty experience combined a points balance, bonus offers and rewards in one place."
     },
     "content/loyalty/image_3.webp": {
       "width": 1357,
-      "height": 839
+      "height": 839,
+      "alt": "Loyalty: Loyalty programme screens across the customer journey.",
+      "caption": "The redesigned overview follows the order in which customers collect points, discover bonuses and redeem rewards. Offer details provide more room to explain the conditions."
     },
     "content/loyalty/image_4.webp": {
       "width": 1357,
@@ -635,15 +904,21 @@ window.PORTFOLIO_PROJECTS= {
     },
     "content/loyalty/image_5.webp": {
       "width": 1357,
-      "height": 956
+      "height": 956,
+      "alt": "Loyalty: Challenge screens and progress presentation.",
+      "caption": "The Challenge card gives customers a quick view of their progress, while the detail page explains the goal, reward and campaign period. The screens show design variants."
     },
     "content/loyalty/image_6.webp": {
       "width": 1383,
-      "height": 485
+      "height": 485,
+      "alt": "Loyalty: Gamification flow and connected reward states.",
+      "caption": "The campaign concept uses a short interaction to reveal a limited-time reward."
     },
     "content/loyalty/image_7.webp": {
       "width": 1357,
-      "height": 1045
+      "height": 1045,
+      "alt": "Loyalty: Workshop and concept-development boards.",
+      "caption": "Workshops brought together different perspectives to explore ideas and agree on priorities."
     },
     "content/loyalty/thumbnail.webp": {
       "width": 900,
@@ -655,19 +930,28 @@ window.PORTFOLIO_PROJECTS= {
     },
     "content/niewidomi/image_3.webp": {
       "width": 850,
-      "height": 435
+      "height": 435,
+      "alt": "Moovit: Interface states for the accessible public-transport experience.",
+      "caption": "Proposed interface states for the vehicle-monitoring experience and accessible notifications."
     },
     "content/niewidomi/image_4.webp": {
       "width": 3462,
-      "height": 1691
+      "height": 1691,
+      "alt": "Moovit: Navigation and route guidance interface.",
+      "caption": "The proposed navigation and route guidance experience connecting digital information with the physical waiting area."
     },
     "content/niewidomi/image_5.webp": {
       "width": 800,
-      "height": 451
+      "height": 451,
+      "alt": "Moovit: Research context for accessible public transport.",
+      "caption": "Simulating spoken notifications with an Adobe XD dashboard and a Bluetooth speaker, and testing the tactile Safe Zone made from cardboard and bottle caps."
     },
     "content/niewidomi/thumbnail.webp": {
       "width": 900,
       "height": 807
+    },
+    "content/niewidomi/new photos/image_1.png": {
+      "caption": "Field research exploring how blind passengers use public transport in context."
     }
   }
 };

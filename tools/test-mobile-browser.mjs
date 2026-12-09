@@ -1,7 +1,7 @@
 // Local-only responsive audit. Optional private source is read from a separate checkout,
 // loaded into a transient store and never written to this repository or the public build.
 import {chromium,webkit} from 'playwright';
-import {readFile,readdir,mkdtemp,rm} from 'node:fs/promises';
+import {readFile,readdir,mkdtemp,mkdir,rm} from 'node:fs/promises';
 import {execFileSync} from 'node:child_process';
 import https from 'node:https';
 import path from 'node:path';
@@ -12,6 +12,10 @@ const s=setup(),owner=s.cookie(await s.request('owner/login',{data:{password:s.p
 const data={cards:[],cases:{},img:{},media:{},prototypes:{}};
 if(process.env.PORTFOLIO_PRIVATE_ROOT){
  const root=path.resolve(process.env.PORTFOLIO_PRIVATE_ROOT),inline={};
+ const order=await readFile(path.join(root,'order.json'),'utf8').catch(error=>{
+  if(error.code!=='ENOENT')throw error;
+ });
+ if(order)data.order=JSON.parse(order);
  for(const name of await readdir(path.join(root,'projects'))){
   const dir=path.join(root,'projects',name),project=JSON.parse(await readFile(path.join(dir,'project.json'),'utf8'));
   data.cards.push(project.card);data.cases[name]=project.case;Object.assign(data.media,project.media||{});Object.assign(inline,project.inlineImages||{});
@@ -33,6 +37,8 @@ if(!data.cards.length){
  assert.equal((await s.request('owner/content/import',{cookie:owner,data})).status,200);
 }
 const grant=await(await s.request('owner/grants',{cookie:owner,data:{label:'Responsive test '+ 'longlabel'.repeat(10),password:'MobileFixture123',noExpiry:true}})).json();
+const screenshotDir=process.env.PORTFOLIO_REVIEW_SCREENSHOTS;
+if(screenshotDir)await mkdir(screenshotDir,{recursive:true});
 const temp=await mkdtemp('/tmp/portfolio-mobile-');let server,browser;
 try{
  execFileSync('openssl',['req','-x509','-newkey','rsa:2048','-nodes','-keyout',temp+'/key.pem','-out',temp+'/cert.pem','-days','1','-subj','/CN=localhost'],{stdio:'ignore'});
@@ -68,19 +74,65 @@ try{
   await page.addInitScript(()=>{Object.defineProperty(Element.prototype,'requestFullscreen',{value:undefined,configurable:true});});
   await page.goto(base+'/#home');await page.locator('#featured .card').first().waitFor();
   await page.evaluate(()=>document.fonts.ready);await geometry('home '+width);
+  assert.deepEqual(await page.locator('#featured .card').evaluateAll(cards=>cards.map(card=>card.hash)),
+   ['#project/loyalty','#project/niewidomi','#project/buchfix']);
+  assert(await page.locator('#portfolioTeaser').isVisible());
+  assert.equal(await page.locator('#filtersMore button').count(),0);
+  const review=screenshotDir && (width===375 || width===1440);
+  if(review){
+   await page.screenshot({path:path.join(screenshotDir,'home-'+width+'.png'),animations:'disabled'});
+   await page.locator('#portfolioTeaser').screenshot({path:path.join(screenshotDir,'teaser-'+width+'.png')});
+  }
   for(const id of ['projects','about','skills','contact']){
    await page.locator('#'+id).evaluate(el=>el.scrollIntoView({behavior:'instant'}));await geometry(id+' '+width);
   }
   for(const input of await page.locator('.field input,.field textarea').all())assert(parseFloat(await input.evaluate(e=>getComputedStyle(e).fontSize))>=16,'iOS auto-zoom risk in contact field');
   await page.goto(base+'/#all-projects');await page.locator('#moreLocked').waitFor();await geometry('locked '+width);
+  if(review)await page.screenshot({path:path.join(screenshotDir,'locked-'+width+'.png')});
+  assert.equal((await ctx.request.get(base+'/api/private/content')).status(),401);
   assert(parseFloat(await page.locator('#lockPass').evaluate(e=>getComputedStyle(e).fontSize))>=16);
   assert.equal((await ctx.request.post(base+'/api/access/login',{headers:{Origin:base},data:{password:grant.password}})).status(),200);
   await page.reload();await page.locator('#moreOpen').waitFor();await geometry('full list '+width);
+  const cards=page.locator('#more-grid .card');
+  const catalogue=await cards.evaluateAll(links=>links.map(a=>[a.hash,a.dataset.category]));
+  assert.equal(catalogue.length,3+data.cards.length);
+  assert.equal(new Set(catalogue.map(([hash])=>hash)).size,catalogue.length);
+  if(data.order){
+   const rank=slug=>{
+    const first=data.order.first.indexOf(slug),last=data.order.last.indexOf(slug);
+    return first>=0?first:last>=0?data.order.first.length+last+1:data.order.first.length;
+   };
+   const ordered=catalogue.map(([hash])=>rank(hash.split('/')[1]));
+   assert.deepEqual(ordered,[...ordered].sort((a,b)=>a-b));
+  }
+  for(const filter of await page.locator('#filtersMore button').all()){
+   const key=await filter.getAttribute('data-f');
+   const expected=catalogue.filter(([,category])=>key==='all'||category===key).map(([hash])=>hash);
+   assert(expected.length>0);
+   assert((await filter.textContent()).includes('('+expected.length+')'));
+   await filter.focus();
+   await page.keyboard.press('Enter');
+   assert.equal(await filter.getAttribute('aria-pressed'),'true');
+   assert.deepEqual(await cards.filter({visible:true}).evaluateAll(links=>links.map(a=>a.hash)),expected);
+  }
+  await page.locator('#filtersMore [data-f=all]').click();
+  if(review)await page.screenshot({path:path.join(screenshotDir,'unlocked-'+width+'.png')});
+  await page.goto(base+'/#projects');
+  await page.locator('#portfolioUnlocked').waitFor();
+  assert(!(await page.locator('#portfolioTeaser').isVisible()));
   const slugs=['#project/buchfix','#project/loyalty','#project/niewidomi',...data.cards.map(c=>'#private/'+c.slug)];
   for(const hash of slugs){
    await page.goto(base+'/'+hash);await page.locator('#caseRoot h1').waitFor();
    await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
    await geometry(hash+' '+width);
+   const broken=await page.locator('#caseRoot .case-hero img,#caseRoot figure img,#caseRoot .x-personas img').evaluateAll(async images=>{
+    await Promise.all(images.map(img=>{img.loading='eager';return img.decode().catch(()=>{});}));
+    return images.filter(img=>!img.naturalWidth||!img.alt).map(img=>img.getAttribute('src'));
+   });
+   assert.deepEqual(broken,[],hash+' contains broken images or missing alt text');
+   if(review && (hash==='#project/loyalty'||await page.locator('.showcase-case').count() && hash===slugs.find(h=>data.cases[h.split('/')[1]]?.type==='showcase'))){
+    await page.screenshot({path:path.join(screenshotDir,(hash.startsWith('#project/')?'long-':'showcase-')+width+'.png')});
+   }
    await page.evaluate(()=>window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}));await geometry(hash+' bottom '+width);
    const figure=page.locator('#caseRoot figure').first();
    if(await figure.count()){
