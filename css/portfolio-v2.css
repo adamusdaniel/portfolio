@@ -415,8 +415,6 @@ footer{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0p
 [hidden]{display:none!important}
 .more-cta{margin-top:var(--space-head)}
 .btn .lock-ico svg,.lock-badge svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
-.lock{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:var(--space-head)}
-@media (min-width:900px){.lock{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}}
 .lock-card{width:min(520px,100%);background:var(--tile);border-radius:24px;padding:32px;display:flex;flex-direction:column;gap:14px}
 .lock-badge{width:48px;height:48px;border-radius:50%;background:var(--band);color:var(--ink-on-band);display:grid;place-items:center}
 .lock-badge svg{width:22px;height:22px}
@@ -428,9 +426,6 @@ footer{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0p
 .lock-row input{flex:1 1 200px;font:var(--t-body);color:var(--text);background:rgba(255,255,255,.06);border:1px solid transparent;border-radius:12px;padding:12px 14px}
 .lock-row input:focus{outline:none;border-color:var(--band)}
 .lock-row .btn{padding:12px 28px}
-#moreLocked .lock-card{width:100%;min-width:0}
-#moreLocked .lock-row{display:grid;grid-template-columns:minmax(0,1fr)}
-#moreLocked .lock-row .btn{justify-self:start}
 .lock-err{min-height:20px;margin:0;font:var(--t-small);color:#E8A3A3}
 .lock-card.shake{animation:shake .4s var(--ease)}
 @keyframes shake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
@@ -835,19 +830,45 @@ html.prototype-expanded body{position:fixed;inset-inline:0;width:100%;overflow:h
 .section-heading { display:grid; gap:8px; }
 .section-intro { max-width:720px; margin:0; font-size:clamp(18px,1.45vw,21px); line-height:1.5; color:var(--text-2); }
 .portfolio-access-actions { justify-content:center; margin-top:0; }
-.portfolio-teaser { min-width:0; display:grid; gap:10px; }
-.portfolio-teaser h2 { font:var(--t-h2); margin:0; }
-.portfolio-teaser > p { font:var(--t-small); color:var(--text-2); margin:0; }
-.teaser-icon { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.7; }
+.protected-panel {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:20px;
+  padding:clamp(16px,2.4vw,32px);
+  background:var(--tile);
+  border-radius:24px;
+}
+.protected-form { margin:0; border-top:1px solid var(--tile); padding-top:20px; }
+.protected-form .lock-row { display:grid; grid-template-columns:minmax(0,1fr); }
+.protected-form .lock-err { min-height:0; }
+.protected-form .lock-err:empty { position:absolute; }
+.protected-access { margin:4px 0 0; font:var(--t-small); color:var(--text-2); }
+.protected-access a { color:var(--text); text-decoration:underline; text-underline-offset:4px; }
+.protected-intro { display:grid; align-content:start; gap:8px; }
+.protected-intro h2 { font:var(--t-h2); margin:0; }
+.protected-intro p { margin:0; font:var(--t-small); color:var(--text-2); }
 .teaser-grid {
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:8px;
-  margin-block:4px;
+  gap:var(--space-stack);
 }
-.teaser-grid .about-card { flex-direction:column; align-items:flex-start; gap:6px; min-width:0; border-radius:12px; padding:10px; }
-.teaser-grid .about-card h3, .teaser-grid .tag { white-space:normal; overflow-wrap:anywhere; }
-.teaser-grid .tag { font-size:12px; padding:2px 6px; }
+.teaser-category { display:grid; align-content:start; gap:8px; min-width:0; background:var(--tile); border-radius:12px; padding:12px; }
+.teaser-category h3 { margin:0; font:var(--t-value); }
+.teaser-category .tag { white-space:normal; font-size:12px; padding:2px 6px; }
+.teaser-icon { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.7; }
+@media (max-width:359px) {
+  .teaser-grid { grid-template-columns:minmax(0,1fr); }
+}
+@media (min-width:768px) {
+  .protected-panel {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    grid-template-areas:"intro form" "categories categories";
+    column-gap:var(--space-head);
+  }
+  .protected-form { grid-area:form; border-top:0; padding-top:0; }
+  .protected-intro { grid-area:intro; }
+  .teaser-grid { grid-area:categories; border-top:1px solid var(--tile); padding-top:20px; }
+}
 @media (min-width:1200px) {
   .teaser-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
 }

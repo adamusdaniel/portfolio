@@ -13,7 +13,7 @@ const temp=await mkdtemp(path.join(os.tmpdir(),'portfolio-browser-'));
 let server,browser;
 try {
  execFileSync('openssl',['req','-x509','-newkey','rsa:2048','-nodes','-keyout',path.join(temp,'key.pem'),'-out',path.join(temp,'cert.pem'),'-days','1','-subj','/CN=localhost'],{stdio:'ignore'});
- const s=setup(),archive=createArchive({store:s.store,fetchSource:async url=>new Response(execFileSync('git',['show',ARCHIVE_COMMIT+':'+new URL(url).pathname.split('/').slice(4).join('/')],{maxBuffer:10000000}))}),handle=createAccess({store:s.store,env:s.env,archive});
+ const s=setup(),archive=createArchive({store:s.store,fetchSource:async url=>new Response(execFileSync('git',['show',ARCHIVE_COMMIT+':'+new URL(url).pathname.split('/').slice(4).join('/')],{maxBuffer:10000000}))}),handle=createAccess({store:s.store,env:s.env,archive,now:s.now});
  server=https.createServer({key:await readFile(path.join(temp,'key.pem')),cert:await readFile(path.join(temp,'cert.pem'))},async(req,res)=>{
   try {
    const origin=`https://localhost:${server.address().port}`;
@@ -114,6 +114,26 @@ try {
  await recipient.reload();await recipient.locator('#lockPass').waitFor();
  await recipient.locator('#lockPass').fill(password);await recipient.locator('#lockBtn').click();await recipient.locator('#lockErr').filter({hasText:"That password doesn't seem to be correct."}).waitFor();
  await recipient.locator('#lockPass').fill(resetPassword);await recipient.locator('#lockBtn').click();await recipient.locator('#caseRoot h1').waitFor();
+ await recipient.goto(base+'/#all-projects');
+ await recipient.locator('#moreOpen').waitFor();
+ await Promise.all([recipient.waitForResponse('**/api/access/logout'),recipient.locator('#lockAgain').click()]);
+ await recipient.locator('#moreLocked .teaser-category').first().waitFor();
+ assert(await recipient.locator('#moreOpen').isHidden());
+ await recipient.locator('#lockPass').fill(resetPassword);
+ await recipient.locator('#lockBtn').click();
+ await recipient.locator('#moreOpen').waitFor();
+ s.advance(86400001);
+ await recipient.evaluate(()=>window.dispatchEvent(new Event('focus')));
+ await recipient.locator('#moreLocked .teaser-category').first().waitFor();
+ assert(await recipient.locator('#moreOpen').isHidden());
+ await owner.reload();
+ await owner.locator('#ownerPassword').fill(s.password);
+ await owner.locator('#ownerLogin button').click();
+ await owner.locator('#panel').waitFor();
+ await recipient.locator('#lockPass').fill(resetPassword);
+ await recipient.locator('#lockBtn').click();
+ await recipient.locator('#moreOpen').waitFor();
+ await recipient.goto(base+'/#private/test-only');await recipient.locator('#caseRoot h1').waitFor();
  await owner.getByRole('button',{name:/^Wyłącz:/}).click();await owner.getByText('Dostęp został wyłączony.',{exact:true}).waitFor();
  assert.equal((await recipient.request.get(base+'/api/private/content')).status(),401);
  await recipient.evaluate(()=>window.dispatchEvent(new Event('focus')));await recipient.locator('#moreLocked').waitFor();

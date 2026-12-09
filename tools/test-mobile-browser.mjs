@@ -94,17 +94,38 @@ try{
   assert.equal(new URL(page.url()).hash,'#all-projects');
   await page.locator('#moreLocked').waitFor();
   await geometry('locked '+width);
-  assert.equal(await page.locator('#moreLocked .teaser-grid .about-card').count(),4);
-  assert.equal(await page.locator('#moreLocked .portfolio-teaser :is(a,button)').count(),0);
+  assert.equal(await page.locator('#moreLocked .teaser-category').count(),4);
+  assert.equal(await page.locator('#moreLocked .teaser-grid :is(a,button)').count(),0);
   const layout=await page.locator('#moreLocked').evaluate(el=>{
-   const form=el.querySelector('.lock-card').getBoundingClientRect();
-   const teaser=el.querySelector('.portfolio-teaser').getBoundingClientRect();
-   return {form:form.width,teaser:teaser.width,below:teaser.top>=form.bottom};
+   const form=el.querySelector('#lockForm').getBoundingClientRect();
+   const intro=el.querySelector('.protected-intro').getBoundingClientRect();
+   const grid=el.querySelector('.teaser-grid').getBoundingClientRect();
+   const input=el.querySelector('#lockPass').getBoundingClientRect();
+   const button=el.querySelector('#lockBtn').getBoundingClientRect();
+   const cards=[...el.querySelectorAll('.teaser-category')];
+   return {introFirst:intro.bottom<form.top,introLeft:intro.right<form.left,alignedTop:form.top===intro.top,
+    gridBelow:grid.top>=Math.max(form.bottom,intro.bottom),equalWidths:Math.abs(form.width-intro.width)<1,
+    fullControls:Math.abs(form.width-input.width)<1&&Math.abs(form.width-button.width)<1,
+    rowCount:new Set(cards.map(card=>card.getBoundingClientRect().top)).size,
+    immediate:button.bottom<=innerHeight};
   });
-  if(width>=900){assert(!layout.below);assert(Math.abs(layout.teaser/layout.form-2)<.03);}
-  else assert(layout.below);
-  if(review)await page.screenshot({path:path.join(screenshotDir,'locked-'+width+'.png'),fullPage:true,animations:'disabled'});
-  assert.equal((await ctx.request.get(base+'/api/private/content')).status(),401);
+  assert(layout.equalWidths&&layout.gridBelow&&layout.fullControls);
+  assert.equal(layout.rowCount,width>=1200?1:width<360?4:2);
+  if(width>=768)assert(layout.introLeft&&layout.alignedTop);
+  else {
+   assert(layout.introFirst);
+   if(height>=568)assert(layout.immediate,'Unlock button should be reachable in the first mobile viewport');
+  }
+  if(width>640)await page.waitForFunction(()=>document.activeElement?.id==='lockPass');
+  else await page.locator('#lockPass').focus();
+  await page.keyboard.press('Tab');
+  assert(await page.locator('#lockBtn').evaluate(el=>el===document.activeElement));
+  await page.keyboard.press('Tab');
+  assert(await page.locator('.protected-access a').evaluate(el=>el===document.activeElement));
+  if(review){
+   await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+   await page.screenshot({path:path.join(screenshotDir,'locked-'+width+'.png'),fullPage:true,animations:'disabled'});
+  }
   assert(parseFloat(await page.locator('#lockPass').evaluate(e=>getComputedStyle(e).fontSize))>=16);
   assert.equal((await ctx.request.post(base+'/api/access/login',{headers:{Origin:base},data:{password:grant.password}})).status(),200);
   await page.reload();await page.locator('#moreOpen').waitFor();await geometry('full list '+width);
