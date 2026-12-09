@@ -65,11 +65,12 @@
 
   <section class="section" id="projects">
     <div class="container section-head">
-      <h2 class="section-title reveal">Selected work</h2>
-      <p class="v3-intro">A selection of projects showing how I approach product challenges, from understanding the problem to designing and testing a solution.</p>
+      <div class="section-heading reveal">
+        <h2 class="section-title">Selected work</h2>
+        <p class="section-intro">A selection of projects showing how I approach product challenges, from understanding the problem to designing and testing a solution.</p>
+      </div>
       <div class="grid reveal" id="featured"></div>
       <section id="portfolioTeaser" class="portfolio-teaser" aria-labelledby="teaserTitle">
-        <p class="teaser-label"><svg class="teaser-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Extended portfolio</p>
         <h2 id="teaserTitle">There's more to explore.</h2>
         <p>A deeper look at my work across complex products, AI and design strategy.</p>
         <div class="teaser-grid">
@@ -80,8 +81,8 @@
         </div>
         <p>Additional case studies are available in my password-protected portfolio.</p>
         <div class="v3-actions">
-          <a class="btn" href="#all-projects" data-go="all"><span>Unlock portfolio</span></a>
-          <a class="btn ghost" href="#contact" data-go="home"><span>Request access</span></a>
+          <a class="btn" href="#all-projects" data-go="all"><span class="lock-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span>Unlock portfolio</span></a>
+          <a class="teaser-request" href="#contact" data-go="home"><span>Request access</span></a>
         </div>
       </section>
       <div id="portfolioUnlocked" class="center" hidden><a class="btn" href="#all-projects" data-go="all"><span>View all projects</span></a></div>
@@ -186,8 +187,10 @@
 
   <section class="section" id="contact">
     <div class="container section-head">
-      <h2 class="section-title reveal">Get in touch</h2>
-      <p>If you'd like to discuss a role, a project or my work, I'd be happy to hear from you.</p>
+      <div class="section-heading reveal">
+        <h2 class="section-title">Get in touch</h2>
+        <p class="section-intro">If you'd like to discuss a role, a project or my work, I'd be happy to hear from you.</p>
+      </div>
       <div class="contact reveal">
         <form class="form" id="contactForm" name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field" novalidate>
           <input type="hidden" name="form-name" value="contact">

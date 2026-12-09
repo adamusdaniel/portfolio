@@ -523,7 +523,14 @@
   });
   document.getElementById('yr').textContent=new Date().getFullYear();
   window.addEventListener('hashchange',function(){ setTimeout(function(){ window.dispatchEvent(new Event('resize')); },60); });
-  document.querySelectorAll('.btn').forEach(function(b){ b.addEventListener('mousemove',function(e){ var r=b.getBoundingClientRect(); b.style.setProperty('--x',(e.clientX-r.left)+'px'); b.style.setProperty('--y',(e.clientY-r.top)+'px'); }); });
+  document.addEventListener('pointermove',function(e){
+    if(e.pointerType==='touch') return;
+    var button=e.target.closest('.btn');
+    if(!button) return;
+    var bounds=button.getBoundingClientRect();
+    button.style.setProperty('--x',((e.clientX-bounds.left)/bounds.width*100)+'%');
+    button.style.setProperty('--y',((e.clientY-bounds.top)/bounds.height*100)+'%');
+  });
 
   /* recommendations: infinite strip — autoplay to the right, drag / swipe / wheel to browse */
   (function(){

@@ -124,12 +124,11 @@ p{margin:0}
   transition:transform .35s var(--ease),box-shadow .35s var(--ease),background .3s;position:relative;overflow:hidden}
 .btn>*{position:relative;z-index:1}
 .btn{isolation:isolate;transition:transform .35s var(--ease),box-shadow .35s var(--ease),border-color .35s}
-.btn::after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(120px 60px at var(--x,50%) var(--y,50%),rgba(255,255,255,.55),transparent 70%);opacity:0;transition:opacity .35s;z-index:0}
+.btn::after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(120px 60px at var(--x,50%) var(--y,50%),var(--btn-spot, rgba(38,39,40,.22)), transparent 72%);opacity:0;transition:opacity .35s;z-index:0}
 .btn:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 0 0 6px rgba(229,236,242,.12),0 18px 40px -16px rgba(229,236,242,.45)}
-.btn:hover::after{opacity:1}
+.btn:hover::after,.btn:focus-visible::after{opacity:1}
 .btn:active{transform:translateY(-1px) scale(1)}
-.btn.ghost{background:transparent;color:var(--text);border-color:var(--line)}
-.btn.ghost::after{background:radial-gradient(120px 60px at var(--x,50%) var(--y,50%),rgba(255,255,255,.14),transparent 70%)}
+.btn.ghost{background:transparent;color:var(--text);border-color:var(--line);--btn-spot:rgba(255,255,255,.22)}
 .btn.ghost:hover{border-color:var(--line-hover);box-shadow:0 0 0 6px rgba(229,236,242,.08)}
 /* attention pulse once the button scrolls into view */
 @keyframes attend{0%{box-shadow:0 0 0 0 rgba(229,236,242,.3)}70%{box-shadow:0 0 0 18px rgba(229,236,242,0)}100%{box-shadow:0 0 0 0 rgba(229,236,242,0)}}
@@ -824,29 +823,41 @@ html.prototype-expanded body{position:fixed;inset-inline:0;width:100%;overflow:h
 @media(max-width:520px){.case-body .case-figure-grid{grid-template-columns:1fr;row-gap:32px}}
 
 /* Homepage actions and the locked portfolio summary. */
-.hero-text .btn { background: var(--ink-on-band); color: var(--band); border-color: var(--ink-on-band); }
-.hero-text .btn.ghost { background: transparent; color: var(--ink-on-band); }
+.hero-text .btn { --btn-spot:rgba(255,255,255,.55); background: var(--ink-on-band); color: var(--band); border-color: var(--ink-on-band); }
+.hero-text .btn.ghost { --btn-spot:rgba(38,39,40,.22); background: transparent; color: var(--ink-on-band); }
+.hero-text .btn.ghost:hover { border-color: var(--ink-on-band); box-shadow:0 0 0 6px rgba(38,39,40,.08); }
 .hero-text .btn:focus-visible { outline-color: var(--ink-on-band); }
 .v3-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
-.v3-intro { max-width: 720px; margin-bottom: var(--space-head); }
+.section-heading { display:grid; gap:8px; }
+.section-intro { max-width:720px; margin:0; font-size:clamp(18px,1.45vw,21px); line-height:1.5; color:var(--text-2); }
 .portfolio-teaser {
-  margin-top: var(--space-head);
-  padding: clamp(16px, 3vw, 36px);
-  border: 1px dashed currentColor;
-  border-radius: 20px;
+  background:var(--tile);
+  border-radius:24px;
+  padding:clamp(16px,2.4vw,32px);
+  display:grid;
+  gap:10px;
 }
-.portfolio-teaser h2 { margin: 8px 0; }
-.teaser-label { display: flex; align-items: center; gap: 8px; }
-.teaser-icon { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; }
+.portfolio-teaser h2 { font:var(--t-h2); margin:0; }
+.portfolio-teaser > p { font:var(--t-small); color:var(--text-2); margin:0; }
+.portfolio-teaser .v3-actions { align-items:center; margin-top:4px; gap:12px 20px; }
+.teaser-request { text-underline-offset:4px; }
+.teaser-request:hover { text-decoration:underline; }
+.teaser-icon { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.7; }
 .teaser-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
-  gap: 12px;
-  margin: 20px 0;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+  margin-block:4px;
 }
-.teaser-grid .about-card { min-width: 0; align-items: flex-start; flex-direction: column; border-radius: 16px; padding: 16px; }
-.teaser-grid .about-card h3, .teaser-grid .tag { white-space: normal; }
-.teaser-grid .tags { flex-wrap: wrap; }
+.teaser-grid .about-card { flex-direction:column; align-items:flex-start; gap:6px; min-width:0; border-radius:12px; padding:10px; }
+.teaser-grid .about-card h3, .teaser-grid .tag { white-space:normal; overflow-wrap:anywhere; }
+.teaser-grid .tag { font-size:12px; padding:2px 6px; }
+@media (min-width:900px) {
+  .teaser-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+}
+@media (max-width:640px) {
+  .portfolio-teaser { border-radius:18px; }
+}
 #portfolioUnlocked { margin-top: var(--space-head); }
 #catalogueStatus:empty { display: none; }
 
