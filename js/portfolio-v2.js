@@ -353,7 +353,7 @@
     VAULT.prototypes=data.prototypes||{};
     VAULT.order=data.order||{first:[],last:[]};
     VAULT.open=true;
-    syncPortfolioTeaser();
+    syncPortfolioActions();
   }
   function orderedProjects(cards){
     var first=VAULT.order.first||[],last=VAULT.order.last||[];
@@ -368,12 +368,12 @@
   function filterButton(key,label,count,active){
     return '<button type="button" class="'+(active?'is-on':'')+'" data-f="'+key+'" aria-pressed="'+active+'">'+label+' <span>('+count+')</span></button>';
   }
-  function syncPortfolioTeaser(){
-    document.getElementById('portfolioTeaser').hidden=VAULT.open;
+  function syncPortfolioActions(){
+    document.getElementById('portfolioAccessActions').hidden=VAULT.open;
     document.getElementById('portfolioUnlocked').hidden=!VAULT.open;
   }
   function renderMore(){
-    syncPortfolioTeaser();
+    syncPortfolioActions();
     document.getElementById('moreLocked').hidden=VAULT.open;
     document.getElementById('moreOpen').hidden=!VAULT.open;
     if(VAULT.open){

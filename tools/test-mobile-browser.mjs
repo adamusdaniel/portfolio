@@ -76,19 +76,34 @@ try{
   await page.evaluate(()=>document.fonts.ready);await geometry('home '+width);
   assert.deepEqual(await page.locator('#featured .card').evaluateAll(cards=>cards.map(card=>card.hash)),
    ['#project/loyalty','#project/niewidomi','#project/buchfix']);
-  assert(await page.locator('#portfolioTeaser').isVisible());
+  const accessActions=page.locator('#portfolioAccessActions');
+  assert(await accessActions.isVisible());
+  assert.deepEqual(await accessActions.getByRole('link').allTextContents(),['Unlock portfolio','Request access']);
   assert.equal(await page.locator('#filtersMore button').count(),0);
   const review=screenshotDir && (width===375 || width===1440);
   if(review){
    await page.screenshot({path:path.join(screenshotDir,'home-'+width+'.png'),animations:'disabled'});
-   await page.locator('#portfolioTeaser').screenshot({path:path.join(screenshotDir,'teaser-'+width+'.png')});
   }
   for(const id of ['projects','about','skills','contact']){
    await page.locator('#'+id).evaluate(el=>el.scrollIntoView({behavior:'instant'}));await geometry(id+' '+width);
   }
   for(const input of await page.locator('.field input,.field textarea').all())assert(parseFloat(await input.evaluate(e=>getComputedStyle(e).fontSize))>=16,'iOS auto-zoom risk in contact field');
-  await page.goto(base+'/#all-projects');await page.locator('#moreLocked').waitFor();await geometry('locked '+width);
-  if(review)await page.screenshot({path:path.join(screenshotDir,'locked-'+width+'.png')});
+  await accessActions.getByRole('link',{name:'Request access'}).click();
+  assert.equal(new URL(page.url()).hash,'#contact');
+  await accessActions.getByRole('link',{name:'Unlock portfolio'}).click();
+  assert.equal(new URL(page.url()).hash,'#all-projects');
+  await page.locator('#moreLocked').waitFor();
+  await geometry('locked '+width);
+  assert.equal(await page.locator('#moreLocked .teaser-grid .about-card').count(),4);
+  assert.equal(await page.locator('#moreLocked .portfolio-teaser :is(a,button)').count(),0);
+  const layout=await page.locator('#moreLocked').evaluate(el=>{
+   const form=el.querySelector('.lock-card').getBoundingClientRect();
+   const teaser=el.querySelector('.portfolio-teaser').getBoundingClientRect();
+   return {form:form.width,teaser:teaser.width,below:teaser.top>=form.bottom};
+  });
+  if(width>=900){assert(!layout.below);assert(Math.abs(layout.teaser/layout.form-2)<.03);}
+  else assert(layout.below);
+  if(review)await page.screenshot({path:path.join(screenshotDir,'locked-'+width+'.png'),fullPage:true,animations:'disabled'});
   assert.equal((await ctx.request.get(base+'/api/private/content')).status(),401);
   assert(parseFloat(await page.locator('#lockPass').evaluate(e=>getComputedStyle(e).fontSize))>=16);
   assert.equal((await ctx.request.post(base+'/api/access/login',{headers:{Origin:base},data:{password:grant.password}})).status(),200);
@@ -119,7 +134,7 @@ try{
   if(review)await page.screenshot({path:path.join(screenshotDir,'unlocked-'+width+'.png')});
   await page.goto(base+'/#projects');
   await page.locator('#portfolioUnlocked').waitFor();
-  assert(!(await page.locator('#portfolioTeaser').isVisible()));
+  assert(!(await page.locator('#portfolioAccessActions').isVisible()));
   const slugs=['#project/buchfix','#project/loyalty','#project/niewidomi',...data.cards.map(c=>'#private/'+c.slug)];
   for(const hash of slugs){
    await page.goto(base+'/'+hash);await page.locator('#caseRoot h1').waitFor();
