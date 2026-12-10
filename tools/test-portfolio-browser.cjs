@@ -93,6 +93,9 @@ async function checkCase(page, slug) {
       await page.locator('.menu [data-sec="projects"]').click();await page.waitForTimeout(1400);
       assert(await page.locator('#view-home').evaluate(e=>e.classList.contains('is-on')));
       assert(await page.evaluate(()=>document.querySelector('#projects .section-title').getBoundingClientRect().top>=document.getElementById('nav').getBoundingClientRect().bottom+20));
+      assert(!await page.locator('#home').evaluate(el=>el.classList.contains('is-entering')));
+      await page.locator('.menu [data-sec="home"]').click();
+      assert(await page.locator('#home').evaluate(el=>el.classList.contains('is-entering')));
       await page.goto(`${base}/#all-projects`);
       await page.locator('#moreLocked').waitFor();
       assert.equal(await page.locator('#more-grid .card').count(),0);

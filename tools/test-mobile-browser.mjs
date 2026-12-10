@@ -149,6 +149,7 @@ try{
    await filter.focus();
    await page.keyboard.press('Enter');
    assert.equal(await filter.getAttribute('aria-pressed'),'true');
+   assert.equal(await page.locator('#catalogueStatus').textContent(),'');
    assert.deepEqual(await cards.filter({visible:true}).evaluateAll(links=>links.map(a=>a.hash)),expected);
   }
   await page.locator('#filtersMore [data-f=all]').click();

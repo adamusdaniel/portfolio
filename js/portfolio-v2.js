@@ -1,7 +1,7 @@
 (function(){
   function jumpTop(){ var d=document.documentElement, prev=d.style.scrollBehavior; d.style.scrollBehavior='auto'; window.scrollTo(0,0); d.scrollTop=0; document.body.scrollTop=0; requestAnimationFrame(function(){ window.scrollTo(0,0); d.style.scrollBehavior=prev; }); }
   var views={home:document.getElementById('view-home'),all:document.getElementById('view-all'),more:document.getElementById('view-more'),case:document.getElementById('view-case')};
-  var nav=document.getElementById('nav'),anchorJob=0;
+  var nav=document.getElementById('nav'),hero=document.getElementById('home'),anchorJob=0;
   function cancelAnchorScroll(){anchorJob++;}
   ['wheel','touchstart','pointerdown','keydown'].forEach(function(event){window.addEventListener(event,cancelAnchorScroll,{passive:true});});
   function scrollToSection(el,smooth){
@@ -24,6 +24,12 @@
     cancelAnchorScroll();
     if(name!=='case'){closeLb();closePrototypes();}
     if(name!=='case') document.title=(name==='all'?'Projects':name==='more'?'All projects':'Product Designer')+' · Daniel Adamus';
+    var atHomeTop=name==='home'&&!hash;
+    if(atHomeTop && hero.classList.contains('is-entering') && window.scrollY>0){
+      hero.classList.remove('is-entering');
+      void hero.offsetWidth;
+    }
+    hero.classList.toggle('is-entering',atHomeTop);
     for(var k in views) views[k].classList.toggle('is-on',k===name);
     if(name==='all'||name==='more'){ jumpTop(); if(name==='all') popIn(); }
     if(name==='case'){ jumpTop(); setTimeout(jumpTop,60); }
@@ -37,7 +43,7 @@
     if(h==='#all-projects'||h==='#more-projects'){ renderMore(); show('more'); }
     else if(h.indexOf('#private/')===0){ var ps=h.slice(9); if(VAULT.open && Object.hasOwn(CASES,ps)){ renderCase(ps); show('case'); } else { VAULT.after=h; renderMore(); show('more'); } }
     else if(h.indexOf('#project/')===0){ var slug=h.slice(9); if(Object.hasOwn(CASES,slug)&&!CASES[slug].private){renderCase(slug);show('case');}else{location.hash='#private/'+slug;} }
-    else if(h==='#home'){ show('home'); if(window.__booted) window.scrollTo({top:0,behavior:'smooth'}); else jumpTop(); } else show('home',h);
+    else if(h==='#home'){ show('home'); jumpTop(); } else show('home',h);
   }
   function caseList(){
     var origin=history.state?.caseList;
@@ -67,7 +73,7 @@
     setTimeout(off,1800);
     window.addEventListener('scroll',function(){ var h=location.hash; if(lock && (!h||h==='#home') && (window.pageYOffset||document.documentElement.scrollTop)) window.scrollTo(0,0); },{passive:true});
   })();
-  window.addEventListener('load',function(){ var h=location.hash; if((!h||h==='#home') && (window.pageYOffset||document.documentElement.scrollTop)) jumpTop(); setTimeout(function(){ window.__booted=true; },400); });
+  window.addEventListener('load',function(){ var h=location.hash; if((!h||h==='#home') && (window.pageYOffset||document.documentElement.scrollTop)) jumpTop(); });
   window.addEventListener('pageshow',function(e){ if(e.persisted) return; var h=location.hash; if(!h||h==='#home') jumpTop(); });
   window.addEventListener('hashchange',route);
   window.addEventListener('load',function(){ var h=location.hash; if(h==='#all-projects'||h==='#more-projects'||h.indexOf('#project/')===0||h.indexOf('#private/')===0){ setTimeout(function(){ window.scrollTo({top:0,behavior:'auto'}); },0); } });
@@ -456,7 +462,7 @@
       c.classList.toggle('is-hidden',hide);
       if(!hide) visible++;
     });
-    document.getElementById('catalogueStatus').textContent=visible?visible+' projects shown.':'No projects in this category.';
+    document.getElementById('catalogueStatus').textContent=visible?'':'No projects in this category.';
   });
 
   /* nav state */
