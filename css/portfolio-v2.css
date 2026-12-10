@@ -49,19 +49,17 @@ p{margin:0}
 
 /* ---------- hero ---------- */
 .hero{position:relative;--circle:clamp(280px,38.2vw,660px);--bandh:clamp(330px,26.9vw,465px)}
-/* The opaque shader replaces the existing page grain only within the hero. */
+/* Keep the extended canvas behind the band, sticky menu and project cards. */
+.hero{isolation:isolate}
+#projects{position:relative}
 .hero-atmosphere{
-  position:absolute;inset:0;width:100%;height:100%;pointer-events:none;visibility:hidden;
-  -webkit-mask-image:linear-gradient(transparent,#000 4%,#000 96%,transparent);
-  mask-image:linear-gradient(transparent,#000 4%,#000 96%,transparent);
+  position:absolute;inset-inline:0;top:calc(-1 * var(--grain-extend-top,0px));
+  width:100%;height:calc(100% + var(--grain-extend-top,0px) + var(--grain-extend-bottom,0px));
+  pointer-events:none;visibility:hidden;
+  -webkit-mask-image:linear-gradient(transparent,#000 clamp(76px,10vw,148px),#000 var(--grain-fade-start,80%),transparent);
+  mask-image:linear-gradient(transparent,#000 clamp(76px,10vw,148px),#000 var(--grain-fade-start,80%),transparent);
 }
 .hero-atmosphere.has-grain{visibility:visible}
-@media(max-width:1000px){
-  .hero-atmosphere{
-    inset-block-start:calc(var(--circle) * -.45);
-    height:calc(100% + var(--circle) * .45);
-  }
-}
 @media(min-width:1001px){
   .hero{--circle:min(clamp(420px,36vw,620px), calc(100svh - 240px));--bandh:max(calc(var(--circle) * .72), 330px);min-height:calc(100svh - 112px - 56px);display:flex;flex-direction:column;justify-content:center;padding-block:calc(var(--circle) * .14)}
 }
