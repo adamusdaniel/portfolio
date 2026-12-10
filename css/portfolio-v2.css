@@ -49,12 +49,42 @@ p{margin:0}
 
 /* ---------- hero ---------- */
 .hero{position:relative;--circle:clamp(280px,38.2vw,660px);--bandh:clamp(330px,26.9vw,465px)}
-/* The resting hero uses the shared page gradient. Only this overlay moves. */
-.hero::before{
-  content:"";position:absolute;inset:0;pointer-events:none;
-  background:radial-gradient(ellipse 80% 70% at var(--hero-light-x,50%) var(--hero-light-y,50%),var(--bg-0) 0%,var(--bg-1) 50%,var(--bg-2) 100%) fixed;
-  mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent);
-  opacity:var(--hero-light-opacity,0);
+/* Soft gradient layers behind the existing band. Only their transforms animate. */
+.hero-atmosphere{
+  --hero-haze-time:24s;--hero-shadow-time:29s;
+  position:absolute;inset:0;overflow:hidden;pointer-events:none;
+  mask-image:linear-gradient(transparent,#000 17%,#000 82%,transparent);
+}
+.hero-atmosphere::before,.hero-atmosphere::after{
+  content:"";position:absolute;width:82%;height:90%;
+}
+.hero-atmosphere::before{
+  top:-23%;right:-17%;opacity:.18;
+  background:radial-gradient(ellipse at center,var(--text-3),transparent 70%);
+}
+.hero-atmosphere::after{
+  bottom:-23%;left:-10%;opacity:.55;
+  background:radial-gradient(ellipse at center,var(--bg-2),transparent 71%);
+}
+@keyframes hero-haze-drift{
+  0%,100%{transform:translate(0,0)}
+  30%{transform:translate(-12%,10%)}
+  65%{transform:translate(-6%,17%)}
+}
+@keyframes hero-shadow-drift{
+  0%,100%{transform:translate(0,0)}
+  35%{transform:translate(14%,-6%)}
+  72%{transform:translate(7%,-17%)}
+}
+@media (prefers-reduced-motion:no-preference){
+  .hero-atmosphere::before{animation:hero-haze-drift var(--hero-haze-time) ease-in-out infinite paused}
+  .hero-atmosphere::after{animation:hero-shadow-drift var(--hero-shadow-time) ease-in-out infinite paused}
+  .hero-atmosphere.is-visible::before,.hero-atmosphere.is-visible::after{animation-play-state:running}
+}
+@media(max-width:1000px){
+  .hero-atmosphere{inset-block-start:calc(var(--circle) * -.45)}
+  .hero-atmosphere::before{right:-35%;width:112%;height:75%;opacity:.13}
+  .hero-atmosphere::after{display:none;animation:none}
 }
 @media(min-width:1001px){
   .hero{--circle:min(clamp(420px,36vw,620px), calc(100svh - 240px));--bandh:max(calc(var(--circle) * .72), 330px);min-height:calc(100svh - 112px - 56px);display:flex;flex-direction:column;justify-content:center;padding-block:calc(var(--circle) * .14)}
@@ -67,20 +97,20 @@ p{margin:0}
 .hero-text p{font-size:clamp(18px,1.85vw,32px);color:var(--ink-on-band-2);margin-top:8px;line-height:1.37;font-weight:400}
 /* circle is part of the band; photo sits inside the union of band + circle */
 .shape{position:absolute;right:var(--gutter);top:50%;width:var(--circle);height:var(--circle);transform:translateY(-50%);pointer-events:none}
-.shape::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--band);translate:var(--hero-circle-x,0px) var(--hero-circle-y,0px)}
+.shape::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--band)}
 .shape .ph{position:absolute;inset:0;
   -webkit-mask-image:radial-gradient(circle closest-side at 50% 50%,#000 calc(100% - .5px),transparent 100%),linear-gradient(#000,#000);
   mask-image:radial-gradient(circle closest-side at 50% 50%,#000 calc(100% - .5px),transparent 100%),linear-gradient(#000,#000);
   -webkit-mask-size:100% 100%,200% var(--bandh);mask-size:100% 100%,200% var(--bandh);
-  -webkit-mask-position:var(--hero-circle-x,0px) var(--hero-circle-y,0px),50% 50%;mask-position:var(--hero-circle-x,0px) var(--hero-circle-y,0px),50% 50%;
+  -webkit-mask-position:0 0,50% 50%;mask-position:0 0,50% 50%;
   -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
-.shape img{position:absolute;left:9.5%;top:6.75%;width:82.6%;max-width:none;height:auto;translate:var(--hero-portrait-x,0px) var(--hero-portrait-y,0px)}
+.shape img{position:absolute;left:9.5%;top:6.75%;width:82.6%;max-width:none;height:auto}
 @media(max-width:1000px){
   .hero{--circle:min(72vw,360px);margin-top:calc(var(--circle) * .45 + 40px);min-height:0;padding-block:0}
   .band .container{flex-direction:column;align-items:center;text-align:center;padding-top:calc(var(--circle) * .55)}
   .hero-text{max-width:none;padding-block:16px 40px}
   .shape{right:auto;left:50%;top:0;transform:translate(-50%,-45%)}
-  .shape .ph{-webkit-mask-image:radial-gradient(circle closest-side at 50% 50%,#000 calc(100% - .5px),transparent 100%),linear-gradient(#000,#000);mask-image:radial-gradient(circle closest-side at 50% 50%,#000 calc(100% - .5px),transparent 100%),linear-gradient(#000,#000);-webkit-mask-size:100% 100%,100% 55%;mask-size:100% 100%,100% 55%;-webkit-mask-position:var(--hero-circle-x,0px) var(--hero-circle-y,0px),0 100%;mask-position:var(--hero-circle-x,0px) var(--hero-circle-y,0px),0 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+  .shape .ph{-webkit-mask-image:radial-gradient(circle closest-side at 50% 50%,#000 calc(100% - .5px),transparent 100%),linear-gradient(#000,#000);mask-image:radial-gradient(circle closest-side at 50% 50%,#000 calc(100% - .5px),transparent 100%),linear-gradient(#000,#000);-webkit-mask-size:100% 100%,100% 55%;mask-size:100% 100%,100% 55%;-webkit-mask-position:0 0,0 100%;mask-position:0 0,0 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
   .shape img{left:14%;top:10%;width:72%}
 
   /* hero: stable height on mobile + soft bottom fade */

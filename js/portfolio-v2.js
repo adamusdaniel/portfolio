@@ -506,96 +506,17 @@
   document.querySelectorAll('#featured .card').forEach(function(c,i){ c.style.animationDelay=(i*90)+'ms'; });
   route();
 
-  /* Interactive hero: distances here are in pixels, light offsets in percentage points. */
-  (function(){
-    var motion = {
-      portraitX:12, portraitY:8, circle:5, scroll:28,
-      lightX:10, lightY:8, lightOpacity:.42, response:95
-    };
-    var reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
-    var finePointer=window.matchMedia('(hover: hover) and (pointer: fine)');
-    var portrait=hero.querySelector('.shape img');
-    var pointer=null, visible=false, entranceDone=false, frameId=0, previousTime=0;
-    var current={x:0,y:0,depth:0};
-    var properties=['--hero-portrait-x','--hero-portrait-y','--hero-circle-x','--hero-circle-y',
-      '--hero-light-x','--hero-light-y','--hero-light-opacity'];
-
-    function stop(){
-      cancelAnimationFrame(frameId);
-      frameId=0;
-      previousTime=0;
-      current={x:0,y:0,depth:0};
-      properties.forEach(function(name){hero.style.removeProperty(name);});
-    }
-    function schedule(){
-      if(visible && !document.hidden && !reduced.matches && views.home.classList.contains('is-on') && !frameId){
-        frameId=requestAnimationFrame(update);
-      }
-    }
-    function update(time){
-      frameId=0;
-      if(reduced.matches || document.hidden || !views.home.classList.contains('is-on')) return;
-      if(!entranceDone){
-        if(portrait.getAnimations().some(function(animation){
-          return animation.animationName==='hero-portrait-enter' && animation.playState==='running';
-        })) return;
-        entranceDone=true;
-      }
-
-      var bounds=hero.getBoundingClientRect();
-      if(bounds.bottom<=0 || bounds.top>=innerHeight || !bounds.height) return;
-      var inside=finePointer.matches && pointer && pointer.x>=bounds.left && pointer.x<=bounds.right &&
-        pointer.y>=bounds.top && pointer.y<=bounds.bottom;
-      var target={
-        x:inside?(pointer.x-bounds.left)/bounds.width*2-1:0,
-        y:inside?(pointer.y-bounds.top)/bounds.height*2-1:0,
-        depth:Math.min(1,Math.max(0,window.scrollY/bounds.height))
-      };
-      var elapsed=previousTime?Math.min(time-previousTime,32):16.7;
-      var blend=1-Math.exp(-elapsed/motion.response);
-      var moving=false;
-      Object.keys(current).forEach(function(axis){
-        var distance=target[axis]-current[axis];
-        if(Math.abs(distance)<.001) current[axis]=target[axis];
-        else { current[axis]+=distance*blend; moving=true; }
-      });
-      var x=current.x,y=current.y;
-      hero.style.setProperty('--hero-portrait-x',(x*motion.portraitX)+'px');
-      hero.style.setProperty('--hero-portrait-y',(y*motion.portraitY+current.depth*motion.scroll)+'px');
-      hero.style.setProperty('--hero-circle-x',(-x*motion.circle)+'px');
-      hero.style.setProperty('--hero-circle-y',(-y*motion.circle)+'px');
-      hero.style.setProperty('--hero-light-x',(50+x*motion.lightX)+'%');
-      hero.style.setProperty('--hero-light-y',(50+y*motion.lightY)+'%');
-      hero.style.setProperty('--hero-light-opacity',Math.max(Math.abs(x),Math.abs(y))*motion.lightOpacity);
-      previousTime=moving?time:0;
-      if(moving) schedule();
-    }
-
-    hero.addEventListener('pointermove',function(event){
-      if(event.pointerType==='touch' || !finePointer.matches || reduced.matches) return;
-      pointer={x:event.clientX,y:event.clientY};
-      schedule();
-    });
-    function clearPointer(){pointer=null; schedule();}
-    hero.addEventListener('pointerleave',clearPointer);
-    hero.addEventListener('pointercancel',clearPointer);
-    portrait.addEventListener('animationend',schedule);
-    window.addEventListener('scroll',schedule,{passive:true});
-    window.addEventListener('resize',schedule,{passive:true});
-    new IntersectionObserver(function(entries){
-      visible=entries[0].isIntersecting;
-      if(visible) schedule();
-      else {pointer=null;stop();}
-    }).observe(hero);
-    new MutationObserver(function(){pointer=null;entranceDone=false;stop();schedule();})
-      .observe(hero,{attributes:true,attributeFilter:['class']});
-    document.addEventListener('visibilitychange',function(){
-      if(document.hidden){pointer=null;stop();}
-      else schedule();
-    });
-    reduced.addEventListener('change',function(){pointer=null;entranceDone=false;stop();schedule();});
-    finePointer.addEventListener('change',clearPointer);
-  })();
+  var atmosphere=hero.querySelector('.hero-atmosphere');
+  var heroVisible=false;
+  function syncAtmosphere(){
+    atmosphere.classList.toggle('is-visible',heroVisible && !document.hidden);
+  }
+  new IntersectionObserver(function(entries){
+    heroVisible=entries[0].isIntersecting;
+    syncAtmosphere();
+  // The sticky menu covers the top edge of the viewport.
+  },{rootMargin:'-64px 0px 0px'}).observe(hero);
+  document.addEventListener('visibilitychange',syncAtmosphere);
 
   /* contact form (prototype) */
   var form=document.getElementById('contactForm');
