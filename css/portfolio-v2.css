@@ -863,8 +863,8 @@ html.prototype-expanded body{position:fixed;inset-inline:0;width:100%;overflow:h
 .protected-access { margin:4px 0 0; font:var(--t-small); color:var(--text-2); }
 .protected-access a { color:var(--text); text-decoration:underline; text-underline-offset:4px; }
 .protected-intro { display:grid; align-content:start; gap:8px; }
-.protected-intro h2 { font:var(--t-h2); margin:0; }
-.protected-intro p { margin:0; font:var(--t-small); color:var(--text-2); }
+.protected-intro h2 { font:800 clamp(23px,2.4vw,36px)/1.2 var(--font); margin:0; }
+.protected-intro p { margin:0; font:400 clamp(17px,1.4vw,20px)/1.5 var(--font); color:var(--text-2); }
 .teaser-grid {
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
