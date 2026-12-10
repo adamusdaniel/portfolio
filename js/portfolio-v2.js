@@ -507,14 +507,42 @@
   route();
 
   var atmosphere=hero.querySelector('.hero-atmosphere');
-  var heroVisible=false;
-  function syncAtmosphere(){
-    atmosphere.classList.toggle('is-visible',heroVisible && !document.hidden);
+  var heroVisible=false, hazeFrame=0, hazePointer=null;
+  var hazePointerEnabled=window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+  var hazeTravel={x:84,y:24};
+  function resetHazePointer(){
+    cancelAnimationFrame(hazeFrame);
+    hazeFrame=0;
+    hazePointer=null;
+    atmosphere.style.removeProperty('--hero-pointer-x');
+    atmosphere.style.removeProperty('--hero-pointer-y');
   }
+  function syncAtmosphere(){
+    var active=heroVisible && !document.hidden;
+    atmosphere.classList.toggle('is-visible',active);
+    if(!active) resetHazePointer();
+  }
+  hero.addEventListener('pointermove',function(event){
+    if(event.pointerType==='touch' || !hazePointerEnabled.matches || !heroVisible || document.hidden) return;
+    hazePointer={x:event.clientX,y:event.clientY};
+    if(hazeFrame) return;
+    hazeFrame=requestAnimationFrame(function(){
+      hazeFrame=0;
+      var bounds=hero.getBoundingClientRect();
+      if(!bounds.width || !bounds.height) return;
+      var x=Math.max(-1,Math.min(1,(hazePointer.x-bounds.left)/bounds.width*2-1));
+      var y=Math.max(-1,Math.min(1,(hazePointer.y-bounds.top)/bounds.height*2-1));
+      atmosphere.style.setProperty('--hero-pointer-x',(x*hazeTravel.x)+'px');
+      atmosphere.style.setProperty('--hero-pointer-y',(y*hazeTravel.y)+'px');
+    });
+  });
+  hero.addEventListener('pointerleave',resetHazePointer);
+  hero.addEventListener('pointercancel',resetHazePointer);
+  hazePointerEnabled.addEventListener('change',resetHazePointer);
+  // The sticky menu covers the top edge of the viewport.
   new IntersectionObserver(function(entries){
     heroVisible=entries[0].isIntersecting;
     syncAtmosphere();
-  // The sticky menu covers the top edge of the viewport.
   },{rootMargin:'-64px 0px 0px'}).observe(hero);
   document.addEventListener('visibilitychange',syncAtmosphere);
 
