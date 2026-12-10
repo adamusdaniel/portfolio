@@ -95,14 +95,14 @@ p{margin:0}
   to { opacity:1; transform:none; }
 }
 @media (prefers-reduced-motion:no-preference) {
-  .hero { --hero-band-time:560ms; --hero-circle-delay:360ms; --hero-circle-time:440ms; --hero-portrait-delay:530ms; --hero-portrait-time:440ms; }
-  .band::before { animation:hero-band-enter var(--hero-band-time) cubic-bezier(.16,.76,.26,1) both; }
-  .hero-text { animation:rise 300ms var(--ease) 110ms both; }
+  .hero { --hero-band-time:950ms; --hero-circle-delay:620ms; --hero-circle-time:680ms; --hero-portrait-delay:930ms; --hero-portrait-time:720ms; }
+  .band::before { animation:hero-band-enter var(--hero-band-time) cubic-bezier(.28,.55,.27,1) both; }
+  .hero-text { animation:rise 420ms var(--ease) 170ms both; }
   .shape::before { animation:hero-circle-enter var(--hero-circle-time) var(--ease) var(--hero-circle-delay) both; }
   .shape img { animation:hero-portrait-enter var(--hero-portrait-time) var(--ease) var(--hero-portrait-delay) both; }
   .hero:focus-within .band::before,.hero:focus-within .hero-text { animation:none; }
   @media (max-width:1000px) {
-    .hero { --hero-band-time:420ms; --hero-circle-delay:240ms; --hero-circle-time:360ms; --hero-portrait-delay:380ms; --hero-portrait-time:360ms; }
+    .hero { --hero-band-time:740ms; --hero-circle-delay:470ms; --hero-circle-time:540ms; --hero-portrait-delay:710ms; --hero-portrait-time:570ms; }
   }
 }
 

@@ -72,6 +72,16 @@ async function checkCase(page, slug) {
       assert.equal(new URL(page.url()).hash,'#projects');
       assert(await page.locator('#view-home').evaluate(e=>e.classList.contains('is-on')));
       await page.waitForTimeout(800);
+      await page.reload();
+      assert.equal(new URL(page.url()).hash,'');
+      await page.waitForTimeout(1200);
+      assert.equal(await page.evaluate(()=>window.scrollY),0);
+      await page.goto(`${base}/?anchor-check=1#projects`);
+      await page.waitForFunction(()=>{
+        const heading=document.querySelector('#projects .section-title').getBoundingClientRect();
+        const nav=document.getElementById('nav').getBoundingClientRect();
+        return Math.abs(heading.top-nav.bottom-24)<2;
+      });
       for(const id of ['projects','about','skills','contact']) {
         if(await page.locator('.menu [data-sec="'+id+'"]').isVisible()) await page.locator('.menu [data-sec="'+id+'"]').click();
         else await page.evaluate(id=>{location.hash='#'+id;},id);
