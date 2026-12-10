@@ -510,9 +510,9 @@
   (function(){
     const config={
       behavior:"swirl",area:"dark",grain:"fine",
-      intensity:1.0,radius:400,pointerEnabled:true,grainScale:1.32,smoothing:0.13,
+      intensity:1.0,radius:400,pointerEnabled:true,grainScale:1.32,smoothing:0.075,
       grainBase:9,cursorContrast:14,cursorLight:3,swirlAngle:.41,
-      waveAmount:14,waveLight:5,wavePeriod:20,desktopFPS:24,touchFPS:12,cardOverlap:96
+      waveAmount:14,waveLight:5,wavePeriod:13,desktopFPS:24,touchFPS:12,cardOverlap:96
     };
     const canvas=hero.querySelector('.hero-atmosphere');
     const gl=canvas.getContext('webgl',{alpha:false,antialias:false});
