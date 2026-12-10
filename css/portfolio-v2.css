@@ -49,49 +49,18 @@ p{margin:0}
 
 /* ---------- hero ---------- */
 .hero{position:relative;--circle:clamp(280px,38.2vw,660px);--bandh:clamp(330px,26.9vw,465px)}
-/* Soft gradient layers behind the existing band. Only their transforms animate. */
+/* A single colour field behind the band, with a warm static fallback. */
 .hero-atmosphere{
-  --hero-haze-time:24s;--hero-shadow-time:29s;
-  position:absolute;inset:0;overflow:hidden;pointer-events:none;
-  mask-image:linear-gradient(transparent,#000 17%,#000 82%,transparent);
-}
-.hero-atmosphere::before,.hero-atmosphere::after{
-  content:"";position:absolute;width:82%;height:90%;
-}
-.hero-atmosphere::before{
-  top:-8%;right:-8%;width:68%;height:55%;opacity:.57;
-  background:radial-gradient(ellipse at center,var(--text-3),transparent 70%);
-}
-.hero-atmosphere::after{
-  bottom:-23%;left:-10%;opacity:.65;
-  background:radial-gradient(ellipse at center,var(--bg-2),transparent 71%);
-}
-@keyframes hero-haze-drift{
-  0%,100%{transform:translate(0,0)}
-  30%{transform:translate(-31%,2%)}
-  65%{transform:translate(-14%,10%)}
-}
-@keyframes hero-shadow-drift{
-  0%,100%{transform:translate(0,0)}
-  35%{transform:translate(14%,-6%)}
-  72%{transform:translate(7%,-17%)}
-}
-@media (prefers-reduced-motion:no-preference){
-  .hero-atmosphere::before{animation:hero-haze-drift var(--hero-haze-time) ease-in-out -4s infinite paused}
-  .hero-atmosphere::after{animation:hero-shadow-drift var(--hero-shadow-time) ease-in-out infinite paused}
-  .hero-atmosphere.is-visible::before,.hero-atmosphere.is-visible::after{animation-play-state:running}
-}
-/* Pointer easing uses translate independently of the continuous drift transform. */
-@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
-  .hero-atmosphere.is-visible::before{
-    translate:var(--hero-pointer-x,0px) var(--hero-pointer-y,0px);
-    transition:translate 1150ms var(--ease);
-  }
+  position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.86;
+  background:linear-gradient(118deg,var(--bg-2) 12%,#635752 65%,var(--bg-1) 100%);
+  -webkit-mask-image:linear-gradient(transparent,#000 15%,#000 84%,transparent);
+  mask-image:linear-gradient(transparent,#000 15%,#000 84%,transparent);
 }
 @media(max-width:1000px){
-  .hero-atmosphere{inset-block-start:calc(var(--circle) * -.45)}
-  .hero-atmosphere::before{top:-12%;right:-25%;width:112%;height:68%;opacity:.40}
-  .hero-atmosphere::after{display:none;animation:none}
+  .hero-atmosphere{
+    inset-block-start:calc(var(--circle) * -.45);
+    height:calc(100% + var(--circle) * .45);
+  }
 }
 @media(min-width:1001px){
   .hero{--circle:min(clamp(420px,36vw,620px), calc(100svh - 240px));--bandh:max(calc(var(--circle) * .72), 330px);min-height:calc(100svh - 112px - 56px);display:flex;flex-direction:column;justify-content:center;padding-block:calc(var(--circle) * .14)}

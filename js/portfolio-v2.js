@@ -506,45 +506,92 @@
   document.querySelectorAll('#featured .card').forEach(function(c,i){ c.style.animationDelay=(i*90)+'ms'; });
   route();
 
-  var atmosphere=hero.querySelector('.hero-atmosphere');
-  var heroVisible=false, hazeFrame=0, hazePointer=null;
-  var hazePointerEnabled=window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
-  var hazeTravel={x:84,y:24};
-  function resetHazePointer(){
-    cancelAnimationFrame(hazeFrame);
-    hazeFrame=0;
-    hazePointer=null;
-    atmosphere.style.removeProperty('--hero-pointer-x');
-    atmosphere.style.removeProperty('--hero-pointer-y');
-  }
-  function syncAtmosphere(){
-    var active=heroVisible && !document.hidden;
-    atmosphere.classList.toggle('is-visible',active);
-    if(!active) resetHazePointer();
-  }
-  hero.addEventListener('pointermove',function(event){
-    if(event.pointerType==='touch' || !hazePointerEnabled.matches || !heroVisible || document.hidden) return;
-    hazePointer={x:event.clientX,y:event.clientY};
-    if(hazeFrame) return;
-    hazeFrame=requestAnimationFrame(function(){
-      hazeFrame=0;
-      var bounds=hero.getBoundingClientRect();
-      if(!bounds.width || !bounds.height) return;
-      var x=Math.max(-1,Math.min(1,(hazePointer.x-bounds.left)/bounds.width*2-1));
-      var y=Math.max(-1,Math.min(1,(hazePointer.y-bounds.top)/bounds.height*2-1));
-      atmosphere.style.setProperty('--hero-pointer-x',(x*hazeTravel.x)+'px');
-      atmosphere.style.setProperty('--hero-pointer-y',(y*hazeTravel.y)+'px');
-    });
-  });
-  hero.addEventListener('pointerleave',resetHazePointer);
-  hero.addEventListener('pointercancel',resetHazePointer);
-  hazePointerEnabled.addEventListener('change',resetHazePointer);
-  // The sticky menu covers the top edge of the viewport.
-  new IntersectionObserver(function(entries){
-    heroVisible=entries[0].isIntersecting;
-    syncAtmosphere();
-  },{rootMargin:'-64px 0px 0px'}).observe(hero);
-  document.addEventListener('visibilitychange',syncAtmosphere);
+  /* Warm mesh: deform a colour lattice and interpolate into one small canvas. */
+  (function(){
+    var canvas=hero.querySelector('.hero-atmosphere');
+    var context=canvas.getContext('2d',{alpha:false});
+    if(!context) return;
+
+    var mesh={
+      intensity:45,speed:40,
+      charcoal:[53,48,47],
+      warm:[
+        [[58,51,50],[78,69,66],[146,133,126],[117,104,97]],
+        [[70,60,58],[112,96,88],[136,124,118],[153,140,132]],
+        [[95,82,75],[109,96,88],[62,56,55],[86,74,69]],
+        [[121,109,102],[84,71,66],[80,69,65],[110,97,90]]
+      ]
+    };
+    var reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+    var compact=window.matchMedia('(max-width: 1000px), (pointer: coarse)');
+    var phase=0,frame=0,lastPaint=0,lastTick=0,visible=false,pixels,vertical;
+    var period=(32-mesh.speed*.2)*1000;
+    var weight=mesh.intensity/100;
+    var tau=Math.PI*2;
+    function smooth(t){return t*t*(3-2*t);}
+    function mix(a,b,t){return a+(b-a)*t;}
+    function resize(){
+      canvas.width=compact.matches?48:96;
+      canvas.height=compact.matches?52:58;
+      pixels=context.createImageData(canvas.width,canvas.height);
+      vertical=new Float32Array(canvas.width);
+      paint();
+    }
+    function paint(){
+      var angle=phase/period*tau;
+      var width=pixels.width,height=pixels.height,data=pixels.data;
+      // Distort the sampling coordinates so adjacent colours flow together.
+      for(var col=0;col<width;col++){
+        var u=col/(width-1);
+        vertical[col]=.15*Math.cos(angle-u*4.4)+.065*Math.sin(angle+u*6);
+      }
+      for(var row=0;row<height;row++){
+        var v=row/(height-1);
+        var horizontal=.15*Math.sin(angle+v*3.1)+.07*Math.cos(angle-v*5.2);
+        for(col=0;col<width;col++){
+          var x=Math.max(0,Math.min(3,(col/(width-1)+horizontal)*3));
+          var y=Math.max(0,Math.min(3,(v+vertical[col])*3));
+          var left=Math.min(2,Math.floor(x)),top=Math.min(2,Math.floor(y));
+          var xMix=smooth(x-left),yMix=smooth(y-top);
+          var near=mesh.warm[top],far=mesh.warm[top+1];
+          var index=(row*width+col)*4;
+          for(var c=0;c<3;c++){
+            var hue=mix(mix(near[left][c],near[left+1][c],xMix),mix(far[left][c],far[left+1][c],xMix),yMix);
+            data[index+c]=mix(mesh.charcoal[c],hue,weight);
+          }
+          data[index+3]=255;
+        }
+      }
+      context.putImageData(pixels,0,0);
+    }
+    function tick(time){
+      if(lastTick) phase=(phase+Math.min(time-lastTick,100))%period;
+      lastTick=time;
+      if(time-lastPaint>=(compact.matches?1000/12:1000/24)){
+        paint();
+        lastPaint=time;
+      }
+      frame=requestAnimationFrame(tick);
+    }
+    function sync(){
+      var active=visible && !document.hidden && !reduced.matches && !navigator.connection?.saveData;
+      if(active && !frame) frame=requestAnimationFrame(tick);
+      else if(!active && frame){
+        cancelAnimationFrame(frame);
+        frame=0;
+        lastTick=0;
+      }
+    }
+    resize();
+    compact.addEventListener('change',resize);
+    reduced.addEventListener('change',sync);
+    navigator.connection?.addEventListener('change',sync);
+    document.addEventListener('visibilitychange',sync);
+    new IntersectionObserver(function(entries){
+      visible=entries[0].isIntersecting;
+      sync();
+    },{rootMargin:'-64px 0px 0px'}).observe(hero);
+  })();
 
   /* contact form (prototype) */
   var form=document.getElementById('contactForm');
