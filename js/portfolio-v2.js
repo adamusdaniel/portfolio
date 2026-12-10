@@ -506,58 +506,62 @@
   document.querySelectorAll('#featured .card').forEach(function(c,i){ c.style.animationDelay=(i*90)+'ms'; });
   route();
 
-  /* Warm mesh: deform a colour lattice and interpolate into one small canvas. */
+  /* Warm mesh: smoothly sample the approved lattice on one small canvas. */
   (function(){
-    var canvas=hero.querySelector('.hero-atmosphere');
-    var context=canvas.getContext('2d',{alpha:false});
+    const canvas=hero.querySelector('.hero-atmosphere');
+    const toggle=hero.querySelector('.hero-motion-toggle');
+    const context=canvas.getContext('2d',{alpha:false});
     if(!context) return;
 
-    var mesh={
-      intensity:45,speed:40,
-      charcoal:[53,48,47],
-      warm:[
-        [[58,51,50],[78,69,66],[146,133,126],[117,104,97]],
-        [[70,60,58],[112,96,88],[136,124,118],[153,140,132]],
-        [[95,82,75],[109,96,88],[62,56,55],[86,74,69]],
-        [[121,109,102],[84,71,66],[80,69,65],[110,97,90]]
-      ]
+    const config={
+      palette:[
+        ["#242122", "#473C3B", "#887470", "#393132"],
+        ["#4E4848", "#897B76", "#312C2C", "#655956"],
+        ["#292526", "#4B3B3A", "#9B8982", "#353030"],
+        ["#625352", "#292526", "#514947", "#282525"]
+      ],
+      intensity:0.45,speed:0.40,
+      pointerEnabled:true,pointerStrength:0.20,pointerSmoothing:0.045,
+      baseColour:[43,40,40],desktopResolution:[180,106],targetFPS:30,
+      mobileResolution:[64,58],mobileFPS:12
     };
-    var reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
-    var compact=window.matchMedia('(max-width: 1000px), (pointer: coarse)');
-    var phase=0,frame=0,lastPaint=0,lastTick=0,visible=false,pixels,vertical;
-    var period=(32-mesh.speed*.2)*1000;
-    var weight=mesh.intensity/100;
-    var tau=Math.PI*2;
-    function smooth(t){return t*t*(3-2*t);}
-    function mix(a,b,t){return a+(b-a)*t;}
+    const colours=config.palette.map(row=>row.map(hex=>
+      [1,3,5].map((offset,c)=>mix(config.baseColour[c],parseInt(hex.slice(offset,offset+2),16),config.intensity))
+    ));
+    const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+    const compact=window.matchMedia('(max-width: 1000px), (pointer: coarse)');
+    const fine=window.matchMedia('(hover: hover) and (pointer: fine)');
+    const pointer={x:0,y:0,targetX:0,targetY:0};
+    let t=0,frame=0,lastPaint=0,lastTick=0,visible=false,paused=false,pixels;
+    function smooth(f){return f*f*(3-2*f);}
+    function mix(a,b,f){return a+(b-a)*f;}
+    // Reflection extends the lattice beyond its edges instead of saturating coordinates.
+    function reflect(value){
+      if(value<0) return -value;
+      if(value>1) return 2-value;
+      return value;
+    }
     function resize(){
-      canvas.width=compact.matches?48:96;
-      canvas.height=compact.matches?52:58;
+      [canvas.width,canvas.height]=compact.matches?config.mobileResolution:config.desktopResolution;
       pixels=context.createImageData(canvas.width,canvas.height);
-      vertical=new Float32Array(canvas.width);
       paint();
     }
     function paint(){
-      var angle=phase/period*tau;
-      var width=pixels.width,height=pixels.height,data=pixels.data;
-      // Distort the sampling coordinates so adjacent colours flow together.
-      for(var col=0;col<width;col++){
-        var u=col/(width-1);
-        vertical[col]=.15*Math.cos(angle-u*4.4)+.065*Math.sin(angle+u*6);
-      }
-      for(var row=0;row<height;row++){
-        var v=row/(height-1);
-        var horizontal=.15*Math.sin(angle+v*3.1)+.07*Math.cos(angle-v*5.2);
-        for(col=0;col<width;col++){
-          var x=Math.max(0,Math.min(3,(col/(width-1)+horizontal)*3));
-          var y=Math.max(0,Math.min(3,(v+vertical[col])*3));
-          var left=Math.min(2,Math.floor(x)),top=Math.min(2,Math.floor(y));
-          var xMix=smooth(x-left),yMix=smooth(y-top);
-          var near=mesh.warm[top],far=mesh.warm[top+1];
-          var index=(row*width+col)*4;
-          for(var c=0;c<3;c++){
-            var hue=mix(mix(near[left][c],near[left+1][c],xMix),mix(far[left][c],far[left+1][c],xMix),yMix);
-            data[index+c]=mix(mesh.charcoal[c],hue,weight);
+      const {width,height,data}=pixels;
+      const offsetX=pointer.x*config.pointerStrength,offsetY=pointer.y*config.pointerStrength;
+      for(let row=0;row<height;row++){
+        const y=row/(height-1);
+        const horizontal=0.19*Math.sin(y*5.5+t*0.82)-offsetX;
+        const uPhase=y*3-t*0.49,vPhase=y*7+t*0.42;
+        for(let col=0;col<width;col++){
+          const x=col/(width-1);
+          const u=reflect(x+horizontal+0.085*Math.sin(x*5+uPhase))*3;
+          const v=reflect(y+0.20*Math.sin(x*5.7-t*0.63)+0.07*Math.cos(x*3+vPhase)-offsetY)*3;
+          const left=Math.min(2,Math.floor(u)),top=Math.min(2,Math.floor(v));
+          const uMix=smooth(u-left),vMix=smooth(v-top);
+          const near=colours[top],far=colours[top+1],index=(row*width+col)*4;
+          for(let c=0;c<3;c++){
+            data[index+c]=mix(mix(near[left][c],near[left+1][c],uMix),mix(far[left][c],far[left+1][c],uMix),vMix);
           }
           data[index+3]=255;
         }
@@ -565,29 +569,54 @@
       context.putImageData(pixels,0,0);
     }
     function tick(time){
-      if(lastTick) phase=(phase+Math.min(time-lastTick,100))%period;
+      const seconds=lastTick?Math.min(time-lastTick,100)/1000:0;
       lastTick=time;
-      if(time-lastPaint>=(compact.matches?1000/12:1000/24)){
+      t+=seconds*config.speed*0.95;
+      const follow=1-Math.pow(1-config.pointerSmoothing,seconds*60);
+      pointer.x+=(pointer.targetX-pointer.x)*follow;
+      pointer.y+=(pointer.targetY-pointer.y)*follow;
+      if(time-lastPaint>=1000/(compact.matches?config.mobileFPS:config.targetFPS)-1){
         paint();
         lastPaint=time;
       }
       frame=requestAnimationFrame(tick);
     }
+    function resetPointer(){pointer.targetX=0;pointer.targetY=0;}
     function sync(){
-      var active=visible && !document.hidden && !reduced.matches && !navigator.connection?.saveData;
-      if(active && !frame) frame=requestAnimationFrame(tick);
-      else if(!active && frame){
+      const available=!reduced.matches && !navigator.connection?.saveData;
+      toggle.hidden=!available;
+      if(visible && !document.hidden && available && !paused){
+        if(!frame) frame=requestAnimationFrame(tick);
+      }else if(frame){
         cancelAnimationFrame(frame);
         frame=0;
         lastTick=0;
+        resetPointer();
       }
     }
+    hero.addEventListener('pointermove',event=>{
+      if(!config.pointerEnabled || !fine.matches || event.pointerType==='touch' || !frame) return;
+      const rect=hero.getBoundingClientRect();
+      pointer.targetX=Math.max(-1,Math.min(1,(event.clientX-rect.left)/rect.width*2-1));
+      pointer.targetY=Math.max(-1,Math.min(1,(event.clientY-rect.top)/rect.height*2-1));
+    },{passive:true});
+    hero.addEventListener('pointerleave',resetPointer);
+    hero.addEventListener('pointercancel',resetPointer);
+    fine.addEventListener('change',resetPointer);
+    toggle.addEventListener('click',()=>{
+      paused=!paused;
+      toggle.toggleAttribute('data-paused',paused);
+      toggle.textContent=paused?'Resume motion':'Pause motion';
+      toggle.setAttribute('aria-label',paused?'Resume background motion':'Pause background motion');
+      sync();
+    });
     resize();
+    sync();
     compact.addEventListener('change',resize);
     reduced.addEventListener('change',sync);
     navigator.connection?.addEventListener('change',sync);
     document.addEventListener('visibilitychange',sync);
-    new IntersectionObserver(function(entries){
+    new IntersectionObserver(entries=>{
       visible=entries[0].isIntersecting;
       sync();
     },{rootMargin:'-64px 0px 0px'}).observe(hero);
