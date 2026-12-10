@@ -59,7 +59,7 @@ p{margin:0}
   content:"";position:absolute;width:82%;height:90%;
 }
 .hero-atmosphere::before{
-  top:-23%;right:-13%;opacity:.32;
+  top:-8%;right:-8%;width:68%;height:55%;opacity:.57;
   background:radial-gradient(ellipse at center,var(--text-3),transparent 70%);
 }
 .hero-atmosphere::after{
@@ -68,8 +68,8 @@ p{margin:0}
 }
 @keyframes hero-haze-drift{
   0%,100%{transform:translate(0,0)}
-  30%{transform:translate(-19%,12%)}
-  65%{transform:translate(-9%,19%)}
+  30%{transform:translate(-31%,2%)}
+  65%{transform:translate(-14%,10%)}
 }
 @keyframes hero-shadow-drift{
   0%,100%{transform:translate(0,0)}
@@ -77,13 +77,13 @@ p{margin:0}
   72%{transform:translate(7%,-17%)}
 }
 @media (prefers-reduced-motion:no-preference){
-  .hero-atmosphere::before{animation:hero-haze-drift var(--hero-haze-time) ease-in-out infinite paused}
+  .hero-atmosphere::before{animation:hero-haze-drift var(--hero-haze-time) ease-in-out -4s infinite paused}
   .hero-atmosphere::after{animation:hero-shadow-drift var(--hero-shadow-time) ease-in-out infinite paused}
   .hero-atmosphere.is-visible::before,.hero-atmosphere.is-visible::after{animation-play-state:running}
 }
 @media(max-width:1000px){
   .hero-atmosphere{inset-block-start:calc(var(--circle) * -.45)}
-  .hero-atmosphere::before{right:-35%;width:112%;height:75%;opacity:.24}
+  .hero-atmosphere::before{top:-12%;right:-25%;width:112%;height:68%;opacity:.40}
   .hero-atmosphere::after{display:none;animation:none}
 }
 @media(min-width:1001px){
