@@ -182,7 +182,7 @@ try{
     const panel=tour.locator('.ct__panel');
     assert.equal(await markers.count(),6);
     assert(await panel.isHidden());
-    const control=width<=640?tour.locator('.ct__feature-picker button').first():markers.first();
+    const control=markers.first();
     await control.focus();
     await page.keyboard.press('Enter');
     assert(await panel.isVisible());

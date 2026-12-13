@@ -16,22 +16,16 @@
 .ct button:focus-visible {outline:3px solid var(--band);outline-offset:2px;border-radius:8px}
 .ct__panel {z-index:3;position:relative;margin-top:12px;padding:16px;border:1px solid var(--ct-line);border-radius:14px;background:var(--ct-panel-bg);color:var(--ct-ink);box-shadow:0 8px 26px #0003;line-height:1.5;overflow-wrap:anywhere;}
 .ct__panel[data-overlay] {position:absolute;margin-top:0;width:min(280px,100%);box-shadow:0 8px 30px #0006}
-.ct__panel-head,.ct__controls {display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ct__panel-head {display:flex;justify-content:space-between;align-items:center;gap:8px}
 .ct__eyebrow {color:var(--ct-muted);font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase}
 .ct__panel h2 {font-size:18px;font-weight:700;line-height:1.3;margin:10px 0 8px;color:var(--ct-ink)}
 .ct__panel p {font-size:14px;line-height:1.55;margin:0;color:var(--ct-ink)}
-.ct__controls {margin-top:16px;padding-top:12px;border-top:1px solid var(--ct-line)}
-.ct__controls button,.ct__reset,.ct__close {border:1px solid var(--ct-line);background:transparent;border-radius:8px;padding:8px 10px;min-height:36px;font-size:13px}
+.ct__reset,.ct__close {border:1px solid var(--ct-line);background:transparent;border-radius:8px;padding:8px 10px;min-height:36px;font-size:13px}
 .ct__close {border:0;font-size:23px;min-width:36px;padding:0}
-.ct button:disabled {opacity:.38;cursor:default}
 .ct__caption {font-size:14px;color:var(--ct-muted);line-height:1.5;margin:12px 0 0}
 @media (max-width:520px){.ct__marker span{width:24px;height:24px;font-size:11px}.ct__stage{border-radius:8px}.ct__panel{padding:14px}}
 @media(prefers-reduced-motion:reduce){.ct *, .ct *::before,.ct *::after{transition:none!important}}
 
-.ct__feature-picker{display:none}
 @media(max-width:640px){
-  .ct__feature-picker{display:grid;grid-template-columns:repeat(auto-fit,minmax(44px,1fr));gap:4px;margin-top:8px}
-  .ct__feature-picker button{min-height:44px;border:1px solid var(--ct-line);border-radius:8px;background:var(--tile)}
-  .ct__feature-picker button[aria-pressed=true]{background:var(--ct-accent);color:var(--ct-marker-ink)}
   .ct__marker{width:36px;height:36px}
 }

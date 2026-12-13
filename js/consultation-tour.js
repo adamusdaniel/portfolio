@@ -11,13 +11,11 @@
       '<div class="ct__layout"><div class="ct__stage"><img class="ct__image" src="'+escape(source)+
       '" alt="'+escape(block.alt)+'" width="'+Number(block.width)+'" height="'+Number(block.height)+'" draggable="false" loading="lazy">'+
       '<div class="ct__spotlight" aria-hidden="true" hidden></div><div class="ct__markers" aria-label="Workspace features"></div></div>'+
-      '<div class="ct__feature-picker" role="group" aria-label="Choose a workspace feature"></div>'+
       '<section class="ct__panel" aria-label="Selected workspace feature" hidden>'+
       '<div class="ct__panel-head"><span class="ct__eyebrow" data-ct-count></span>'+
       '<button type="button" class="ct__close" data-ct-reset aria-label="Close feature description">×</button></div>'+
       '<div aria-live="polite" aria-atomic="true"><h2 data-ct-title></h2><p data-ct-description></p></div>'+
-      '<div class="ct__controls"><button type="button" data-ct-prev aria-label="Previous feature">← Previous</button>'+
-      '<button type="button" data-ct-next aria-label="Next feature">Next →</button></div></section></div>'+
+      '</section></div>'+
       '<figcaption class="ct__caption">'+escape(block.caption)+'</figcaption></figure>';
   }
   let sequence = 0;
@@ -34,12 +32,9 @@
     const title = root.querySelector('[data-ct-title]');
     const desc = root.querySelector('[data-ct-description]');
     const counter = root.querySelector('[data-ct-count]');
-    const prev = root.querySelector('[data-ct-prev]');
-    const next = root.querySelector('[data-ct-next]');
     const reset = root.querySelector('.ct__reset');
     panel.id = `ct-detail-${++sequence}`;
     let active = -1;
-    const picker = root.querySelector('.ct__feature-picker');
     function makeButton(feature,i) {
       const button = document.createElement('button');
       button.type = 'button';
@@ -57,12 +52,7 @@
       markers.append(button);
       return button;
     });
-    const pickerButtons=features.map((feature,i)=>{
-      const button=makeButton(feature,i);
-      picker.append(button);
-      return button;
-    });
-    const focusFeature=i=>(picker.offsetWidth?pickerButtons:buttons)[i].focus({preventScroll:true});
+    const focusFeature=i=>buttons[i].focus({preventScroll:true});
     // Overlay the description only if it fits entirely outside the selected region.
     // On smaller layouts (including the 720px reading column), default to an inline panel.
     function positionPanel() {
@@ -90,22 +80,20 @@
       active=i;root.dataset.active=String(i); const f=features[i];
       const [x,y,w,h]=f.rect;Object.assign(spot.style,{left:`${x}%`,top:`${y}%`,width:`${w}%`,height:`${h}%`});
       spot.hidden=false;panel.hidden=false;reset.hidden=false;
-      [buttons,pickerButtons].forEach(group=>group.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j))));
+      buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
       counter.textContent=`Feature ${String(i+1).padStart(2,'0')} / ${String(features.length).padStart(2,'0')}`;
-      title.textContent=f.title;desc.textContent=f.description;prev.disabled=i===0;next.disabled=i===features.length-1;
+      title.textContent=f.title;desc.textContent=f.description;
       positionPanel();if(focus)focusFeature(i);
     }
-    function clear(focus=false){const former=active;active=-1;delete root.dataset.active;spot.hidden=true;panel.hidden=true;reset.hidden=true;[...buttons,...pickerButtons].forEach(b=>b.setAttribute('aria-pressed','false'));if(focus&&former>=0)focusFeature(former);}
+    function clear(focus=false){const former=active;active=-1;delete root.dataset.active;spot.hidden=true;panel.hidden=true;reset.hidden=true;buttons.forEach(b=>b.setAttribute('aria-pressed','false'));if(focus&&former>=0)focusFeature(former);}
     function click(event){const button=event.target.closest('button');if(!button||!root.contains(button))return;
       if(button.hasAttribute('data-ct-index')){const i=Number(button.dataset.ctIndex);if(active===i)clear(true);else select(i);}
       else if(button.hasAttribute('data-ct-reset'))clear(true);
-      else if(button===prev){select(active-1);if(prev.disabled)next.focus({preventScroll:true});}
-      else if(button===next){select(active+1);if(next.disabled)prev.focus({preventScroll:true});}
     }
-    function keydown(event){if(active<0)return;if(event.key==='Escape'){event.preventDefault();clear(true);}else if(event.target.closest('.ct__markers,.ct__feature-picker')&&(event.key==='ArrowRight'||event.key==='ArrowLeft')){event.preventDefault();select(Math.max(0,Math.min(features.length-1,active+(event.key==='ArrowRight'?1:-1))),true);}}
+    function keydown(event){if(active<0)return;if(event.key==='Escape'){event.preventDefault();clear(true);}else if(event.target.closest('.ct__markers')&&(event.key==='ArrowRight'||event.key==='ArrowLeft')){event.preventDefault();select(Math.max(0,Math.min(features.length-1,active+(event.key==='ArrowRight'?1:-1))),true);}}
     root.addEventListener('click',click);root.addEventListener('keydown',keydown);
     const observer=new ResizeObserver(positionPanel);observer.observe(stage);
-    const api={select,clear,destroy(){observer.disconnect();root.removeEventListener('click',click);root.removeEventListener('keydown',keydown);markers.replaceChildren();picker.replaceChildren();clear();delete root.__consultationTour;}};
+    const api={select,clear,destroy(){observer.disconnect();root.removeEventListener('click',click);root.removeEventListener('keydown',keydown);markers.replaceChildren();clear();delete root.__consultationTour;}};
     root.__consultationTour=api;return api;
   }
   // In the SPA, call mount after render and destroy before removing/replacing the root.
