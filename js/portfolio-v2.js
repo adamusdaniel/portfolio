@@ -506,6 +506,12 @@
   document.querySelectorAll('#featured .card').forEach(function(c,i){ c.style.animationDelay=(i*90)+'ms'; });
   route();
 
+  // The text can make the band taller than its minimum height.
+  const heroBand=hero.querySelector('.band');
+  new ResizeObserver(([entry])=>{
+    hero.style.setProperty('--hero-band-height',entry.contentRect.height+'px');
+  }).observe(heroBand);
+
   /* Soft warm-grey folds with a fine, fabric-like grain. */
   (function(){
     const config={

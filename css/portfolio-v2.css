@@ -72,6 +72,21 @@ p{margin:0}
 /* circle is part of the band; photo sits inside the union of band + circle */
 .shape{position:absolute;right:var(--gutter);top:50%;width:var(--circle);height:var(--circle);transform:translateY(-50%);pointer-events:none}
 .shape::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--band)}
+.band::before,.shape::before{
+  background:color-mix(in srgb,var(--band) 90%,transparent);
+  -webkit-backdrop-filter:blur(5px);
+  backdrop-filter:blur(5px);
+}
+/* Show the circle fill only where it extends beyond the band. */
+@media(min-width:1001px){
+  .shape::before{
+    --band-edge:max(0px,calc((var(--circle) - var(--hero-band-height,var(--bandh))) / 2));
+    clip-path:polygon(0 0,100% 0,100% var(--band-edge),0 var(--band-edge),0 calc(100% - var(--band-edge)),100% calc(100% - var(--band-edge)),100% 100%,0 100%);
+  }
+}
+@media(max-width:1000px){
+  .shape::before{clip-path:inset(0 0 55% 0)}
+}
 .shape .ph{position:absolute;inset:0;
   -webkit-mask-image:radial-gradient(circle closest-side at 50% 50%,#000 calc(100% - .5px),transparent 100%),linear-gradient(#000,#000);
   mask-image:radial-gradient(circle closest-side at 50% 50%,#000 calc(100% - .5px),transparent 100%),linear-gradient(#000,#000);
