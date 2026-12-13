@@ -188,9 +188,10 @@
   function closePrototypes(){document.querySelectorAll('[data-prototype]').forEach(function(host){if(host.resetPrototype)host.resetPrototype();});}
   function showcaseImages(project){
     const paths=new Map();
-    for(const key of [project.hero,...project.gallery]){
+    const cover=im(project.hero);
+    for(const key of project.gallery){
       const path=im(key);
-      if(!path) continue;
+      if(!path || path===cover) continue;
       const media=PORTFOLIO_PROJECTS.media[key]||{};
       if(paths.has(path)){
         const first=paths.get(path);
@@ -200,28 +201,24 @@
       } else paths.set(path,{...media,key});
     }
     return [...paths.values()].map(item=>({...item,
-      alt:item.alt||(item.key===project.hero?project.title+' — project overview':'Project interface')
+      alt:item.alt||'Project interface'
     }));
   }
   function showcaseGallery(images){
-    const thumb=(image,index,overview)=>'<button type="button" class="showcase-thumb" '+
-      (overview?'data-gallery-open':'data-gallery-select')+'="'+index+'" aria-label="'+
-      esc((overview?'Enlarge image ':'Show image ')+(index+1)+': '+image.alt)+'"'+
-      (overview?'':' aria-pressed="false"')+'><img src="'+esc(im(image.key))+'" alt=""'+imageDimensions(image)+' loading="lazy"></button>';
+    const thumb=(image,index)=>'<button type="button" class="showcase-thumb" data-gallery-select="'+index+'" aria-label="'+
+      esc('Show image '+(index+1)+': '+image.alt)+'" aria-pressed="false"><img src="'+
+      esc(im(image.key))+'" alt=""'+imageDimensions(image)+' loading="lazy"></button>';
+    const arrow=direction=>'<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="'+
+      (direction==='previous'?'M15 5l-7 7 7 7':'M9 5l7 7-7 7')+'"/></svg>';
     const captions=images.map((image,index)=>'<span data-gallery-caption="'+index+'">'+
       (image.title?'<strong>'+esc(image.title)+'</strong> ':'')+esc(image.caption||'')+'</span>').join('');
     return '<section class="showcase-gallery" aria-label="Project gallery">'+
       '<div class="showcase-viewport"><button type="button" class="showcase-main" aria-label="Enlarge current image"><img alt=""></button>'+
-      '<button type="button" class="showcase-arrow showcase-previous" aria-label="Previous image">‹</button>'+
-      '<button type="button" class="showcase-arrow showcase-next" aria-label="Next image">›</button></div>'+
+      '<button type="button" class="showcase-arrow showcase-previous" aria-label="Previous image">'+arrow('previous')+'</button>'+
+      '<button type="button" class="showcase-arrow showcase-next" aria-label="Next image">'+arrow('next')+'</button></div>'+
       '<div class="showcase-caption-row"><div class="showcase-captions">'+captions+'</div>'+
       '<span class="showcase-counter" aria-live="polite"></span></div>'+
-      '<div class="showcase-thumbs" aria-label="Choose an image">'+images.map((image,index)=>thumb(image,index,false)).join('')+'</div>'+
-      '<div class="showcase-actions"><button type="button" class="btn ghost" data-gallery-overview>View all images</button>'+
-      '<button type="button" class="btn ghost" data-gallery-expand>Expand image</button></div>'+
-      '<dialog class="showcase-dialog" aria-labelledby="gallery-overview-title"><div class="showcase-dialog-head">'+
-      '<h2 id="gallery-overview-title">All images</h2><button type="button" class="btn ghost" data-gallery-close autofocus>Close</button></div>'+
-      '<div class="showcase-overview-grid">'+images.map((image,index)=>thumb(image,index,true)).join('')+'</div></dialog></section>';
+      '<div class="showcase-thumbs" aria-label="Choose an image">'+images.map(thumb).join('')+'</div></section>';
   }
 
   let clearShowcaseGallery=null;
@@ -233,9 +230,6 @@
     const viewport=gallery.querySelector('.showcase-viewport');
     const main=gallery.querySelector('.showcase-main');
     const image=main.querySelector('img');
-    const dialog=gallery.querySelector('.showcase-dialog');
-    const overview=gallery.querySelector('[data-gallery-overview]');
-    const expand=gallery.querySelector('[data-gallery-expand]');
     const previous=gallery.querySelector('.showcase-previous');
     const next=gallery.querySelector('.showcase-next');
     const strip=gallery.querySelector('.showcase-thumbs');
@@ -271,24 +265,14 @@
       if(thumb.left<row.left) strip.scrollLeft+=thumb.left-row.left;
       if(thumb.right>row.right) strip.scrollLeft+=thumb.right-row.right;
     }
-    function openImage(index,trigger){
-      openLb(keys,index,descriptions,trigger);
-    }
     previous.addEventListener('click',()=>select(selected-1));
     next.addEventListener('click',()=>select(selected+1));
     main.addEventListener('click',()=>{
-      if(performance.now()-swipedAt>350) openImage(selected,main);
+      if(performance.now()-swipedAt>350) openLb(keys,selected,descriptions,main);
     });
-    expand.addEventListener('click',()=>openImage(selected,expand));
-    overview.addEventListener('click',()=>dialog.showModal());
-    dialog.querySelector('[data-gallery-close]').addEventListener('click',()=>dialog.close());
     thumbs.forEach((button,index)=>button.addEventListener('click',()=>select(index)));
-    dialog.querySelectorAll('[data-gallery-open]').forEach((button,index)=>button.addEventListener('click',()=>{
-      dialog.close();
-      openImage(index,overview);
-    }));
     gallery.addEventListener('keydown',event=>{
-      if(dialog.open || event.altKey || event.ctrlKey || event.metaKey || !['ArrowLeft','ArrowRight'].includes(event.key)) return;
+      if(event.altKey || event.ctrlKey || event.metaKey || !['ArrowLeft','ArrowRight'].includes(event.key)) return;
       event.preventDefault();
       select(selected+(event.key==='ArrowRight'?1:-1));
       if(strip.contains(event.target)) thumbs[selected].focus({preventScroll:true});
@@ -321,7 +305,6 @@
     clearShowcaseGallery=()=>{
       observer.disconnect();
       window.removeEventListener('resize',fitSticky);
-      if(dialog.open) dialog.close();
       animation?.cancel();
     };
     select(0);
@@ -380,8 +363,8 @@
       let split=description[0]?.t==='h' && /^project overview$/i.test(description[0].v.trim())?1:0;
       while(split<description.length && description[split].t!=='h') split++;
       galleryImages=showcaseImages(c);
-      body='<header class="showcase-header">'+back+d.pills+title+'</header>'+
-        '<div class="showcase-layout">'+showcaseGallery(galleryImages)+'<div class="showcase-text">'+
+      body='<header class="showcase-header">'+back+hero+d.pills+title+'</header>'+
+        '<div class="showcase-layout">'+(galleryImages.length?showcaseGallery(galleryImages):'')+'<div class="showcase-text">'+
         '<div class="case-body">'+blocks(description.slice(0,split))+'</div>'+
         (d.tiles?'<div class="roles">'+d.tiles+'</div>':'')+
         '<div class="case-body">'+blocks(description.slice(split))+'</div></div></div>';

@@ -75,7 +75,17 @@ try {
     const main=gallery.locator('.showcase-main img');
     await gallery.waitFor();
     assert.equal(await main.count(),1);
-    assert.equal(await recipient.locator('.case-hero,#splitTrack').count(),0);
+    const cover=recipient.locator('.showcase-header .case-hero img');
+    assert.equal(await cover.count(),1);
+    const coverSrc=await cover.getAttribute('src');
+    assert(!await gallery.locator('.showcase-thumbs img').evaluateAll((imgs,src)=>imgs.some(img=>img.getAttribute('src')===src),coverSrc));
+    assert.equal(await gallery.getByRole('button',{name:/View all images|Expand image/}).count(),0);
+    for(const arrow of await gallery.locator('.showcase-arrow').all()){
+     assert(await arrow.evaluate(el=>{
+      const a=el.getBoundingClientRect(),b=el.querySelector('svg').getBoundingClientRect();
+      return Math.abs(a.x+a.width/2-b.x-b.width/2)<1 && Math.abs(a.y+a.height/2-b.y-b.height/2)<1;
+     }));
+    }
     const total=await gallery.locator('[data-gallery-select]').count();
     assert(total>1);
     const counter=gallery.locator('.showcase-counter');
@@ -85,16 +95,14 @@ try {
     const selected=await main.getAttribute('src');
     assert(selected.startsWith('/api/private/images/'));
     await main.evaluate(img=>img.decode());
-    const overview=gallery.getByRole('button',{name:'View all images'});
-    await overview.click();
-    const dialog=gallery.getByRole('dialog',{name:'All images'});
-    assert.equal(await dialog.getByRole('button',{name:/Enlarge image/}).count(),total);
-    await dialog.getByRole('button',{name:/Enlarge image 1:/}).click();
+    const mainButton=gallery.getByRole('button',{name:'Enlarge current image'});
+    await mainButton.focus();
+    await recipient.keyboard.press('Enter');
     await recipient.locator('#lb.is-on').waitFor();
-    assert.equal(await recipient.locator('#lbC').textContent(),'1 / '+total);
+    assert.equal(await recipient.locator('#lbC').textContent(),'2 / '+total);
     await recipient.keyboard.press('Escape');
     assert.equal(await main.getAttribute('src'),selected);
-    assert(await overview.evaluate(el=>el===document.activeElement));
+    assert(await mainButton.evaluate(el=>el===document.activeElement));
     await recipient.locator('.case-more').scrollIntoViewIfNeeded();
     assert.equal(await main.getAttribute('src'),selected);
     assert.equal(await gallery.evaluate(el=>getComputedStyle(el).position),width>=960?'sticky':'static');
