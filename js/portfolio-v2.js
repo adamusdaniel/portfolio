@@ -178,6 +178,8 @@
     closePrototypes();
     closeLb();
     var c=CASES[slug], root=document.getElementById('caseRoot');
+    var useEditorial=slug==='loyalty'||slug==='bezkartek';
+    root.classList.toggle('editorial-case',useEditorial);
     root.classList.toggle('tauron-case',slug==='tauron-search');
     root.classList.toggle('text-case',!!c && c.type==='long');
     root.classList.toggle('showcase-case',!!c && c.type==='showcase');
@@ -187,22 +189,29 @@
     var d=splitDetails(c.details);
     if(c.tags) d.pills='<div class="kw">'+c.tags.map(function(t){return '<span class="tag">'+esc(t)+'</span>'}).join('')+'</div>';
     var isPriv=!!(c&&c.private); var back='<div class="case-top"><a class="back" href="'+caseList()+'" data-go="all" aria-label="Back to projects"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 5l-7 7 7 7"/></svg></a></div>';
-    var title='<div class="title-row"><h1 class="case-title">'+c.title+'</h1></div>'+(c.subtitle?'<p class="case-sub">'+c.subtitle+'</p>':'');
+    var title='<div class="title-row">'+(useEditorial?'':'<a class="back back-sm" href="'+caseList()+'" data-go="all" aria-label="Back to projects"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 5l-7 7 7 7"/></svg></a>')+'<h1 class="case-title">'+c.title+'</h1></div>'+(c.subtitle?'<p class="case-sub">'+c.subtitle+'</p>':'');
     var chapters=(c.chapters||[]).filter(function(chapter){return /^[a-z][a-z0-9-]*$/.test(chapter.id||'');});
-    var chapterNav=chapters.length?'<nav class="case-chapters case-reading" aria-label="Case study chapters">'+chapters.map(function(chapter){return '<button type="button" data-case-anchor="'+chapter.id+'">'+esc(chapter.label)+'</button>';}).join('')+'</nav>':'';
+    var chapterNav=chapters.length?'<nav class="case-chapters'+(useEditorial?' case-reading':'')+'" aria-label="Case study chapters">'+chapters.map(function(chapter){return '<button type="button" data-case-anchor="'+chapter.id+'">'+esc(chapter.label)+'</button>';}).join('')+'</nav>':'';
     var heroMeta=PORTFOLIO_PROJECTS.media[c.hero];
     var heroSize=imageDimensions(heroMeta);
     var heroStyle=heroSize?' style="--hero-width:'+heroMeta.width+'px;--hero-ratio:'+heroMeta.width+'/'+heroMeta.height+'"':'';
     var hero=c.hero?'<div class="case-hero"'+heroStyle+'><img src="'+esc(im(c.hero))+'" alt="'+esc(c.title)+' — project overview"'+heroSize+' fetchpriority="high"></div>':'';
     var lead='<div class="case-lead">'+back+hero+d.pills+'</div>';
     function caseHead(intro){
+      if(!useEditorial){
+        return '<div class="case-head">'+title+'<div class="case-body intro-lead">'+blocks(intro)+'</div></div>'+
+          '<div class="roles">'+(d.tiles||'<div class="details"></div>')+'</div>';
+      }
       return '<div class="case-head case-reading">'+title+'</div>'+
         '<div class="case-overview"><div class="case-body intro-lead case-reading">'+blocks(intro)+'</div>'+
         (d.tiles?'<aside class="roles" aria-label="Project metadata">'+d.tiles+'</aside>':'')+'</div>';
     }
+    function editorial(content){
+      return useEditorial?'<div class="case-editorial">'+content+'</div>':content;
+    }
     var body='';
     if(c.type==='long'){
-      body='<div class="case-editorial">'+lead+(function(){
+      body=editorial(lead+(function(){
         var bl=c.blocks, pd=bl.findIndex(function(b){return b.t==='h'&&/project description/i.test(b.v)}), s0, e0;
         if(pd>=0){ s0=pd+1; } else { s0=0; }
         e0=s0; while(e0<bl.length && (bl[e0].t==='p'||bl[e0].t==='ul'||bl[e0].t==='ol')) e0++;
@@ -214,7 +223,7 @@
         var intro=bl.slice(s0,e0), rest=bl.slice(0,pd>=0?pd:0).concat(bl.slice(e0));
         return caseHead(intro)+chapterNav+
           '<div class="case-body long-body">'+blocks(rest)+'</div>';
-      })()+'</div>';
+      })());
     } else {
       var k0=c.description.findIndex(function(b){return b.t==='h'}); if(k0<0) k0=c.description.length;
       else if(k0===0 && c.description[0].v==='Project overview'){
@@ -222,7 +231,7 @@
         while(k0<c.description.length && c.description[k0].t==='p') k0++;
       }
       var intro=c.description.slice(0,k0), rest=c.description.slice(k0);
-      body='<div class="case-editorial">'+lead+caseHead(intro)+chapterNav+'</div>'+
+      body=editorial(lead+caseHead(intro)+(useEditorial?chapterNav:''))+
         '<div class="split-track" id="splitTrack"><div class="split-stage"><div class="split">'+
         '<div class="split-col"><div class="split-in split-media" id="spM">'+c.gallery.map(function(g){return caseFigure({v:g},true);}).join('')+'</div></div>'+
         '<div class="split-col"><div class="split-in split-text" id="spT">'+(rest.length?'<div class="case-body">'+blocks(rest)+'</div>':'')+'</div></div>'+
