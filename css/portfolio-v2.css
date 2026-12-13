@@ -77,8 +77,6 @@ p{margin:0}
   inset:calc(var(--circle) / -2) 0;
   pointer-events:none;
   background:color-mix(in srgb,var(--band) 72%,transparent);
-  -webkit-backdrop-filter:blur(3px);
-  backdrop-filter:blur(3px);
   -webkit-mask:var(--hero-surface-mask);
   mask:var(--hero-surface-mask);
 }
