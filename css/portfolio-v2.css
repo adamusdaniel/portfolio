@@ -640,7 +640,7 @@ footer{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0p
   .skill{gap:12px}.skill .ico{width:36px;height:36px;border-radius:10px}.skill .ico svg{width:20px;height:20px}
   .x-num-item{grid-template-columns:40px 1fr;gap:10px}.x-num-item>span{font-size:26px}
   .x-stat strong{font-size:34px}
-  .case-body ol.x-steps li{padding:14px 14px 14px 52px}.case-body ol.x-steps li::before{left:0;top:0;width:36px;height:36px;font-size:15px}
+  .case-body ol.x-steps li{padding:14px 14px 14px 52px}.case-body ol.x-steps li::before{left:10px;top:50%;transform:translateY(-50%);width:32px;height:32px;font-size:15px}
   .x-quotes blockquote{padding:14px 14px 14px 40px;border-radius:16px}.x-quotes blockquote::before{left:12px;top:6px;font-size:34px}
   .about-card{padding:6px 14px 6px 6px}.about-card .ico{width:32px;height:32px}.about-card .ico svg{width:18px;height:18px}
   .quote{padding:18px;gap:14px;border-radius:18px}.quote .mark{font-size:52px;height:26px}
