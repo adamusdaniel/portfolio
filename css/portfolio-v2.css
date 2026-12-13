@@ -92,7 +92,7 @@ p{margin:0}
   -webkit-mask-size:100% 100%,200% var(--bandh);mask-size:100% 100%,200% var(--bandh);
   -webkit-mask-position:0 0,50% 50%;mask-position:0 0,50% 50%;
   -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
-.shape img{position:absolute;left:9.5%;top:6.75%;width:82.6%;max-width:none;height:auto}
+.shape img{position:absolute;left:9.5%;top:6.75%;width:82.6%;max-width:none;height:auto;filter:brightness(.91)}
 @media(max-width:1000px){
   .hero{--circle:min(72vw,360px);margin-top:calc(var(--circle) * .45 + 40px);min-height:0;padding-block:0}
   .band::before{--circle-x:50%;--circle-y:calc(var(--circle) * .55)}
