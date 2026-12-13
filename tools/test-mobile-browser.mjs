@@ -181,16 +181,16 @@ try{
     const markers=tour.locator('.ct__marker');
     const panel=tour.locator('.ct__panel');
     assert.equal(await markers.count(),6);
-    assert(await panel.isHidden());
+    assert.equal(await panel.locator('[data-ct-description]').textContent(),'Select a numbered point to explore the workspace.');
     const control=markers.first();
     await control.focus();
     await page.keyboard.press('Enter');
     assert(await panel.isVisible());
-    assert.match(await tour.locator('[data-ct-count]').textContent(),/Feature 01 \/ 06/);
+    assert.match(await tour.locator('[data-ct-count]').textContent(),/Section 01 \/ 06/);
     await geometry('interactive figure '+width);
     assert(await page.locator('#lb').isHidden());
     await page.keyboard.press('Escape');
-    assert(await panel.isHidden());
+    assert.equal(await panel.locator('[data-ct-description]').textContent(),'Select a numbered point to explore the workspace.');
     assert(await control.evaluate(e=>e===document.activeElement));
    }
    const expander=page.locator('[data-prototype-fullscreen]').first();

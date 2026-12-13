@@ -2,7 +2,6 @@
 .ct { --ct-panel-bg: var(--bg-2); --ct-ink: var(--text); --ct-muted: var(--text-2); --ct-line: var(--line); --ct-accent: var(--band); --ct-marker-ink: var(--ink-on-band); --ct-dim: rgba(18,16,17,.68); --ct-duration: 180ms; margin:0; color:var(--ct-ink); min-width:0; cursor:default; }
 .ct *, .ct *::before,.ct *::after {box-sizing:border-box}
 .ct [hidden]{display:none!important}
-.ct__toolbar {display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin-bottom:8px;flex-wrap:wrap;font-size:14px;color:var(--ct-muted)}
 .ct__layout {position:relative;min-width:0}
 .ct__stage {position:relative;isolation:isolate;overflow:hidden;overflow:clip;border-radius:12px;line-height:0;background:#fff}
 #caseRoot .case-body .ct__image {display:block;width:100%;height:auto;margin:0;border-radius:0;cursor:default;user-select:none}
@@ -20,7 +19,7 @@
 .ct__eyebrow {color:var(--ct-muted);font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase}
 .ct__panel h2 {font-size:18px;font-weight:700;line-height:1.3;margin:10px 0 8px;color:var(--ct-ink)}
 .ct__panel p {font-size:14px;line-height:1.55;margin:0;color:var(--ct-ink)}
-.ct__reset,.ct__close {border:1px solid var(--ct-line);background:transparent;border-radius:8px;padding:8px 10px;min-height:36px;font-size:13px}
+.ct__close {border:1px solid var(--ct-line);background:transparent;border-radius:8px;padding:8px 10px;min-height:36px;font-size:13px}
 .ct__close {border:0;font-size:23px;min-width:36px;padding:0}
 .ct__caption {font-size:14px;color:var(--ct-muted);line-height:1.5;margin:12px 0 0}
 @media (max-width:520px){.ct__marker span{width:24px;height:24px;font-size:11px}.ct__stage{border-radius:8px}.ct__panel{padding:14px}}

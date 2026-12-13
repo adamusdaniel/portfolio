@@ -4,17 +4,16 @@
  */
 (() => {
   'use strict';
+  const emptyDescription='Select a numbered point to explore the workspace.';
   function render(block,source,escape){
     return '<figure class="ct'+(block.layout==='wide'?' case-wide':'')+'" data-consultation-tour>'+
-      '<div class="ct__toolbar"><span>Select a numbered point to explore the workspace.</span>'+
-      '<button class="ct__reset" type="button" data-ct-reset hidden>Reset view</button></div>'+
       '<div class="ct__layout"><div class="ct__stage"><img class="ct__image" src="'+escape(source)+
       '" alt="'+escape(block.alt)+'" width="'+Number(block.width)+'" height="'+Number(block.height)+'" draggable="false" loading="lazy">'+
-      '<div class="ct__spotlight" aria-hidden="true" hidden></div><div class="ct__markers" aria-label="Workspace features"></div></div>'+
-      '<section class="ct__panel" aria-label="Selected workspace feature" hidden>'+
-      '<div class="ct__panel-head"><span class="ct__eyebrow" data-ct-count></span>'+
-      '<button type="button" class="ct__close" data-ct-reset aria-label="Close feature description">×</button></div>'+
-      '<div aria-live="polite" aria-atomic="true"><h2 data-ct-title></h2><p data-ct-description></p></div>'+
+      '<div class="ct__spotlight" aria-hidden="true" hidden></div><div class="ct__markers" aria-label="Workspace sections"></div></div>'+
+      '<section class="ct__panel" aria-label="Workspace section description">'+
+      '<div class="ct__panel-head" hidden><span class="ct__eyebrow" data-ct-count></span>'+
+      '<button type="button" class="ct__close" data-ct-close aria-label="Close section description">×</button></div>'+
+      '<div aria-live="polite" aria-atomic="true"><h2 data-ct-title hidden></h2><p data-ct-description>'+emptyDescription+'</p></div>'+
       '</section></div>'+
       '<figcaption class="ct__caption">'+escape(block.caption)+'</figcaption></figure>';
   }
@@ -32,7 +31,7 @@
     const title = root.querySelector('[data-ct-title]');
     const desc = root.querySelector('[data-ct-description]');
     const counter = root.querySelector('[data-ct-count]');
-    const reset = root.querySelector('.ct__reset');
+    const panelHead = panel.querySelector('.ct__panel-head');
     panel.id = `ct-detail-${++sequence}`;
     let active = -1;
     function makeButton(feature,i) {
@@ -79,16 +78,29 @@
       if(i<0||i>=features.length)return;
       active=i;root.dataset.active=String(i); const f=features[i];
       const [x,y,w,h]=f.rect;Object.assign(spot.style,{left:`${x}%`,top:`${y}%`,width:`${w}%`,height:`${h}%`});
-      spot.hidden=false;panel.hidden=false;reset.hidden=false;
+      spot.hidden=false;panelHead.hidden=false;title.hidden=false;
       buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
-      counter.textContent=`Feature ${String(i+1).padStart(2,'0')} / ${String(features.length).padStart(2,'0')}`;
+      counter.textContent=`Section ${String(i+1).padStart(2,'0')} / ${String(features.length).padStart(2,'0')}`;
       title.textContent=f.title;desc.textContent=f.description;
       positionPanel();if(focus)focusFeature(i);
     }
-    function clear(focus=false){const former=active;active=-1;delete root.dataset.active;spot.hidden=true;panel.hidden=true;reset.hidden=true;buttons.forEach(b=>b.setAttribute('aria-pressed','false'));if(focus&&former>=0)focusFeature(former);}
+    function clear(focus=false){
+      const former=active;
+      active=-1;
+      delete root.dataset.active;
+      spot.hidden=true;
+      panelHead.hidden=true;
+      title.hidden=true;
+      title.textContent='';
+      counter.textContent='';
+      desc.textContent=emptyDescription;
+      buttons.forEach(button=>button.setAttribute('aria-pressed','false'));
+      positionPanel();
+      if(focus && former>=0) focusFeature(former);
+    }
     function click(event){const button=event.target.closest('button');if(!button||!root.contains(button))return;
       if(button.hasAttribute('data-ct-index')){const i=Number(button.dataset.ctIndex);if(active===i)clear(true);else select(i);}
-      else if(button.hasAttribute('data-ct-reset'))clear(true);
+      else if(button.hasAttribute('data-ct-close'))clear(true);
     }
     function keydown(event){if(active<0)return;if(event.key==='Escape'){event.preventDefault();clear(true);}else if(event.target.closest('.ct__markers')&&(event.key==='ArrowRight'||event.key==='ArrowLeft')){event.preventDefault();select(Math.max(0,Math.min(features.length-1,active+(event.key==='ArrowRight'?1:-1))),true);}}
     root.addEventListener('click',click);root.addEventListener('keydown',keydown);
