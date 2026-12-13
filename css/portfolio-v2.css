@@ -76,7 +76,7 @@ p{margin:0}
   position:absolute;
   inset:calc(var(--circle) / -2) 0;
   pointer-events:none;
-  background:color-mix(in srgb,var(--band) 60%,transparent);
+  background:color-mix(in srgb,var(--band) 50%,transparent);
   -webkit-mask:var(--hero-surface-mask);
   mask:var(--hero-surface-mask);
 }
