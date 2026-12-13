@@ -194,6 +194,7 @@
     root.classList.toggle('editorial-case',useEditorial);
     root.classList.toggle('tauron-case',slug==='tauron-search');
     root.classList.toggle('text-case',isLong);
+    root.classList.toggle('loyalty-layout',isLong && slug==='loyalty');
     root.classList.toggle('showcase-case',!!c && c.type==='showcase');
     if(!c){ root.innerHTML='<p>Project not found.</p>'; return; }
     var i=Math.max(0,ORDER.map(function(o){return o.slug}).indexOf(slug));

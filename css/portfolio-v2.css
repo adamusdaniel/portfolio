@@ -1022,3 +1022,24 @@ html.prototype-expanded body{position:fixed;inset-inline:0;width:100%;overflow:h
 @media(max-width:420px){
   .text-case .roles .details{grid-template-columns:minmax(0,1fr)}
 }
+
+/* Loyalty trial: align the cover, title and metadata on the wider track. */
+#caseRoot.loyalty-layout {
+  --loyalty-opening-width:min(100%,var(--case-cover-width));
+  --case-section-gap:clamp(56px,6vw,88px);
+  max-width:calc(var(--content) + 2 * var(--gutter));
+}
+#caseRoot.loyalty-layout .case-hero,
+#caseRoot.loyalty-layout .case-summary,
+#caseRoot.loyalty-layout .case-lead .kw{width:var(--loyalty-opening-width)}
+.loyalty-layout .case-title{width:100%;max-width:none}
+.loyalty-layout .case-summary .intro-lead{max-width:var(--case-reading-width)}
+#caseRoot.loyalty-layout .intro-lead p{font-size:clamp(18px,1.45vw,21px)}
+.loyalty-layout .roles .detail{padding:clamp(20px,2vw,28px)}
+@media(min-width:1100px){
+  #caseRoot.loyalty-layout {
+    --loyalty-opening-width:min(calc(100% - 176px),var(--case-cover-width));
+  }
+  .loyalty-layout .case-lead .case-top{position:absolute;inset:24px auto auto 0;width:auto;margin:0}
+  .loyalty-layout .roles .details{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
