@@ -510,9 +510,10 @@
   (function(){
     const config={
       behavior:"swirl",area:"dark",grain:"fine",
-      intensity:1.0,radius:400,pointerEnabled:true,grainScale:1.32,smoothing:0.075,
-      grainBase:9,cursorContrast:14,cursorLight:3,swirlAngle:.41,
-      waveAmount:14,waveLight:5,wavePeriod:13,desktopFPS:24,touchFPS:12,cardOverlap:96
+      intensity:1.0,radius:400,pointerEnabled:true,grainScale:2.3,smoothing:0.075,
+      baseGrainAmount:8,activeGrainBoost:52,swirlAngle:.41,
+      warmWashOpacity:.15,warmTaupe:[138,119,112],warmGrey:[196,178,168],warmBrown:[106,90,85],
+      desktopFPS:24,cardOverlap:96
     };
     const canvas=hero.querySelector('.hero-atmosphere');
     const gl=canvas.getContext('webgl',{alpha:false,antialias:false});
@@ -539,8 +540,9 @@
       varying vec2 vUV;
       uniform sampler2D uNoise;
       uniform vec2 uSize,uScreen,uOrigin,uPointer;
-      uniform float uAlpha,uRadius,uScale,uIntensity,uPhase,uWaveOn;
-      uniform float uGrainBase,uCursorContrast,uCursorLight,uSwirlAngle,uWaveAmount,uWaveLight;
+      uniform float uAlpha,uRadius,uScale,uIntensity;
+      uniform float uGrainBase,uCursorContrast,uWashOpacity,uSwirlAngle;
+      uniform vec3 uWarmTaupe,uWarmGrey,uWarmBrown;
       float sampleNoise(vec2 p){
         return texture2D(uNoise,(p+0.5)/512.0).r*2.0-1.0;
       }
@@ -558,9 +560,6 @@
             warped=uPointer+vec2(delta.x*c-delta.y*s,delta.x*s+delta.y*c);
           }
         }
-        float swell=sin(p.x*.006+p.y*.009-uPhase);
-        float sweep=cos(p.y*.012-p.x*.004+uPhase);
-        warped+=vec2(swell,sweep)*uWaveAmount*uWaveOn;
         vec2 samplePoint=warped*uScale;
         float grain=sampleNoise(samplePoint)*0.82
           +sampleNoise(samplePoint*0.41+vec2(101.0,21.0))*0.18;
@@ -572,8 +571,10 @@
         vec3 dark=vec3(43.0,40.0,40.0);
         vec3 base=r<0.5?mix(light,middle,r*2.0):mix(middle,dark,min(1.0,r*2.0-1.0));
         float amount=uGrainBase+f*uCursorContrast;
-        float lightShift=f*uCursorLight+(swell+sweep)*.5*uWaveLight*uWaveOn;
-        gl_FragColor=vec4((base+vec3(grain*amount*uIntensity+lightShift))/255.0,1.0);
+        vec3 warmCore=mix(uWarmTaupe,uWarmGrey,smoothstep(.35,1.0,f));
+        vec3 warm=mix(uWarmBrown,warmCore,sqrt(f));
+        vec3 tinted=mix(base,warm,f*uWashOpacity);
+        gl_FragColor=vec4((tinted+vec3(grain*amount*uIntensity))/255.0,1.0);
       }
     `);
     if(!vertex || !fragment) return;
@@ -604,11 +605,13 @@
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
     gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE,512,512,0,gl.LUMINANCE,gl.UNSIGNED_BYTE,noise);
-    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+    // Mip levels soften subpixel grain as device resolution and swirl change.
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
 
     const uniforms={};
-    for(const name of ['Noise','Size','Screen','Origin','Pointer','Alpha','Radius','Scale','Intensity','Phase','WaveOn','GrainBase','CursorContrast','CursorLight','SwirlAngle','WaveAmount','WaveLight']){
+    for(const name of ['Noise','Size','Screen','Origin','Pointer','Alpha','Radius','Scale','Intensity','GrainBase','CursorContrast','WashOpacity','SwirlAngle','WarmTaupe','WarmGrey','WarmBrown']){
       uniforms[name]=gl.getUniformLocation(program,'u'+name);
     }
     gl.uniform1i(uniforms.Noise,0);
@@ -617,15 +620,16 @@
     gl.uniform1f(uniforms.Intensity,config.intensity);
 
     for(const [name,value] of Object.entries({
-      GrainBase:config.grainBase,CursorContrast:config.cursorContrast,CursorLight:config.cursorLight,
-      SwirlAngle:config.swirlAngle,WaveAmount:config.waveAmount,WaveLight:config.waveLight
+      GrainBase:config.baseGrainAmount,CursorContrast:config.activeGrainBoost,
+      WashOpacity:config.warmWashOpacity,SwirlAngle:config.swirlAngle
     })) gl.uniform1f(uniforms[name],value);
 
+    gl.uniform3fv(uniforms.WarmTaupe,config.warmTaupe);
+    gl.uniform3fv(uniforms.WarmGrey,config.warmGrey);
+    gl.uniform3fv(uniforms.WarmBrown,config.warmBrown);
     const motion=window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
-    const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
     const featured=document.getElementById('featured');
     const pointer={x:0,y:0,alpha:0};
-    let phase=0,lastPaint=0;
     function documentTop(element){
       let y=0;
       for(let node=element;node;node=node.offsetParent) y+=node.offsetTop;
@@ -647,9 +651,8 @@
     }
     function draw(time){
       frame=0;
-      const wave=!reduced.matches && !navigator.connection?.saveData;
-      const interval=1000/(motion.matches?config.desktopFPS:config.touchFPS);
-      if(wave && lastPaint && time-lastPaint<interval-1){schedule();return;}
+      const interval=1000/config.desktopFPS;
+      if(lastTime && time-lastTime<interval-1){schedule();return;}
       const rect=canvas.getBoundingClientRect();
       if(!rect.width || !rect.height) return;
       const dpr=Math.min(window.devicePixelRatio||1,2);
@@ -673,9 +676,6 @@
         Math.hypot(pointer.x-x,pointer.y-y)<.2;
       if(settled){pointer.x=x;pointer.y=y;pointer.alpha=alpha;}
 
-      if(wave) phase=(phase+deltaTime/config.wavePeriod/1000*Math.PI*2)%(Math.PI*2);
-      gl.uniform1f(uniforms.Phase,phase);
-      gl.uniform1f(uniforms.WaveOn,Number(wave));
       gl.uniform2f(uniforms.Size,rect.width,rect.height);
       gl.uniform2f(uniforms.Screen,innerWidth,innerHeight);
       gl.uniform2f(uniforms.Origin,rect.left,rect.top);
@@ -683,16 +683,14 @@
       gl.uniform1f(uniforms.Alpha,pointer.alpha);
       gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
       canvas.classList.add('has-grain');
-      lastPaint=time;
-      lastTime=wave||!settled?time:0;
-      if(wave||!settled) schedule();
+      lastTime=settled?0:time;
+      if(!settled) schedule();
     }
     function leave(){target=null;schedule();}
     function reset(){
       cancelAnimationFrame(frame);
       frame=0;
       lastTime=0;
-      lastPaint=0;
       target=null;
       pointer.alpha=0;
     }
@@ -707,7 +705,6 @@
     const layoutObserver=new ResizeObserver(fitCanvas);
     layoutObserver.observe(hero);
     layoutObserver.observe(featured);
-    reduced.addEventListener('change',()=>{reset();schedule();});
     motion.addEventListener('change',()=>{reset();schedule();});
     document.addEventListener('visibilitychange',()=>{
       if(document.hidden) reset();
