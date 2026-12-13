@@ -22,7 +22,7 @@
   }
   function show(name,hash){
     cancelAnchorScroll();
-    if(name!=='case'){closeLb();closePrototypes();}
+    if(name!=='case'){closeLb();closePrototypes();closeShowcaseGallery();}
     if(name!=='case') document.title=(name==='all'?'Projects':name==='more'?'All projects':'Product Designer')+' · Daniel Adamus';
     var atHomeTop=name==='home'&&!hash;
     if(atHomeTop && hero.classList.contains('is-entering') && window.scrollY>0){
@@ -101,9 +101,9 @@
       ? ' width="'+meta.width+'" height="'+meta.height+'"'
       : '';
   }
-  function caseFigure(b,shot,framed){
+  function caseFigure(b,framed){
     var meta=Object.assign({},PORTFOLIO_PROJECTS.media[b.v]||{},b);
-    var cls=shot?'shot':'case-figure'+(b.mobile?' tauron-mobile is-mobile':(b.layout==='wide'||WIDE_CASE_IMAGES.has(b.v.replace(/^private\/archive\//,''))?' is-wide':'')+(b.layout==='wide'?' case-wide':''));
+    var cls='case-figure'+(b.mobile?' tauron-mobile is-mobile':(b.layout==='wide'||WIDE_CASE_IMAGES.has(b.v.replace(/^private\/archive\//,''))?' is-wide':'')+(b.layout==='wide'?' case-wide':''));
     var img='<img src="'+esc(im(b.v))+'" alt="'+esc(meta.alt||'Project interface')+'"'+imageDimensions(meta)+' loading="lazy">';
     if(framed) img='<div class="case-figure-frame">'+img+'</div>';
     var caption=meta.caption?'<figcaption>'+(meta.title?'<strong>'+esc(meta.title)+'</strong>':'')+esc(meta.caption)+'</figcaption>':'';
@@ -123,8 +123,8 @@
         if(external)frame='<div class="prototype-external-stage"><div class="prototype-external-fit"><div class="prototype-external-device"><div class="prototype-phone-status" aria-hidden="true"><span>9:41</span><span class="prototype-phone-island"></span><span>▰ ▰</span></div>'+frame+'<div class="prototype-phone-home" aria-hidden="true"><span></span></div></div></div></div>';
         return '<section class="case-prototype case-wide"'+(/^[a-z][a-z0-9-]*$/.test(b.id||'')?' id="'+b.id+'"':'')+' data-prototype="'+esc(b.v)+'"'+(external?' data-external-prototype="'+esc(external)+'"':'')+'><h2>'+esc(b.title)+'</h2>'+(b.description?'<p>'+esc(b.description).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')+'</p>':'')+'<dialog open class="prototype-player" role="region" aria-label="'+esc(b.title)+'"><div class="prototype-actions"><strong>'+esc(b.title)+'</strong><button type="button" class="btn ghost" data-prototype-restart><span>Restart</span></button><button type="button" class="btn ghost" data-prototype-fullscreen aria-expanded="false"><span>Fullscreen</span></button><button type="button" class="btn ghost" data-prototype-exit hidden><span>Close fullscreen</span></button></div>'+frame+'</dialog>'+(external?'<p class="prototype-external-note">Hosted on Lovable. Use fictional details only. If the embedded prototype does not display, <a href="'+esc(external)+'" target="_blank" rel="noopener noreferrer">open the prototype in a new tab</a>.</p>':'')+'</section>';
       }
-      if(b.t==='figure-grid') return '<div class="case-figure-grid">'+b.v.map(function(figure){return caseFigure(figure,false,true);}).join('')+'</div>';
-      if(b.t==='img') return caseFigure(b,false);
+      if(b.t==='figure-grid') return '<div class="case-figure-grid">'+b.v.map(function(figure){return caseFigure(figure,true);}).join('')+'</div>';
+      if(b.t==='img') return caseFigure(b);
       return '';
     })();
   }
@@ -161,9 +161,9 @@
     return {pills:pills, tiles:rest.length?'<div class="details">'+rest.map(tile).join('')+'</div>':''};
   }
   var LB={list:[],i:0,trigger:null,descriptions:[]};
-  function openLb(list,i,descriptions){
-    LB.list=list; LB.i=i; LB.trigger=document.activeElement;
-    LB.descriptions=descriptions || Array.from(document.querySelectorAll('#caseRoot .case-body figure img,#caseRoot .split-media img')).map(function(img){return img.alt;});
+  function openLb(list,i,descriptions,trigger){
+    LB.list=list; LB.i=i; LB.trigger=trigger||document.activeElement;
+    LB.descriptions=descriptions || Array.from(document.querySelectorAll('#caseRoot .case-body figure img')).map(function(img){return img.alt;});
     showLb(); document.getElementById('lb').classList.add('is-on'); document.body.style.overflow='hidden';
     document.getElementById('lbX').focus();
   }
@@ -186,24 +186,168 @@
   document.getElementById('lb').addEventListener('click',function(e){ if(e.target===this) closeLb(); });
   document.addEventListener('keydown',function(e){ if(!document.getElementById('lb').classList.contains('is-on')) return; if(e.key==='Escape') closeLb(); if(e.key==='ArrowRight') document.getElementById('lbN').click(); if(e.key==='ArrowLeft') document.getElementById('lbP').click(); });
   function closePrototypes(){document.querySelectorAll('[data-prototype]').forEach(function(host){if(host.resetPrototype)host.resetPrototype();});}
+  function showcaseImages(project){
+    const paths=new Map();
+    for(const key of [project.hero,...project.gallery]){
+      const path=im(key);
+      if(!path) continue;
+      const media=PORTFOLIO_PROJECTS.media[key]||{};
+      if(paths.has(path)){
+        const first=paths.get(path);
+        for(const [name,value] of Object.entries(media)){
+          if(first[name]==null || first[name]==='') first[name]=value;
+        }
+      } else paths.set(path,{...media,key});
+    }
+    return [...paths.values()].map(item=>({...item,
+      alt:item.alt||(item.key===project.hero?project.title+' — project overview':'Project interface')
+    }));
+  }
+  function showcaseGallery(images){
+    const thumb=(image,index,overview)=>'<button type="button" class="showcase-thumb" '+
+      (overview?'data-gallery-open':'data-gallery-select')+'="'+index+'" aria-label="'+
+      esc((overview?'Enlarge image ':'Show image ')+(index+1)+': '+image.alt)+'"'+
+      (overview?'':' aria-pressed="false"')+'><img src="'+esc(im(image.key))+'" alt=""'+imageDimensions(image)+' loading="lazy"></button>';
+    const captions=images.map((image,index)=>'<span data-gallery-caption="'+index+'">'+
+      (image.title?'<strong>'+esc(image.title)+'</strong> ':'')+esc(image.caption||'')+'</span>').join('');
+    return '<section class="showcase-gallery" aria-label="Project gallery">'+
+      '<div class="showcase-viewport"><button type="button" class="showcase-main" aria-label="Enlarge current image"><img alt=""></button>'+
+      '<button type="button" class="showcase-arrow showcase-previous" aria-label="Previous image">‹</button>'+
+      '<button type="button" class="showcase-arrow showcase-next" aria-label="Next image">›</button></div>'+
+      '<div class="showcase-caption-row"><div class="showcase-captions">'+captions+'</div>'+
+      '<span class="showcase-counter" aria-live="polite"></span></div>'+
+      '<div class="showcase-thumbs" aria-label="Choose an image">'+images.map((image,index)=>thumb(image,index,false)).join('')+'</div>'+
+      '<div class="showcase-actions"><button type="button" class="btn ghost" data-gallery-overview>View all images</button>'+
+      '<button type="button" class="btn ghost" data-gallery-expand>Expand image</button></div>'+
+      '<dialog class="showcase-dialog" aria-labelledby="gallery-overview-title"><div class="showcase-dialog-head">'+
+      '<h2 id="gallery-overview-title">All images</h2><button type="button" class="btn ghost" data-gallery-close autofocus>Close</button></div>'+
+      '<div class="showcase-overview-grid">'+images.map((image,index)=>thumb(image,index,true)).join('')+'</div></dialog></section>';
+  }
+
+  let clearShowcaseGallery=null;
+  function closeShowcaseGallery(){
+    if(clearShowcaseGallery) clearShowcaseGallery();
+    clearShowcaseGallery=null;
+  }
+  function bindShowcaseGallery(gallery,images){
+    const viewport=gallery.querySelector('.showcase-viewport');
+    const main=gallery.querySelector('.showcase-main');
+    const image=main.querySelector('img');
+    const dialog=gallery.querySelector('.showcase-dialog');
+    const overview=gallery.querySelector('[data-gallery-overview]');
+    const expand=gallery.querySelector('[data-gallery-expand]');
+    const previous=gallery.querySelector('.showcase-previous');
+    const next=gallery.querySelector('.showcase-next');
+    const strip=gallery.querySelector('.showcase-thumbs');
+    const thumbs=[...strip.children];
+    const captions=[...gallery.querySelectorAll('[data-gallery-caption]')];
+    const counter=gallery.querySelector('.showcase-counter');
+    const keys=images.map(item=>item.key), descriptions=images.map(item=>item.alt);
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+    let selected=-1, animation, gesture, swipedAt=-Infinity;
+
+    function select(index){
+      if(index===selected || index<0 || index>=images.length) return;
+      const item=images[index];
+      const animate=selected>=0 && !reduced.matches;
+      selected=index;
+      image.alt=item.alt;
+      image.src=im(item.key);
+      for(const size of ['width','height']){
+        if(Number.isInteger(item[size]) && item[size]>0) image.setAttribute(size,item[size]);
+        else image.removeAttribute(size);
+      }
+      animation?.cancel();
+      if(animate) animation=image.animate([{opacity:.35},{opacity:1}],{duration:170,easing:'ease-out'});
+      counter.textContent=String(index+1).padStart(2,'0')+' / '+String(images.length).padStart(2,'0');
+      previous.setAttribute('aria-disabled',String(index===0));
+      next.setAttribute('aria-disabled',String(index===images.length-1));
+      thumbs.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)));
+      captions.forEach((caption,i)=>{
+        caption.classList.toggle('is-current',i===index);
+        caption.setAttribute('aria-hidden',String(i!==index));
+      });
+      const thumb=thumbs[index].getBoundingClientRect(), row=strip.getBoundingClientRect();
+      if(thumb.left<row.left) strip.scrollLeft+=thumb.left-row.left;
+      if(thumb.right>row.right) strip.scrollLeft+=thumb.right-row.right;
+    }
+    function openImage(index,trigger){
+      openLb(keys,index,descriptions,trigger);
+    }
+    previous.addEventListener('click',()=>select(selected-1));
+    next.addEventListener('click',()=>select(selected+1));
+    main.addEventListener('click',()=>{
+      if(performance.now()-swipedAt>350) openImage(selected,main);
+    });
+    expand.addEventListener('click',()=>openImage(selected,expand));
+    overview.addEventListener('click',()=>dialog.showModal());
+    dialog.querySelector('[data-gallery-close]').addEventListener('click',()=>dialog.close());
+    thumbs.forEach((button,index)=>button.addEventListener('click',()=>select(index)));
+    dialog.querySelectorAll('[data-gallery-open]').forEach((button,index)=>button.addEventListener('click',()=>{
+      dialog.close();
+      openImage(index,overview);
+    }));
+    gallery.addEventListener('keydown',event=>{
+      if(dialog.open || event.altKey || event.ctrlKey || event.metaKey || !['ArrowLeft','ArrowRight'].includes(event.key)) return;
+      event.preventDefault();
+      select(selected+(event.key==='ArrowRight'?1:-1));
+      if(strip.contains(event.target)) thumbs[selected].focus({preventScroll:true});
+    });
+    viewport.addEventListener('pointerdown',event=>{
+      if(event.pointerType==='touch' && event.isPrimary && main.contains(event.target)){
+        gesture={id:event.pointerId,x:event.clientX,y:event.clientY};
+      }
+    });
+    viewport.addEventListener('pointercancel',()=>{gesture=null;});
+    viewport.addEventListener('pointerup',event=>{
+      if(gesture?.id!==event.pointerId) return;
+      const dx=event.clientX-gesture.x,dy=event.clientY-gesture.y;
+      gesture=null;
+      if(Math.abs(dx)>=40 && Math.abs(dx)>Math.abs(dy)*1.4){
+        swipedAt=performance.now();
+        select(selected+(dx<0?1:-1));
+      }
+    });
+
+    function fitSticky(){
+      const top=Math.ceil(nav.getBoundingClientRect().height)+(parseFloat(getComputedStyle(nav).top)||0)+24;
+      gallery.style.setProperty('--showcase-sticky-top',top+'px');
+      gallery.classList.toggle('can-stick',top+gallery.offsetHeight+16<=innerHeight);
+    }
+    const observer=new ResizeObserver(fitSticky);
+    observer.observe(nav);
+    observer.observe(gallery);
+    window.addEventListener('resize',fitSticky);
+    clearShowcaseGallery=()=>{
+      observer.disconnect();
+      window.removeEventListener('resize',fitSticky);
+      if(dialog.open) dialog.close();
+      animation?.cancel();
+    };
+    select(0);
+    fitSticky();
+  }
+
   function renderCase(slug){
     closePrototypes();
     closeLb();
+    closeShowcaseGallery();
     var c=CASES[slug], root=document.getElementById('caseRoot');
-    var isLong=c?.type==='long', useEditorial=!isLong && slug==='bezkartek';
-    root.classList.toggle('editorial-case',useEditorial);
+    var isLong=c?.type==='long';
     root.classList.toggle('tauron-case',slug==='tauron-search');
     root.classList.toggle('text-case',isLong);
     root.classList.toggle('showcase-case',!!c && c.type==='showcase');
     if(!c){ root.innerHTML='<p>Project not found.</p>'; return; }
     var i=Math.max(0,ORDER.map(function(o){return o.slug}).indexOf(slug));
     var prev=ORDER[(i-1+ORDER.length)%ORDER.length], next=ORDER[(i+1)%ORDER.length];
-    var d=splitDetails(c.details,c.metadataDisplay,isLong);
+    const showcaseFields=c.showcaseMetadataDisplay||
+      ['Role',c.details.some(([label])=>label==='Initiative')?'Initiative':'Client','Platform','Status'];
+    var d=splitDetails(c.details,isLong?c.metadataDisplay:showcaseFields,true);
     if(c.tags) d.pills='<div class="kw">'+c.tags.map(function(t){return '<span class="tag">'+esc(t)+'</span>'}).join('')+'</div>';
     var isPriv=!!(c&&c.private); var back='<div class="case-top"><a class="back" href="'+caseList()+'" data-go="all" aria-label="Back to projects"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 5l-7 7 7 7"/></svg></a></div>';
-    var title='<div class="title-row">'+((useEditorial||isLong)?'':'<a class="back back-sm" href="'+caseList()+'" data-go="all" aria-label="Back to projects"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 5l-7 7 7 7"/></svg></a>')+'<h1 class="case-title">'+c.title+'</h1></div>'+(c.subtitle?'<p class="case-sub">'+c.subtitle+'</p>':'');
+    var title='<div class="title-row"><h1 class="case-title">'+c.title+'</h1></div>'+(c.subtitle?'<p class="case-sub">'+c.subtitle+'</p>':'');
     var chapters=(c.chapters||[]).filter(function(chapter){return /^[a-z][a-z0-9-]*$/.test(chapter.id||'');});
-    var chapterNav=chapters.length?'<nav class="case-chapters'+(useEditorial?' case-reading':'')+'" aria-label="Case study chapters">'+chapters.map(function(chapter){return '<button type="button" data-case-anchor="'+chapter.id+'">'+esc(chapter.label)+'</button>';}).join('')+'</nav>':'';
+    var chapterNav=chapters.length?'<nav class="case-chapters" aria-label="Case study chapters">'+chapters.map(function(chapter){return '<button type="button" data-case-anchor="'+chapter.id+'">'+esc(chapter.label)+'</button>';}).join('')+'</nav>':'';
     var heroMeta=PORTFOLIO_PROJECTS.media[c.hero];
     var heroSize=imageDimensions(heroMeta);
     if(isLong && heroSize) root.style.setProperty('--case-hero-natural-width',heroMeta.width+'px');
@@ -212,23 +356,11 @@
     var hero=c.hero?'<div class="case-hero"'+heroStyle+'><img src="'+esc(im(c.hero))+'" alt="'+esc(c.title)+' — project overview"'+heroSize+' fetchpriority="high"></div>':'';
     var lead='<div class="case-lead">'+back+hero+d.pills+'</div>';
     function caseHead(intro){
-      if(isLong){
-        return '<div class="case-summary"><div class="case-head">'+title+
-          '<div class="case-body intro-lead">'+blocks(intro)+'</div></div>'+
-          (d.tiles?'<div class="roles">'+d.tiles+'</div>':'')+'</div>';
-      }
-      if(!useEditorial){
-        return '<div class="case-head">'+title+'<div class="case-body intro-lead">'+blocks(intro)+'</div></div>'+
-          '<div class="roles">'+(d.tiles||'<div class="details"></div>')+'</div>';
-      }
-      return '<div class="case-head case-reading">'+title+'</div>'+
-        '<div class="case-overview"><div class="case-body intro-lead case-reading">'+blocks(intro)+'</div>'+
-        (d.tiles?'<aside class="roles" aria-label="Project metadata">'+d.tiles+'</aside>':'')+'</div>';
+      return '<div class="case-summary"><div class="case-head">'+title+
+        '<div class="case-body intro-lead">'+blocks(intro)+'</div></div>'+
+        (d.tiles?'<div class="roles">'+d.tiles+'</div>':'')+'</div>';
     }
-    function editorial(content){
-      return useEditorial?'<div class="case-editorial">'+content+'</div>':content;
-    }
-    var body='';
+    var body='',galleryImages;
     if(c.type==='long'){
       body=lead+(function(){
         var bl=c.blocks, pd=bl.findIndex(function(b){return b.t==='h'&&/project description/i.test(b.v)}), s0, e0;
@@ -244,17 +376,15 @@
           '<div class="case-body long-body">'+blocks(rest)+'</div>';
       })();
     } else {
-      var k0=c.description.findIndex(function(b){return b.t==='h'}); if(k0<0) k0=c.description.length;
-      else if(k0===0 && c.description[0].v==='Project overview'){
-        k0=1;
-        while(k0<c.description.length && c.description[k0].t==='p') k0++;
-      }
-      var intro=c.description.slice(0,k0), rest=c.description.slice(k0);
-      body=editorial(lead+caseHead(intro)+(useEditorial?chapterNav:''))+
-        '<div class="split-track" id="splitTrack"><div class="split-stage"><div class="split">'+
-        '<div class="split-col"><div class="split-in split-media" id="spM">'+c.gallery.map(function(g){return caseFigure({v:g},true);}).join('')+'</div></div>'+
-        '<div class="split-col"><div class="split-in split-text" id="spT">'+(rest.length?'<div class="case-body">'+blocks(rest)+'</div>':'')+'</div></div>'+
-        '</div></div></div>';
+      const description=c.description.filter(block=>block.t!=='h'||!/^(design )?gallery$/i.test(block.v.trim()));
+      let split=description[0]?.t==='h' && /^project overview$/i.test(description[0].v.trim())?1:0;
+      while(split<description.length && description[split].t!=='h') split++;
+      galleryImages=showcaseImages(c);
+      body='<header class="showcase-header">'+back+d.pills+title+'</header>'+
+        '<div class="showcase-layout">'+showcaseGallery(galleryImages)+'<div class="showcase-text">'+
+        '<div class="case-body">'+blocks(description.slice(0,split))+'</div>'+
+        (d.tiles?'<div class="roles">'+d.tiles+'</div>':'')+
+        '<div class="case-body">'+blocks(description.slice(split))+'</div></div></div>';
     }
     var pool=isPriv?orderedProjects(VAULT.cards):ORDER;
     var more=pool.filter(function(card){return card.slug!==slug;}).slice(0,3);
@@ -318,10 +448,7 @@
       host.resetPrototype=function(){exitExpanded(false);if(window.visualViewport){window.visualViewport.removeEventListener('resize',fitExpandedViewport);window.visualViewport.removeEventListener('scroll',fitExpandedViewport);}window.removeEventListener('message',onPrototypeMessage);if(resizeObserver)resizeObserver.disconnect();serial++;frame.removeAttribute('src');frame.removeAttribute('srcdoc');frame.hidden=true;restart.disabled=false;notice.textContent='';};
       start();
     });
-    SP=null;
-    var sm=document.querySelectorAll('#spM img'), left=sm.length;
-    sm.forEach(function(i){ if(i.complete){ if(--left===0) splitLayout(); } else i.addEventListener('load',function(){ if(--left===0) splitLayout(); }); });
-    setTimeout(splitLayout,60); setTimeout(splitLayout,600);
+    if(galleryImages?.length) bindShowcaseGallery(root.querySelector('.showcase-gallery'),galleryImages);
     var hero=root.querySelector('.case-hero');
     if(hero && c.hero){
       hero.tabIndex=0; hero.setAttribute('role','button'); hero.setAttribute('aria-label','Enlarge project overview');
@@ -341,30 +468,6 @@
     document.title=c.title.replace(/<[^>]+>/g,'')+' · Daniel Adamus';
     setTimeout(checkReveal,50);
   }
-
-  /* showcase split: columns move together with the page; the shorter one stops at its end (top or bottom) */
-  var SP=null;
-  function splitLayout(){
-    var tr=document.getElementById('splitTrack'); if(!tr){ SP=null; return; }
-    if(innerWidth<=900){ tr.style.height=''; SP=null; return; }
-    var st=tr.querySelector('.split-stage'), vh=st.clientHeight, m=document.getElementById('spM'), x=document.getElementById('spT');
-    var mm=Math.max(0,m.scrollHeight-vh), mt=Math.max(0,x.scrollHeight-vh), L=Math.max(mm,mt);
-    tr.style.height=(L+vh)+'px';
-    var s=splitS(tr,L);
-    SP={tr:tr,m:m,x:x,mm:mm,mt:mt,L:L,last:s,pm:Math.min(s,mm),pt:Math.min(s,mt)};
-    splitApply();
-  }
-  function splitS(tr,L){ var top=parseFloat(getComputedStyle(tr.querySelector('.split-stage')).top)||0; return Math.max(0,Math.min(L,top-tr.getBoundingClientRect().top)); }
-  function splitApply(){ SP.m.style.transform='translate3d(0,'+(-SP.pm)+'px,0)'; SP.x.style.transform='translate3d(0,'+(-SP.pt)+'px,0)'; }
-  function splitTick(){
-    if(!SP) return;
-    var s=splitS(SP.tr,SP.L), d=s-SP.last; SP.last=s; if(!d) return;
-    SP.pm=Math.max(0,Math.min(SP.mm,SP.pm+d)); SP.pt=Math.max(0,Math.min(SP.mt,SP.pt+d));
-    if(s<=0){SP.pm=0;SP.pt=0} if(s>=SP.L){SP.pm=SP.mm;SP.pt=SP.mt}
-    splitApply();
-  }
-  window.addEventListener('scroll',function(){ requestAnimationFrame(splitTick); },{passive:true});
-  window.addEventListener('resize',function(){ splitLayout(); });
 
   /* Server-authorized private projects. Passwords and keys never enter storage. */
   var VAULT={open:false, after:null, cards:[], images:[], media:[], order:{first:[],last:[]}, prototypes:{}, generation:0};
@@ -429,7 +532,7 @@
     }
   }
   function clearVault(message){
-    closePrototypes();VAULT.generation++;
+    closePrototypes();closeShowcaseGallery();VAULT.generation++;
     Object.keys(CASES).forEach(function(k){ if(CASES[k].private) delete CASES[k]; });
     VAULT.images.forEach(function(k){ delete IMG[k]; });
     VAULT.media.forEach(function(k){ delete PORTFOLIO_PROJECTS.media[k]; });
@@ -438,7 +541,7 @@
     document.getElementById('lbImg').removeAttribute('src');
     document.getElementById('lbC').textContent='';
     document.getElementById('more-grid').replaceChildren();
-    if(wasPrivate){ document.getElementById('caseRoot').replaceChildren(); SP=null; }
+    if(wasPrivate){ document.getElementById('caseRoot').replaceChildren(); }
     VAULT.open=false; VAULT.prototypes={}; VAULT.order={first:[],last:[]}; VAULT.cards=[]; VAULT.images=[]; VAULT.media=[]; VAULT.after=null;
     document.getElementById('lockPass').value='';
     document.getElementById('lockErr').textContent=message||'';

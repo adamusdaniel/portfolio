@@ -71,10 +71,33 @@ try {
    await recipient.locator('#caseRoot h1').waitFor();
    assert(!await recipient.evaluate(()=>document.documentElement.scrollWidth>innerWidth),slug+' overflow '+width);
    if(['gratefulme','bezkartek','swissprive','krainazdrowia'].includes(slug)) {
-    assert.equal(await recipient.locator('#splitTrack').count(),1);
-    assert((await recipient.locator('#splitTrack').boundingBox()).width>=width*0.85);
-    assert.equal(await recipient.locator('#splitTrack .split-col').count(),2);
-    assert.equal(await recipient.locator('.split-stage').evaluate(e=>getComputedStyle(e).position),width>900?'sticky':'static');
+    const gallery=recipient.locator('.showcase-gallery');
+    const main=gallery.locator('.showcase-main img');
+    await gallery.waitFor();
+    assert.equal(await main.count(),1);
+    assert.equal(await recipient.locator('.case-hero,#splitTrack').count(),0);
+    const total=await gallery.locator('[data-gallery-select]').count();
+    assert(total>1);
+    const counter=gallery.locator('.showcase-counter');
+    assert.match(await counter.textContent(),/^01 \/ /);
+    await gallery.getByRole('button',{name:'Next image',exact:true}).click();
+    assert.match(await counter.textContent(),/^02 \/ /);
+    const selected=await main.getAttribute('src');
+    assert(selected.startsWith('/api/private/images/'));
+    await main.evaluate(img=>img.decode());
+    const overview=gallery.getByRole('button',{name:'View all images'});
+    await overview.click();
+    const dialog=gallery.getByRole('dialog',{name:'All images'});
+    assert.equal(await dialog.getByRole('button',{name:/Enlarge image/}).count(),total);
+    await dialog.getByRole('button',{name:/Enlarge image 1:/}).click();
+    await recipient.locator('#lb.is-on').waitFor();
+    assert.equal(await recipient.locator('#lbC').textContent(),'1 / '+total);
+    await recipient.keyboard.press('Escape');
+    assert.equal(await main.getAttribute('src'),selected);
+    assert(await overview.evaluate(el=>el===document.activeElement));
+    await recipient.locator('.case-more').scrollIntoViewIfNeeded();
+    assert.equal(await main.getAttribute('src'),selected);
+    assert.equal(await gallery.evaluate(el=>getComputedStyle(el).position),width>=960?'sticky':'static');
    }
    for(const image of await recipient.locator('#caseRoot .case-hero img,#caseRoot figure img').all()) {
     await image.scrollIntoViewIfNeeded();await image.evaluate(i=>i.decode());
@@ -82,24 +105,6 @@ try {
     const size=await image.evaluate(i=>({w:i.getBoundingClientRect().width,h:i.getBoundingClientRect().height,nw:i.naturalWidth,nh:i.naturalHeight}));
     assert(size.w<=size.nw+1,slug+' image enlarged at '+width);
     assert(Math.abs(size.w/size.h-size.nw/size.nh)<0.015,slug+' distorted image at '+width);
-   }
-   if(width>900 && slug==='gratefulme') {
-    const geometry=await recipient.evaluate(()=>{
-      document.querySelectorAll('.split-col').forEach(e=>e.scrollTop=0);
-      const track=document.getElementById('splitTrack'),stage=track.querySelector('.split-stage');
-      const h=stage.clientHeight,top=parseFloat(getComputedStyle(stage).top);
-      return {start:track.getBoundingClientRect().top+scrollY-top,length:parseFloat(track.style.height)-h,media:Math.max(0,document.getElementById('spM').scrollHeight-h),text:Math.max(0,document.getElementById('spT').scrollHeight-h)};
-    });
-    for(const fraction of [0,.5,1,0]) {
-      await recipient.evaluate(y=>window.scrollTo({top:y,behavior:'instant'}),geometry.start+geometry.length*fraction);
-      await recipient.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
-      const positions=await recipient.evaluate(()=>({media:-new DOMMatrix(getComputedStyle(document.getElementById('spM')).transform).m42,text:-new DOMMatrix(getComputedStyle(document.getElementById('spT')).transform).m42}));
-      assert(positions.media>=-2&&positions.media<=geometry.media+2);
-      assert(positions.text>=-2&&positions.text<=geometry.text+2);
-      if(fraction===0){assert(positions.media<2);assert(positions.text<2);}
-      if(fraction===1){assert(Math.abs(positions.media-geometry.media)<2);assert(Math.abs(positions.text-geometry.text)<2);}
-      if(fraction===.5) assert(positions.media>0);
-    }
    }
    if(process.env.PORTFOLIO_TEST_SCREENSHOTS && width===1440 && slug==='gratefulme'){await recipient.evaluate(()=>window.scrollTo(0,0));await recipient.screenshot({path:'work/gratefulme-wide.png'});}
   }

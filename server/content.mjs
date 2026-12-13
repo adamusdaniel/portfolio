@@ -1,12 +1,15 @@
-export function validateMetadataDisplay(project) {
-  const labels=project.metadataDisplay;
+function validateMetadataSelection(project,labels,type) {
   if(labels===undefined) return;
-  if(project.type!=='long' || !Array.isArray(labels) || !labels.length || labels.length>4 ||
+  if(project.type!==type || !Array.isArray(labels) || !labels.length || labels.length>4 ||
      new Set(labels).size!==labels.length ||
      !labels.every(label=>typeof label==='string' && label.trim() && !/keyword/i.test(label) &&
        project.details?.filter(detail=>Array.isArray(detail) && detail[0]===label && typeof detail[1]==='string' && detail[1].trim()).length===1)){
     throw new Error('Metadane do wyświetlenia muszą wskazywać od jednego do czterech istniejących pól projektu.');
   }
+}
+export function validateMetadataDisplay(project) {
+  validateMetadataSelection(project,project.metadataDisplay,'long');
+  validateMetadataSelection(project,project.showcaseMetadataDisplay,'showcase');
 }
 const publicSlugs = new Set(['buchfix','loyalty','niewidomi']);
 export function validateContent(data) {
