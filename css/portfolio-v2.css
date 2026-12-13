@@ -64,29 +64,30 @@ p{margin:0}
   .hero{--circle:min(clamp(420px,36vw,620px), calc(100svh - 240px));--bandh:max(calc(var(--circle) * .72), 330px);min-height:calc(100svh - 112px - 56px);display:flex;flex-direction:column;justify-content:center;padding-block:calc(var(--circle) * .14)}
 }
 .band{color:var(--ink-on-band);min-height:var(--bandh);position:relative}
-.band::before{content:"";position:absolute;inset:0;background:var(--band);pointer-events:none}
+/* Composite the band and circle together, so their tint never doubles. */
+.band::before{
+  --circle-x:calc(100% - max(var(--gutter), (100% - var(--content)) / 2) - var(--circle) / 2);
+  --circle-y:50%;
+  --circle-radius:calc(var(--circle) * var(--hero-circle-reveal) / 2);
+  --hero-surface-mask:
+    linear-gradient(#000,#000) left center / var(--hero-band-reveal) calc(100% - var(--circle)) no-repeat,
+    radial-gradient(circle at var(--circle-x) var(--circle-y),#000 max(0px,calc(var(--circle-radius) - 1px)),transparent var(--circle-radius));
+  content:"";
+  position:absolute;
+  inset:calc(var(--circle) / -2) 0;
+  pointer-events:none;
+  background:color-mix(in srgb,var(--band) 72%,transparent);
+  -webkit-backdrop-filter:blur(3px);
+  backdrop-filter:blur(3px);
+  -webkit-mask:var(--hero-surface-mask);
+  mask:var(--hero-surface-mask);
+}
 .band .container{position:relative;min-height:var(--bandh);display:flex;align-items:center}
 .hero-text{max-width:50%;padding-block:56px;position:relative;z-index:1}
 .hero-text h1{font-size:clamp(44px,4.63vw,80px);font-weight:800;line-height:1.36;color:var(--ink-on-band)}
 .hero-text p{font-size:clamp(18px,1.85vw,32px);color:var(--ink-on-band-2);margin-top:8px;line-height:1.37;font-weight:400}
 /* circle is part of the band; photo sits inside the union of band + circle */
 .shape{position:absolute;right:var(--gutter);top:50%;width:var(--circle);height:var(--circle);transform:translateY(-50%);pointer-events:none}
-.shape::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--band)}
-.band::before,.shape::before{
-  background:color-mix(in srgb,var(--band) 90%,transparent);
-  -webkit-backdrop-filter:blur(5px);
-  backdrop-filter:blur(5px);
-}
-/* Show the circle fill only where it extends beyond the band. */
-@media(min-width:1001px){
-  .shape::before{
-    --band-edge:max(0px,calc((var(--circle) - var(--hero-band-height,var(--bandh))) / 2));
-    clip-path:polygon(0 0,100% 0,100% var(--band-edge),0 var(--band-edge),0 calc(100% - var(--band-edge)),100% calc(100% - var(--band-edge)),100% 100%,0 100%);
-  }
-}
-@media(max-width:1000px){
-  .shape::before{clip-path:inset(0 0 55% 0)}
-}
 .shape .ph{position:absolute;inset:0;
   -webkit-mask-image:radial-gradient(circle closest-side at 50% 50%,#000 calc(100% - .5px),transparent 100%),linear-gradient(#000,#000);
   mask-image:radial-gradient(circle closest-side at 50% 50%,#000 calc(100% - .5px),transparent 100%),linear-gradient(#000,#000);
@@ -96,6 +97,7 @@ p{margin:0}
 .shape img{position:absolute;left:9.5%;top:6.75%;width:82.6%;max-width:none;height:auto}
 @media(max-width:1000px){
   .hero{--circle:min(72vw,360px);margin-top:calc(var(--circle) * .45 + 40px);min-height:0;padding-block:0}
+  .band::before{--circle-x:50%;--circle-y:calc(var(--circle) * .55)}
   .band .container{flex-direction:column;align-items:center;text-align:center;padding-top:calc(var(--circle) * .55)}
   .hero-text{max-width:none;padding-block:16px 40px}
   .shape{right:auto;left:50%;top:0;transform:translate(-50%,-45%)}
@@ -107,14 +109,24 @@ p{margin:0}
 }
 /* entrance */
 @keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@property --hero-band-reveal {
+  syntax:"<percentage>";
+  inherits:false;
+  initial-value:100%;
+}
+@property --hero-circle-reveal {
+  syntax:"<number>";
+  inherits:false;
+  initial-value:1;
+}
 @keyframes hero-band-enter {
-  from { clip-path:inset(0 100% 0 0); }
-  to { clip-path:inset(0); }
+  from { --hero-band-reveal:0%; }
+  to { --hero-band-reveal:100%; }
 }
 @keyframes hero-circle-enter {
-  from { opacity:0; transform:scale(.72); }
-  68% { opacity:1; transform:scale(1.045); }
-  to { opacity:1; transform:scale(1); }
+  from { --hero-circle-reveal:0; }
+  68% { --hero-circle-reveal:1.045; }
+  to { --hero-circle-reveal:1; }
 }
 @keyframes hero-portrait-enter {
   from { opacity:0; transform:translateY(8px) scale(.98); }
@@ -122,9 +134,8 @@ p{margin:0}
 }
 @media (prefers-reduced-motion:no-preference) {
   .hero { --hero-band-time:950ms; --hero-circle-delay:620ms; --hero-circle-time:680ms; --hero-portrait-delay:930ms; --hero-portrait-time:720ms; }
-  .hero.is-entering .band::before { animation:hero-band-enter var(--hero-band-time) cubic-bezier(.28,.55,.27,1) both; }
+  .hero.is-entering .band::before { animation:hero-band-enter var(--hero-band-time) cubic-bezier(.28,.55,.27,1) both,hero-circle-enter var(--hero-circle-time) var(--ease) var(--hero-circle-delay) both; }
   .hero.is-entering .hero-text { animation:rise 420ms var(--ease) 170ms both; }
-  .hero.is-entering .shape::before { animation:hero-circle-enter var(--hero-circle-time) var(--ease) var(--hero-circle-delay) both; }
   .hero.is-entering .shape img { animation:hero-portrait-enter var(--hero-portrait-time) var(--ease) var(--hero-portrait-delay) both; }
   .hero.is-entering:focus-within .band::before,.hero.is-entering:focus-within .hero-text { animation:none; }
   @media (max-width:1000px) {
