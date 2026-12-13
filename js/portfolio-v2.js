@@ -22,7 +22,7 @@
   }
   function show(name,hash){
     cancelAnchorScroll();
-    if(name!=='case'){closeLb();closePrototypes();closeShowcaseGallery();}
+    if(name!=='case'){closeLb();closeCaseInteractions();closeShowcaseGallery();}
     if(name!=='case') document.title=(name==='all'?'Projects':name==='more'?'All projects':'Product Designer')+' · Daniel Adamus';
     var atHomeTop=name==='home'&&!hash;
     if(atHomeTop && hero.classList.contains('is-entering') && window.scrollY>0){
@@ -125,6 +125,7 @@
       }
       if(b.t==='figure-grid') return '<div class="case-figure-grid">'+b.v.map(function(figure){return caseFigure(figure,true);}).join('')+'</div>';
       if(b.t==='img') return caseFigure(b);
+      if(b.t==='interactive-figure' && b.component==='consultation-tour') return ConsultationTour.render(b,im(b.v),esc);
       return '';
     })();
   }
@@ -185,7 +186,10 @@
   document.getElementById('lbN').addEventListener('click',function(){ LB.i=(LB.i+1)%LB.list.length; showLb(); });
   document.getElementById('lb').addEventListener('click',function(e){ if(e.target===this) closeLb(); });
   document.addEventListener('keydown',function(e){ if(!document.getElementById('lb').classList.contains('is-on')) return; if(e.key==='Escape') closeLb(); if(e.key==='ArrowRight') document.getElementById('lbN').click(); if(e.key==='ArrowLeft') document.getElementById('lbP').click(); });
-  function closePrototypes(){document.querySelectorAll('[data-prototype]').forEach(function(host){if(host.resetPrototype)host.resetPrototype();});}
+  function closeCaseInteractions(){
+    document.querySelectorAll('[data-prototype]').forEach(host=>host.resetPrototype?.());
+    document.querySelectorAll('[data-consultation-tour]').forEach(host=>host.__consultationTour?.destroy());
+  }
   function showcaseImages(project){
     const paths=new Map();
     const cover=im(project.hero);
@@ -312,7 +316,7 @@
   }
 
   function renderCase(slug){
-    closePrototypes();
+    closeCaseInteractions();
     closeLb();
     closeShowcaseGallery();
     var c=CASES[slug], root=document.getElementById('caseRoot');
@@ -374,6 +378,8 @@
     var more=pool.filter(function(card){return card.slug!==slug;}).slice(0,3);
     var nav='<div class="case-more"><h2 class="section-title">More projects</h2><div class="grid">'+projectGrid(more)+'</div></div>';
     root.innerHTML=body+nav;
+    const tours=(c.blocks||c.description||[]).filter(block=>block.t==='interactive-figure' && block.component==='consultation-tour');
+    root.querySelectorAll('[data-consultation-tour]').forEach((host,index)=>ConsultationTour.mount(host,tours[index]));
     root.querySelectorAll('[data-case-anchor]').forEach(function(button){button.addEventListener('click',function(){var heading=root.querySelector('#'+button.dataset.caseAnchor);if(heading)scrollToSection(heading,true);});});
     root.querySelectorAll('[data-prototype]').forEach(function(host){
       var player=host.querySelector('.prototype-player'),frame=host.querySelector('iframe'),restart=host.querySelector('[data-prototype-restart]'),serial=0;
@@ -516,7 +522,7 @@
     }
   }
   function clearVault(message){
-    closePrototypes();closeShowcaseGallery();VAULT.generation++;
+    closeCaseInteractions();closeShowcaseGallery();VAULT.generation++;
     Object.keys(CASES).forEach(function(k){ if(CASES[k].private) delete CASES[k]; });
     VAULT.images.forEach(function(k){ delete IMG[k]; });
     VAULT.media.forEach(function(k){ delete PORTFOLIO_PROJECTS.media[k]; });

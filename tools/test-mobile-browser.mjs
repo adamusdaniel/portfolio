@@ -172,9 +172,26 @@ try{
     await page.screenshot({path:path.join(screenshotDir,(hash.startsWith('#project/')?'long-':'showcase-')+width+'.png')});
    }
    await page.evaluate(()=>window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}));await geometry(hash+' bottom '+width);
-   const figure=page.locator('#caseRoot figure').first();
+   const figure=page.locator('#caseRoot figure[data-image-key]').first();
    if(await figure.count()){
     await figure.focus();await page.keyboard.press('Enter');await page.locator('#lb.is-on').waitFor();assert(!await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1));await page.keyboard.press('Escape');assert(await figure.evaluate(e=>e===document.activeElement));
+   }
+   const tour=page.locator('[data-consultation-tour]');
+   if(await tour.count()){
+    const markers=tour.locator('.ct__marker');
+    const panel=tour.locator('.ct__panel');
+    assert.equal(await markers.count(),6);
+    assert(await panel.isHidden());
+    const control=width<=640?tour.locator('.ct__feature-picker button').first():markers.first();
+    await control.focus();
+    await page.keyboard.press('Enter');
+    assert(await panel.isVisible());
+    assert.match(await tour.locator('[data-ct-count]').textContent(),/Feature 01 \/ 06/);
+    await geometry('interactive figure '+width);
+    assert(await page.locator('#lb').isHidden());
+    await page.keyboard.press('Escape');
+    assert(await panel.isHidden());
+    assert(await control.evaluate(e=>e===document.activeElement));
    }
    const expander=page.locator('[data-prototype-fullscreen]').first();
    if(await expander.count()){

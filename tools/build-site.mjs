@@ -10,7 +10,7 @@ if(JSON.stringify(Object.keys(data.cases).sort())!==JSON.stringify(['buchfix','l
 Object.values(data.cases).forEach(validateMetadataDisplay);
 // Copy only assets referenced by the three public cases and the shared shell.
 // No legacy HTML, project folders, thumbnails or server source can reach the CDN.
-const files=['index.html','content/projects.js','css/portfolio-v2.css','js/portfolio-v2.js','images/favicon-white.svg','images/thumbnail-v2.png','files/DanielAdamusCV.pdf','robots.txt','sitemap.xml',...new Set(Object.values(data.images).filter(v=>!v.startsWith('data:')))];
+const files=['index.html','content/projects.js','css/portfolio-v2.css','js/portfolio-v2.js','js/consultation-tour.js','css/consultation-tour.css','images/favicon-white.svg','images/thumbnail-v2.png','files/DanielAdamusCV.pdf','robots.txt','sitemap.xml',...new Set(Object.values(data.images).filter(v=>!v.startsWith('data:')))];
 for(const name of files) {
  if(name.includes('..')||path.isAbsolute(name)) throw Error('Unsafe public asset');
  await mkdir(path.dirname(path.join(out,name)),{recursive:true});await cp(path.join(root,name),path.join(out,name));

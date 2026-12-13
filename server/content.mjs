@@ -11,6 +11,27 @@ export function validateMetadataDisplay(project) {
   validateMetadataSelection(project,project.metadataDisplay,'long');
   validateMetadataSelection(project,project.showcaseMetadataDisplay,'showcase');
 }
+function validateInteractiveFigure(block) {
+  const {width,height,features}=block;
+  const text=(value,max)=>typeof value==='string' && value.trim() && value.length<=max;
+  const point=(values,length)=>Array.isArray(values) && values.length===length &&
+    values.every(value=>Number.isFinite(value) && value>=0);
+  if(block.component!=='consultation-tour' || !Number.isInteger(width) || width<1 ||
+     !Number.isInteger(height) || height<1 || !text(block.alt,500) || !text(block.caption,1000) ||
+     !Array.isArray(features) || features.length<2 || features.length>12){
+    throw Error('Nieprawidłowa konfiguracja interaktywnej ilustracji.');
+  }
+  for(const feature of features){
+    if(!feature || !text(feature.title,120) || !text(feature.description,1000) ||
+       !point(feature.rect,4) || !point(feature.point,2)){
+      throw Error('Nieprawidłowy punkt interaktywnej ilustracji.');
+    }
+    const [x,y,w,h]=feature.rect,[px,py]=feature.point;
+    if(!w || !h || x+w>width || y+h>height || px<x || px>x+w || py<y || py>y+h){
+      throw Error('Punkt interaktywnej ilustracji leży poza przewidzianym obszarem.');
+    }
+  }
+}
 const publicSlugs = new Set(['buchfix','loyalty','niewidomi']);
 export function validateContent(data) {
   if (!data || !Array.isArray(data.cards) || !data.cases || !data.img || typeof data.cases!=='object' || typeof data.img!=='object') throw new Error('Wymagane cards, cases i img.');
@@ -37,7 +58,10 @@ export function validateContent(data) {
     }
     if(value.hero) privateImage(value.hero);
     if(Array.isArray(value.gallery)) value.gallery.forEach(privateImage);
-    for(const block of [...(value.blocks || []),...(value.description || [])]) if(block.t==='img') privateImage(block.v);
+    for(const block of [...(value.blocks || []),...(value.description || [])]){
+      if(block.t==='img'||block.t==='interactive-figure') privateImage(block.v);
+      if(block.t==='interactive-figure') validateInteractiveFigure(block);
+    }
     for(const block of [...(value.blocks||[]),...(value.description||[])])if(block.t==='prototype'){
       if(typeof block.v!=='string'||typeof block.title!=='string'||!block.title.trim()||(block.externalUrl!==undefined ? block.externalUrl!=='https://teleporady-rejestracja-wizyty-prototyp.lovable.app/' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(block.v) : !Object.hasOwn(data.prototypes||{},block.v)))throw Error('Brak prototypu lub jego tytułu.');
     }
