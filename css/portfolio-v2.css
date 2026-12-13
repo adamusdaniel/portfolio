@@ -891,7 +891,7 @@ html.prototype-expanded body{position:fixed;inset-inline:0;width:100%;overflow:h
   background:var(--tile);
   border-radius:24px;
 }
-.protected-form { margin:0; border-top:1px solid var(--tile); padding-top:20px; }
+.protected-form { margin:0; }
 .protected-form .lock-row { display:grid; grid-template-columns:minmax(0,1fr); }
 .protected-form .lock-err { min-height:0; }
 .protected-form .lock-err:empty { position:absolute; }
@@ -904,11 +904,21 @@ html.prototype-expanded body{position:fixed;inset-inline:0;width:100%;overflow:h
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
   gap:var(--space-stack);
+  border-top:1px solid var(--tile);
+  margin-top:8px;
+  padding-top:28px;
 }
 .teaser-category { display:grid; align-content:start; gap:8px; min-width:0; background:var(--tile); border-radius:12px; padding:12px; }
 .teaser-category h3 { margin:0; font:var(--t-value); }
 .teaser-category .tag { white-space:normal; font-size:12px; padding:2px 6px; }
 .teaser-icon { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.7; }
+@media (max-width:767px) {
+  .hero-text .v3-actions,.portfolio-access-actions { justify-content:center; flex-wrap:nowrap; gap:8px; }
+  .hero-text .v3-actions .btn,.portfolio-access-actions .btn {
+    gap:6px; min-height:44px; padding-inline:clamp(10px,3vw,20px); font-size:clamp(14px,4vw,16px);
+  }
+  .protected-panel { padding:clamp(20px,5vw,32px); }
+}
 @media (max-width:359px) {
   .teaser-grid { grid-template-columns:minmax(0,1fr); }
 }
@@ -918,9 +928,9 @@ html.prototype-expanded body{position:fixed;inset-inline:0;width:100%;overflow:h
     grid-template-areas:"intro form" "categories categories";
     column-gap:var(--space-head);
   }
-  .protected-form { grid-area:form; border-top:0; padding-top:0; }
+  .protected-form { grid-area:form; }
   .protected-intro { grid-area:intro; }
-  .teaser-grid { grid-area:categories; border-top:1px solid var(--tile); padding-top:20px; }
+  .teaser-grid { grid-area:categories; }
 }
 @media (min-width:1200px) {
   .teaser-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
