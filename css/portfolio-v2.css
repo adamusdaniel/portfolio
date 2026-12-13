@@ -881,15 +881,15 @@ html.prototype-expanded body{position:fixed;inset-inline:0;width:100%;overflow:h
 /* Project openings share the cover width. */
 #caseRoot:is(.text-case,.showcase-case){
   --case-cover-width:960px;
+  --case-section-gap:clamp(56px,6vw,88px);
+  --case-block-gap:32px;
+  --case-metadata-gap:16px;
   --case-opening-width:min(100%,var(--case-cover-width),var(--case-hero-natural-width,var(--case-cover-width)));
   max-width:calc(var(--content) + 2 * var(--gutter));
 }
 #caseRoot.text-case {
   --case-reading-width:720px;
   --case-content-gap:16px;
-  --case-metadata-gap:16px;
-  --case-block-gap:32px;
-  --case-section-gap:clamp(56px,6vw,88px);
   --case-w:var(--case-cover-width);
 }
 .text-case :is(.case-lead .case-top,.case-chapters,.long-body > *) {
@@ -912,13 +912,13 @@ html.prototype-expanded body{position:fixed;inset-inline:0;width:100%;overflow:h
 .text-case .intro-lead{margin-top:0;gap:var(--case-content-gap)}
 #caseRoot.text-case .intro-lead p{font:var(--t-body);font-size:clamp(17px,1.32vw,19px)}
 .text-case .roles{margin-top:var(--case-block-gap)}
-.text-case .roles .details{
+:is(.text-case,.showcase-case) .roles .details{
   grid-template-columns:repeat(2,minmax(0,1fr));
   gap:var(--case-metadata-gap);
 }
-.text-case .roles .detail:last-child:nth-child(odd){grid-column:auto}
-.text-case .roles .detail{padding:clamp(20px,2vw,28px)}
-.text-case .roles .detail strong{overflow-wrap:anywhere}
+:is(.text-case,.showcase-case) .roles .detail:last-child:nth-child(odd){grid-column:auto}
+:is(.text-case,.showcase-case) .roles .detail{padding:clamp(20px,2vw,28px)}
+:is(.text-case,.showcase-case) .roles .detail strong{overflow-wrap:anywhere}
 .text-case .case-chapters{margin-top:var(--case-block-gap);margin-bottom:0}
 .text-case .long-body {
   max-width:var(--case-cover-width);
@@ -932,14 +932,14 @@ html.prototype-expanded body{position:fixed;inset-inline:0;width:100%;overflow:h
 .text-case .long-body>figure{margin-block:var(--case-content-gap)}
 .text-case .long-body>.case-prototype{margin-block:var(--case-content-gap)}
 @media(max-width:640px){
+  #caseRoot:is(.text-case,.showcase-case){--case-block-gap:24px}
   #caseRoot.text-case{
     --case-content-gap:12px;
-    --case-block-gap:24px;
   }
   .text-case .case-lead .case-top{margin-bottom:8px}
 }
 @media(max-width:420px){
-  .text-case .roles .details{grid-template-columns:minmax(0,1fr)}
+  :is(.text-case,.showcase-case) .roles .details{grid-template-columns:minmax(0,1fr)}
 }
 
 @media(min-width:1100px){
@@ -947,11 +947,12 @@ html.prototype-expanded body{position:fixed;inset-inline:0;width:100%;overflow:h
     --case-opening-width:min(calc(100% - 176px),var(--case-cover-width),var(--case-hero-natural-width,var(--case-cover-width)));
   }
   .text-case .case-lead .case-top{position:absolute;inset:24px auto auto 0;width:auto;margin:0}
-  .text-case .roles .details{grid-template-columns:repeat(4,minmax(0,1fr))}
+  :is(.text-case,.showcase-case) .roles .details{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 
 /* Showcases are a natural grid: only the gallery may stick, within this section. */
-.showcase-header{position:relative;display:grid;gap:12px;padding-top:24px}
+.showcase-header{--showcase-header-gap:12px;position:relative;display:grid;gap:var(--showcase-header-gap);padding-top:24px}
+.showcase-header .roles{margin-top:calc(var(--case-block-gap) - var(--showcase-header-gap))}
 #caseRoot.showcase-case :is(.showcase-header > *,.showcase-layout){
   width:var(--case-opening-width);
   max-width:none;
@@ -965,15 +966,11 @@ html.prototype-expanded body{position:fixed;inset-inline:0;width:100%;overflow:h
 @media(min-width:1100px){
   #caseRoot.showcase-case .showcase-header .case-top{position:absolute;inset:24px auto auto 0;width:auto;margin:0}
 }
-.showcase-layout{display:grid;gap:clamp(24px,4vw,48px);align-items:start;margin-top:var(--space-head)}
+.showcase-layout{display:grid;gap:clamp(24px,4vw,48px);align-items:start;margin-top:var(--case-section-gap)}
 .showcase-gallery,.showcase-text{min-width:0;display:grid;gap:12px}
 .showcase-text{gap:var(--space-head)}
 .showcase-text .case-body{max-width:none}
 .showcase-text .case-body > :first-child{margin-top:0}
-.showcase-text .roles{margin:0}
-.showcase-text .roles .details{grid-template-columns:repeat(2,minmax(0,1fr))}
-.showcase-text .roles .detail:last-child:nth-child(odd){grid-column:auto}
-.showcase-text .roles .detail strong{overflow-wrap:anywhere}
 .showcase-viewport{
   position:relative;display:grid;aspect-ratio:3/2;min-width:0;
   background:var(--tile);border-radius:16px;touch-action:pan-y;
@@ -1018,7 +1015,4 @@ html.prototype-expanded body{position:fixed;inset-inline:0;width:100%;overflow:h
 }
 @media(max-width:640px){
   .showcase-header{padding-top:8px}
-}
-@media(max-width:359px){
-  .showcase-text .roles .details{grid-template-columns:minmax(0,1fr)}
 }

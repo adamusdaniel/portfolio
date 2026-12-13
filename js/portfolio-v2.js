@@ -365,9 +365,9 @@
       while(split<description.length && description[split].t!=='h') split++;
       galleryImages=showcaseImages(c);
       body='<header class="showcase-header">'+back+hero+d.pills+title+
-        '<div class="case-body intro-lead">'+blocks(description.slice(introStart,split))+'</div></header>'+
+        '<div class="case-body intro-lead">'+blocks(description.slice(introStart,split))+'</div>'+
+        (d.tiles?'<div class="roles">'+d.tiles+'</div>':'')+'</header>'+
         '<div class="showcase-layout">'+(galleryImages.length?showcaseGallery(galleryImages):'')+'<div class="showcase-text">'+
-        (d.tiles?'<div class="roles">'+d.tiles+'</div>':'')+
         '<div class="case-body">'+blocks(description.slice(split))+'</div></div></div>';
     }
     var pool=isPriv?orderedProjects(VAULT.cards):ORDER;
