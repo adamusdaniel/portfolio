@@ -947,7 +947,7 @@ html.prototype-expanded body{position:fixed;inset-inline:0;width:100%;overflow:h
     --case-opening-width:min(calc(100% - 176px),var(--case-cover-width),var(--case-hero-natural-width,var(--case-cover-width)));
   }
   .text-case .case-lead .case-top{position:absolute;inset:24px auto auto 0;width:auto;margin:0}
-  .text-case .roles .details{grid-template-columns:repeat(4,minmax(0,1fr))}
+  :is(.text-case,.showcase-case) .roles .details{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 
 /* Showcases are a natural grid: only the gallery may stick, within this section. */
