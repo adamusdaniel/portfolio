@@ -333,7 +333,7 @@
     var chapterNav=chapters.length?'<nav class="case-chapters" aria-label="Case study chapters">'+chapters.map(function(chapter){return '<button type="button" data-case-anchor="'+chapter.id+'">'+esc(chapter.label)+'</button>';}).join('')+'</nav>':'';
     var heroMeta=PORTFOLIO_PROJECTS.media[c.hero];
     var heroSize=imageDimensions(heroMeta);
-    if(isLong && heroSize) root.style.setProperty('--case-hero-natural-width',heroMeta.width+'px');
+    if(heroSize) root.style.setProperty('--case-hero-natural-width',heroMeta.width+'px');
     else root.style.removeProperty('--case-hero-natural-width');
     var heroStyle=heroSize?' style="--hero-width:'+heroMeta.width+'px;--hero-ratio:'+heroMeta.width+'/'+heroMeta.height+'"':'';
     var hero=c.hero?'<div class="case-hero"'+heroStyle+'><img src="'+esc(im(c.hero))+'" alt="'+esc(c.title)+' — project overview"'+heroSize+' fetchpriority="high"></div>':'';
@@ -360,12 +360,13 @@
       })();
     } else {
       const description=c.description.filter(block=>block.t!=='h'||!/^(design )?gallery$/i.test(block.v.trim()));
-      let split=description[0]?.t==='h' && /^project overview$/i.test(description[0].v.trim())?1:0;
+      const introStart=description[0]?.t==='h' && /^project overview$/i.test(description[0].v.trim())?1:0;
+      let split=introStart;
       while(split<description.length && description[split].t!=='h') split++;
       galleryImages=showcaseImages(c);
-      body='<header class="showcase-header">'+back+hero+d.pills+title+'</header>'+
+      body='<header class="showcase-header">'+back+hero+d.pills+title+
+        '<div class="case-body intro-lead">'+blocks(description.slice(introStart,split))+'</div></header>'+
         '<div class="showcase-layout">'+(galleryImages.length?showcaseGallery(galleryImages):'')+'<div class="showcase-text">'+
-        '<div class="case-body">'+blocks(description.slice(0,split))+'</div>'+
         (d.tiles?'<div class="roles">'+d.tiles+'</div>':'')+
         '<div class="case-body">'+blocks(description.slice(split))+'</div></div></div>';
     }
