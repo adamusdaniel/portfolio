@@ -811,6 +811,7 @@ html.prototype-expanded body{position:fixed;inset-inline:0;width:100%;overflow:h
 .case-figure-grid figure{min-width:0;margin:0}
 .case-figure-frame{padding:17px;border-radius:16px;background:var(--tile)}
 #caseRoot .case-figure-frame img{display:block;background:transparent}
+.case-body .case-figure.is-transparent img{background:transparent}
 .case-body .case-figure-grid figcaption{margin:5px 0 0;padding-inline:4px}
 .case-figure-grid figcaption strong{display:block;margin-bottom:4px}
 @media(max-width:520px){.case-body .case-figure-grid{grid-template-columns:1fr;row-gap:32px}}
