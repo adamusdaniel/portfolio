@@ -194,7 +194,6 @@
     root.classList.toggle('editorial-case',useEditorial);
     root.classList.toggle('tauron-case',slug==='tauron-search');
     root.classList.toggle('text-case',isLong);
-    root.classList.toggle('loyalty-layout',isLong && slug==='loyalty');
     root.classList.toggle('showcase-case',!!c && c.type==='showcase');
     if(!c){ root.innerHTML='<p>Project not found.</p>'; return; }
     var i=Math.max(0,ORDER.map(function(o){return o.slug}).indexOf(slug));
@@ -207,6 +206,8 @@
     var chapterNav=chapters.length?'<nav class="case-chapters'+(useEditorial?' case-reading':'')+'" aria-label="Case study chapters">'+chapters.map(function(chapter){return '<button type="button" data-case-anchor="'+chapter.id+'">'+esc(chapter.label)+'</button>';}).join('')+'</nav>':'';
     var heroMeta=PORTFOLIO_PROJECTS.media[c.hero];
     var heroSize=imageDimensions(heroMeta);
+    if(isLong && heroSize) root.style.setProperty('--case-hero-natural-width',heroMeta.width+'px');
+    else root.style.removeProperty('--case-hero-natural-width');
     var heroStyle=heroSize?' style="--hero-width:'+heroMeta.width+'px;--hero-ratio:'+heroMeta.width+'/'+heroMeta.height+'"':'';
     var hero=c.hero?'<div class="case-hero"'+heroStyle+'><img src="'+esc(im(c.hero))+'" alt="'+esc(c.title)+' — project overview"'+heroSize+' fetchpriority="high"></div>':'';
     var lead='<div class="case-lead">'+back+hero+d.pills+'</div>';

@@ -967,37 +967,44 @@ html.prototype-expanded body{position:fixed;inset-inline:0;width:100%;overflow:h
   .case-editorial .case-lead .case-top{margin-bottom:8px}
 }
 
-/* Long-form summaries and covers share the reading width. */
+/* Long-form openings share the cover width; the article uses the reading track. */
 #caseRoot.text-case {
   --case-reading-width:720px;
   --case-cover-width:960px;
   --case-content-gap:16px;
   --case-metadata-gap:16px;
   --case-block-gap:32px;
-  --case-section-gap:56px;
+  --case-section-gap:clamp(56px,6vw,88px);
+  --case-opening-width:min(100%,var(--case-cover-width),var(--case-hero-natural-width,var(--case-cover-width)));
   --case-w:var(--case-cover-width);
+  max-width:calc(var(--content) + 2 * var(--gutter));
 }
-.text-case :is(.case-lead .case-top,.case-lead .kw,.case-summary,.case-chapters,.long-body > *) {
+.text-case :is(.case-lead .case-top,.case-chapters,.long-body > *) {
   width:min(100%,var(--case-reading-width));
   margin-inline:auto;
   min-width:0;
   text-align:left;
 }
 .text-case .case-lead .case-top{position:static;margin-bottom:16px}
-#caseRoot.text-case .case-hero {
-  width:min(100%,var(--case-reading-width),var(--hero-width,var(--case-reading-width)));
-  aspect-ratio:var(--hero-ratio,auto);
+#caseRoot.text-case .case-hero,
+#caseRoot.text-case .case-summary,
+#caseRoot.text-case .case-lead .kw {
+  width:var(--case-opening-width);
+  margin-inline:auto;
 }
+#caseRoot.text-case .case-hero{aspect-ratio:var(--hero-ratio,auto)}
+.text-case .case-title{width:100%;max-width:none}
 #caseRoot.text-case .case-hero img{width:auto;height:auto;max-width:100%;margin-inline:auto}
 .text-case .case-head{margin-top:var(--case-content-gap);gap:var(--case-content-gap)}
 .text-case .intro-lead{margin-top:0;gap:var(--case-content-gap)}
-#caseRoot.text-case .intro-lead p{font:var(--t-body)}
+#caseRoot.text-case .intro-lead p{font:var(--t-body);font-size:clamp(17px,1.32vw,19px)}
 .text-case .roles{margin-top:var(--case-block-gap)}
 .text-case .roles .details{
   grid-template-columns:repeat(2,minmax(0,1fr));
   gap:var(--case-metadata-gap);
 }
 .text-case .roles .detail:last-child:nth-child(odd){grid-column:auto}
+.text-case .roles .detail{padding:clamp(20px,2vw,28px)}
 .text-case .roles .detail strong{overflow-wrap:anywhere}
 .text-case .case-chapters{margin-top:var(--case-block-gap);margin-bottom:0}
 .text-case .long-body {
@@ -1015,7 +1022,6 @@ html.prototype-expanded body{position:fixed;inset-inline:0;width:100%;overflow:h
   #caseRoot.text-case{
     --case-content-gap:12px;
     --case-block-gap:24px;
-    --case-section-gap:40px;
   }
   .text-case .case-lead .case-top{margin-bottom:8px}
 }
@@ -1023,22 +1029,10 @@ html.prototype-expanded body{position:fixed;inset-inline:0;width:100%;overflow:h
   .text-case .roles .details{grid-template-columns:minmax(0,1fr)}
 }
 
-/* Loyalty trial: align the cover, title and metadata on the wider track. */
-#caseRoot.loyalty-layout {
-  --loyalty-opening-width:min(100%,var(--case-cover-width));
-  --case-section-gap:clamp(56px,6vw,88px);
-  max-width:calc(var(--content) + 2 * var(--gutter));
-}
-#caseRoot.loyalty-layout .case-hero,
-#caseRoot.loyalty-layout .case-summary,
-#caseRoot.loyalty-layout .case-lead .kw{width:var(--loyalty-opening-width)}
-.loyalty-layout .case-title{width:100%;max-width:none}
-#caseRoot.loyalty-layout .intro-lead p{font-size:clamp(17px,1.32vw,19px)}
-.loyalty-layout .roles .detail{padding:clamp(20px,2vw,28px)}
 @media(min-width:1100px){
-  #caseRoot.loyalty-layout {
-    --loyalty-opening-width:min(calc(100% - 176px),var(--case-cover-width));
+  #caseRoot.text-case {
+    --case-opening-width:min(calc(100% - 176px),var(--case-cover-width),var(--case-hero-natural-width,var(--case-cover-width)));
   }
-  .loyalty-layout .case-lead .case-top{position:absolute;inset:24px auto auto 0;width:auto;margin:0}
-  .loyalty-layout .roles .details{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .text-case .case-lead .case-top{position:absolute;inset:24px auto auto 0;width:auto;margin:0}
+  .text-case .roles .details{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
