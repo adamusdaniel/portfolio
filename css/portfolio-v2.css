@@ -410,6 +410,10 @@ footer{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0p
 .case-body ol.x-steps li{background:var(--tile);border-radius:16px;padding:18px 20px 18px 64px;color:var(--text-2)}
 .case-body ol.x-steps li::before{counter-increment:xs;content:counter(xs);left:20px;top:18px;width:28px;height:28px;font-size:14px}
 .x-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:768px){.x-cards.x-cards-three{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.x-card.x-card-persona{position:relative}
+.x-card-persona .case-eyebrow{padding-right:34px}
+.x-persona-icon{position:absolute;top:16px;right:16px;width:22px;height:22px;fill:none;stroke:var(--text-2);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 .x-card{background:var(--tile);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:6px}
 .x-card p{font-size:16px;line-height:1.5;color:var(--text-2)}
 .x-quotes{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
@@ -811,7 +815,6 @@ html.prototype-expanded body{position:fixed;inset-inline:0;width:100%;overflow:h
 .case-figure-grid figure{min-width:0;margin:0}
 .case-figure-frame{padding:17px;border-radius:16px;background:var(--tile)}
 #caseRoot .case-figure-frame img{display:block;background:transparent}
-.case-body .case-figure.is-transparent img{background:transparent}
 .case-body .case-figure-grid figcaption{margin:5px 0 0;padding-inline:4px}
 .case-figure-grid figcaption strong{display:block;margin-bottom:4px}
 @media(max-width:520px){.case-body .case-figure-grid{grid-template-columns:1fr;row-gap:32px}}

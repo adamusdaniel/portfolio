@@ -9,7 +9,7 @@
 .ct__markers {position:absolute;inset:0;z-index:2;pointer-events:none}
 .ct button {font:inherit;cursor:pointer;color:inherit;line-height:1.2;touch-action:manipulation}
 .ct__marker {position:absolute;transform:translate(-50%,-50%);width:44px;height:44px;border:0;padding:0;background:transparent;display:grid;place-items:center;pointer-events:auto;transition:opacity var(--ct-duration) ease;isolation:isolate}
-.ct__marker span {display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:2px solid #fff;background:var(--bg-0);color:white;font:700 13px/1 var(--font);box-shadow:0 2px 6px #0005;transition:background var(--ct-duration),color var(--ct-duration),transform var(--ct-duration)}
+.ct__marker span {display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:2px solid #fff;background:var(--bg-0);color:white;font:700 13px/1 var(--font);font-variant-numeric:tabular-nums;box-shadow:0 2px 6px #0005;transition:background var(--ct-duration),color var(--ct-duration),transform var(--ct-duration)}
 .ct[data-active] .ct__marker:not([aria-pressed=true]){opacity:.68}
 .ct__marker:hover span,.ct__marker[aria-pressed=true] span {background:var(--ct-accent);color:var(--ct-marker-ink);border-color:var(--bg-0);transform:scale(1.08)}
 .ct button:focus-visible {outline:3px solid var(--band);outline-offset:2px;border-radius:8px}
