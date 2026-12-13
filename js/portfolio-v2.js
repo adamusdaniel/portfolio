@@ -506,12 +506,12 @@
   document.querySelectorAll('#featured .card').forEach(function(c,i){ c.style.animationDelay=(i*90)+'ms'; });
   route();
 
-  /* Soft monochrome folds with a fine, fabric-like grain. */
+  /* Soft warm-grey folds with a fine, fabric-like grain. */
   (function(){
     const config={
-      shadow:9, graphite:38, silver:116,
+      shadow:[43,40,40], graphite:[78,72,72], silver:[128,117,112],
       grainScale:1.55, grainAmount:5,
-      wavePeriod:30, waveAmount:.29, pointerRadius:400, pointerBend:.14,
+      wavePeriod:20, waveAmount:.50, pointerRadius:400, pointerBend:.14,
       smoothing:.045, desktopFPS:30, mobileFPS:15, cardOverlap:96
     };
     const canvas=hero.querySelector('.hero-atmosphere');
@@ -541,7 +541,7 @@
       uniform vec2 uSize,uPointer;
       uniform float uAlpha,uPointerRadius,uPointerBend,uGrainScale,uGrainAmount;
       uniform float uWaveAmount,uPhase;
-      uniform vec3 uTones;
+      uniform vec3 uShadow,uGraphite,uSilver;
 
       void main(){
         vec2 pixel=vUV*uSize;
@@ -558,12 +558,12 @@
         float ridges=0.5+0.5*sin(fold*3.05);
         float light=0.5+0.5*cos(p.y*4.8+p.x*2.05+drift*sin(t+1.4));
         float sheen=pow(ridges,7.0)*light;
-        float tone=mix(uTones.x,uTones.y,smoothstep(0.08,0.83,ridges));
-        tone=mix(tone,uTones.z,sheen*0.82);
+        vec3 tone=mix(uShadow,uGraphite,smoothstep(0.08,0.83,ridges));
+        tone=mix(tone,uSilver,sheen*0.82);
 
         vec2 grainUV=(pixel+vec2(fold*15.0,turn*10.0))*uGrainScale;
         float grain=texture2D(uNoise,(grainUV+0.5)/512.0).r*2.0-1.0;
-        gl_FragColor=vec4(vec3((tone+grain*uGrainAmount)/255.0),1.0);
+        gl_FragColor=vec4((tone+vec3(grain*uGrainAmount))/255.0,1.0);
       }
     `);
     if(!vertex || !fragment) return;
@@ -600,7 +600,7 @@
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
 
     const uniforms={};
-    for(const name of ['Noise','Size','Pointer','Alpha','PointerRadius','PointerBend','GrainScale','GrainAmount','WaveAmount','Phase','Tones']){
+    for(const name of ['Noise','Size','Pointer','Alpha','PointerRadius','PointerBend','GrainScale','GrainAmount','WaveAmount','Phase','Shadow','Graphite','Silver']){
       uniforms[name]=gl.getUniformLocation(program,'u'+name);
     }
     gl.uniform1i(uniforms.Noise,0);
@@ -608,7 +608,9 @@
       PointerRadius:config.pointerRadius,PointerBend:config.pointerBend,
       GrainScale:config.grainScale,GrainAmount:config.grainAmount,WaveAmount:config.waveAmount
     })) gl.uniform1f(uniforms[name],value);
-    gl.uniform3f(uniforms.Tones,config.shadow,config.graphite,config.silver);
+    gl.uniform3fv(uniforms.Shadow,config.shadow);
+    gl.uniform3fv(uniforms.Graphite,config.graphite);
+    gl.uniform3fv(uniforms.Silver,config.silver);
 
     const motion=window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
     const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
