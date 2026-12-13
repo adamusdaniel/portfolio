@@ -1,3 +1,13 @@
+export function validateMetadataDisplay(project) {
+  const labels=project.metadataDisplay;
+  if(labels===undefined) return;
+  if(project.type!=='long' || !Array.isArray(labels) || !labels.length || labels.length>4 ||
+     new Set(labels).size!==labels.length ||
+     !labels.every(label=>typeof label==='string' && label.trim() && !/keyword/i.test(label) &&
+       project.details?.filter(detail=>Array.isArray(detail) && detail[0]===label && typeof detail[1]==='string' && detail[1].trim()).length===1)){
+    throw new Error('Metadane do wyświetlenia muszą wskazywać od jednego do czterech istniejących pól projektu.');
+  }
+}
 const publicSlugs = new Set(['buchfix','loyalty','niewidomi']);
 export function validateContent(data) {
   if (!data || !Array.isArray(data.cards) || !data.cases || !data.img || typeof data.cases!=='object' || typeof data.img!=='object') throw new Error('Wymagane cards, cases i img.');
@@ -29,6 +39,7 @@ export function validateContent(data) {
       if(typeof block.v!=='string'||typeof block.title!=='string'||!block.title.trim()||(block.externalUrl!==undefined ? block.externalUrl!=='https://teleporady-rejestracja-wizyty-prototyp.lovable.app/' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(block.v) : !Object.hasOwn(data.prototypes||{},block.v)))throw Error('Brak prototypu lub jego tytułu.');
     }
     if (!c.title || !c.desc || !Array.isArray(c.tags) || !value.title || !Array.isArray(value.details) || !['long','showcase'].includes(value.type)) throw new Error('Niekompletna karta lub projekt.');
+    validateMetadataDisplay(value);
     if (value.type==='long' && !Array.isArray(value.blocks)) throw new Error('Brak blocks.');
     if (value.type==='showcase' && (!value.hero || !Array.isArray(value.gallery) || !value.gallery.length || !Array.isArray(value.description))) throw new Error('Brak hero, gallery lub description.');
   }

@@ -101,11 +101,12 @@ try{
    const intro=el.querySelector('.protected-intro').getBoundingClientRect();
    const grid=el.querySelector('.teaser-grid').getBoundingClientRect();
    const input=el.querySelector('#lockPass').getBoundingClientRect();
-   const button=el.querySelector('#lockBtn').getBoundingClientRect();
+   const unlock=el.querySelector('#lockBtn');
+   const button=unlock.getBoundingClientRect();
    const cards=[...el.querySelectorAll('.teaser-category')];
    return {introFirst:intro.bottom<form.top,introLeft:intro.right<form.left,alignedTop:form.top===intro.top,
     gridBelow:grid.top>=Math.max(form.bottom,intro.bottom),equalWidths:Math.abs(form.width-intro.width)<1,
-    fullControls:Math.abs(form.width-input.width)<1&&Math.abs(form.width-button.width)<1,
+    fullControls:Math.abs(form.width-input.width)<1&&Math.abs(form.width-unlock.offsetWidth)<1,
     rowCount:new Set(cards.map(card=>card.getBoundingClientRect().top)).size,
     immediate:button.bottom<=innerHeight};
   });

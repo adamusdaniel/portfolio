@@ -314,7 +314,7 @@ footer{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0p
 .case-lead{position:relative;padding-top:24px}
 .case-lead .case-top{padding:0}
 .case-lead .case-hero,.case-lead .gallery{margin-top:0}
-.case-hero{width:100%;aspect-ratio:16/5!important;cursor:default}
+.case-hero{width:100%;aspect-ratio:16/5;cursor:default}
 .case-gallery{margin-top:var(--space-section);display:flex;flex-direction:column;gap:var(--space-head)}
 .case-gallery .gallery{margin-top:0}
 @media(min-width:1100px){
@@ -692,7 +692,7 @@ footer{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0p
   .back-fab{width:44px;height:44px;top:calc(72px + env(safe-area-inset-top,0px))}
   /* 8. project hero — bigger, tighter corners */
   .case-lead{padding-top:4px}
-  .case-hero{aspect-ratio:16/5!important;border-radius:12px;margin-inline:-6px;width:calc(100% + 12px)!important}
+  .case-hero{border-radius:12px}
   .case-head{margin-top:16px;gap:12px}
   .intro{padding:16px 0}
   /* 9. image gaps */
@@ -737,33 +737,11 @@ footer{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0p
 }
 
 /* TAURON uses the shared case-study type and spacing scales. */
-.tauron-case .case-body{max-width:100%}
-.tauron-case .case-body>p,.tauron-case .case-body>h3,.tauron-case .case-body>h4,.tauron-case .case-body>ol{max-width:720px}
-.tauron-case .case-hero{aspect-ratio:16/9!important}
-.tauron-case .case-body figure img{height:auto}
-.tauron-case .tauron-mobile{max-width:380px;margin-inline:auto;align-self:center}
-.tauron-case .long-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;align-items:start}
-.tauron-case .long-body>*{grid-column:1/-1;min-width:0}
-.tauron-case .long-body>figure.tauron-mobile{grid-column:auto;width:100%;justify-self:center}
 .tauron-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .tauron-stats .detail>strong{font-size:clamp(36px,4vw,56px)}
 .tauron-paths{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .tauron-case figure:focus-visible{outline:2px solid var(--band);outline-offset:6px;border-radius:16px}
-@media(max-width:640px){.tauron-stats,.tauron-paths{grid-template-columns:1fr}.tauron-case .tauron-mobile{max-width:100%}.tauron-case .long-body{grid-template-columns:1fr}}
-
-/* Center reading columns; keep text left aligned and visual modules wide. */
-.text-case .case-head{width:100%;max-width:none;text-align:left}
-.text-case .intro-lead>p{max-width:none}
-.text-case .long-body{max-width:720px;width:100%;margin-inline:auto;text-align:left}
-.text-case .long-body>p,
-.text-case .long-body>h2,
-.text-case .long-body>h4,
-.text-case .long-body>h5,
-.text-case .long-body>ul,
-.text-case .long-body>ol,
-.text-case .long-body>.label,
-.text-case .long-body>.intro,
-.text-case .long-body>blockquote{width:100%;max-width:720px;margin-inline:auto}
+@media(max-width:640px){.tauron-stats,.tauron-paths{grid-template-columns:1fr}}
 
 /* Case-study reading hierarchy, independent of homepage section titles. */
 #caseRoot{--t-body:400 17px/1.6 var(--font)}
@@ -774,12 +752,6 @@ footer{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0p
   #caseRoot .case-title{font-size:32px;line-height:1.2}
   #caseRoot .intro-lead p{font-size:18px}
 }
-
-/* Match individual illustrations to the reading column; preserve comparison boards. */
-.text-case .long-body>figure.case-figure{width:100%;max-width:720px;margin-inline:auto;justify-self:center}
-.text-case .long-body>figure.case-figure.is-wide{max-width:720px}
-.text-case .long-body>figure.case-figure.is-mobile{max-width:380px}
-.text-case .long-body>figure.case-figure img{height:auto;object-fit:contain}
 
 /* Reading content stays narrow; metadata and project navigation use full width. */
 #caseRoot>.split-track{width:100%;max-width:720px;margin-inline:auto}
@@ -793,7 +765,7 @@ footer{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0p
 .case-body h2{scroll-margin-top:100px}
 
 /* Preserve artwork dimensions. Reduce to fit the screen, never stretch or crop. */
-#caseRoot .case-hero{width:min(100%,var(--hero-width,960px))!important;aspect-ratio:var(--hero-ratio,16/9)!important;margin-inline:auto!important}
+#caseRoot .case-hero{width:min(100%,var(--hero-width,960px));aspect-ratio:var(--hero-ratio,16/9);margin-inline:auto}
 #caseRoot .case-hero img{display:block;width:100%;height:100%;object-fit:contain}
 #caseRoot .case-body figure img,#caseRoot .split-media img{width:auto;height:auto;max-width:100%;object-fit:contain;margin-inline:auto}
 #caseRoot.showcase-case{--gutter:clamp(16px,3vw,48px);max-width:none}
@@ -945,7 +917,7 @@ html.prototype-expanded body{position:fixed;inset-inline:0;width:100%;overflow:h
   max-width:1120px;
   margin-inline:auto;
 }
-.case-reading,.case-lead .kw{width:var(--reading-width);max-width:100%}
+.case-editorial .case-reading,.case-editorial .case-lead .kw{width:var(--reading-width);max-width:100%}
 .case-overview,.case-editorial .long-body{
   display:grid;
   grid-template-columns:var(--article-columns);
@@ -959,9 +931,6 @@ html.prototype-expanded body{position:fixed;inset-inline:0;width:100%;overflow:h
   grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));
 }
 .case-overview .detail strong{overflow-wrap:anywhere}
-.text-case .case-editorial .long-body{max-width:none;margin-inline:0}
-.case-editorial .long-body>*{grid-column:1;min-width:0}
-.case-editorial .long-body>.case-wide{grid-column:1/-1}
 @media(min-width:1100px){
   .case-editorial{
     --sidebar-width:clamp(280px,23vw,320px);
@@ -991,14 +960,73 @@ html.prototype-expanded body{position:fixed;inset-inline:0;width:100%;overflow:h
   margin-inline:0!important;
 }
 #caseRoot .case-editorial .case-hero img{width:auto;height:auto;max-width:100%}
-.case-editorial .case-chapters{margin-inline:0}
-.text-case .case-editorial .long-body>*{margin-inline:0}
-.text-case .case-editorial .long-body>figure.case-figure{
   max-width:none;
   justify-self:start;
 }
-.text-case .case-editorial .long-body>figure.is-mobile{max-width:380px}
-#caseRoot .case-editorial .long-body .case-figure:not(.is-wide)>img{margin-inline:0}
 @media(max-width:640px){
   .case-editorial .case-lead .case-top{margin-bottom:8px}
+}
+
+/* Long-form cover and reading tracks share one horizontal center. */
+#caseRoot.text-case {
+  --case-reading-width:720px;
+  --case-cover-width:960px;
+  --case-content-gap:16px;
+  --case-metadata-gap:16px;
+  --case-block-gap:32px;
+  --case-section-gap:56px;
+  --case-w:var(--case-cover-width);
+}
+.text-case :is(.case-lead .case-top,.case-lead .kw,.case-summary,.case-chapters,.long-body > *) {
+  width:min(100%,var(--case-reading-width));
+  margin-inline:auto;
+  min-width:0;
+  text-align:left;
+}
+.text-case .case-lead .case-top{position:static;margin-bottom:16px}
+#caseRoot.text-case .case-hero {
+  width:min(100%,var(--case-cover-width),var(--hero-width,var(--case-cover-width)));
+  aspect-ratio:var(--hero-ratio,auto);
+}
+#caseRoot.text-case .case-hero img{width:auto;height:auto;max-width:100%;margin-inline:auto}
+.text-case .case-head{margin-top:var(--case-content-gap);gap:var(--case-content-gap)}
+.text-case .intro-lead{margin-top:0;gap:var(--case-content-gap)}
+.text-case .roles{margin-top:var(--case-block-gap)}
+.text-case .roles .details{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:var(--case-metadata-gap);
+}
+.text-case .roles .detail:last-child:nth-child(odd){grid-column:auto}
+.text-case .roles .detail strong{overflow-wrap:anywhere}
+.text-case .case-chapters{margin-top:var(--case-block-gap);margin-bottom:0}
+.text-case .long-body {
+  position:relative;
+  max-width:var(--case-cover-width);
+  margin:var(--case-section-gap) auto 0;
+  border-top:0;
+  padding-top:var(--case-block-gap);
+  gap:var(--case-content-gap);
+}
+.text-case .long-body::before{
+  content:"";
+  position:absolute;
+  inset:0 0 auto;
+  width:min(100%,var(--case-reading-width));
+  margin-inline:auto;
+  border-top:1px dashed var(--line);
+}
+.text-case .long-body>.case-wide{width:100%;max-width:var(--case-cover-width)}
+.text-case .long-body>.case-figure.is-mobile{max-width:380px}
+.text-case .long-body>figure{margin-block:var(--case-content-gap)}
+.text-case .long-body>.case-prototype{margin-block:var(--case-content-gap)}
+@media(max-width:640px){
+  #caseRoot.text-case{
+    --case-content-gap:12px;
+    --case-block-gap:24px;
+    --case-section-gap:40px;
+  }
+  .text-case .case-lead .case-top{margin-bottom:8px}
+}
+@media(max-width:420px){
+  .text-case .roles .details{grid-template-columns:minmax(0,1fr)}
 }

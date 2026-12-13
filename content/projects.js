@@ -3,6 +3,7 @@ window.PORTFOLIO_PROJECTS= {
     "buchfix": {
       "slug": "buchfix",
       "type": "long",
+      "metadataDisplay": ["Role", "Platform", "Status", "Project highlights"],
       "hero": "content/buchfix/hero.webp",
       "title": "BuchFix: connecting online booking with the everyday work of salons",
       "details": [
@@ -238,6 +239,7 @@ window.PORTFOLIO_PROJECTS= {
     "loyalty": {
       "slug": "loyalty",
       "type": "long",
+      "metadataDisplay": ["Role", "Market", "Status", "Key outcome"],
       "hero": "content/loyalty/hero.webp",
       "title": "Loyalty: designing for everyday shopping habits",
       "details": [
@@ -532,6 +534,7 @@ window.PORTFOLIO_PROJECTS= {
     "niewidomi": {
       "slug": "niewidomi",
       "type": "long",
+      "metadataDisplay": ["Role", "Team", "Status", "Project highlights"],
       "hero": "content/niewidomi/hero.webp",
       "title": "Moovit: helping blind passengers navigate public transport",
       "details": [

@@ -103,7 +103,7 @@
   }
   function caseFigure(b,shot,framed){
     var meta=Object.assign({},PORTFOLIO_PROJECTS.media[b.v]||{},b);
-    var cls=shot?'shot':'case-figure'+(b.mobile?' tauron-mobile is-mobile':(b.layout==='wide'||WIDE_CASE_IMAGES.has(b.v.replace(/^private\/archive\//,''))?' is-wide case-wide':''));
+    var cls=shot?'shot':'case-figure'+(b.mobile?' tauron-mobile is-mobile':(b.layout==='wide'||WIDE_CASE_IMAGES.has(b.v.replace(/^private\/archive\//,''))?' is-wide':'')+(b.layout==='wide'?' case-wide':''));
     var img='<img src="'+esc(im(b.v))+'" alt="'+esc(meta.alt||'Project interface')+'"'+imageDimensions(meta)+' loading="lazy">';
     if(framed) img='<div class="case-figure-frame">'+img+'</div>';
     var caption=meta.caption?'<figcaption>'+(meta.title?'<strong>'+esc(meta.title)+'</strong>':'')+esc(meta.caption)+'</figcaption>':'';
@@ -142,10 +142,22 @@
 
 
   function tile(x){ return '<div class="detail"><span>'+esc(x[0])+'</span><strong>'+x[1]+'</strong></div>'; }
-  function splitDetails(d){
+  // Older published packages have no selection yet. Prefer common summary fields.
+  const legacySummaryLabels=['Role','Team','Market','Company','Focus','Channel and platform','Platforms','Platform','Industry','Client'];
+  function splitDetails(d,display,limit){
     var kw=null, rest=[];
     d.forEach(function(x){ if(/keyword/i.test(x[0])) kw=x[1]; else rest.push(x); });
     var pills=kw? '<div class="kw">'+kw.replace(/<[^>]+>/g,'').split(/,\s*/).map(function(k){return '<span class="tag">'+esc(k)+'</span>'}).join('')+'</div>' : '';
+    if(limit){
+      const fields=new Map(rest);
+      const labels=display||[
+        ...legacySummaryLabels.filter(label=>fields.has(label)).slice(0,2),
+        'Status','Key outcome','Project highlights',
+        ...legacySummaryLabels
+      ];
+      rest=[...new Set(labels)].filter(label=>fields.has(label)).slice(0,4)
+        .map(label=>[label,fields.get(label)]);
+    }
     return {pills:pills, tiles:rest.length?'<div class="details">'+rest.map(tile).join('')+'</div>':''};
   }
   var LB={list:[],i:0,trigger:null,descriptions:[]};
@@ -178,18 +190,18 @@
     closePrototypes();
     closeLb();
     var c=CASES[slug], root=document.getElementById('caseRoot');
-    var useEditorial=slug==='loyalty'||slug==='bezkartek';
+    var isLong=c?.type==='long', useEditorial=!isLong && slug==='bezkartek';
     root.classList.toggle('editorial-case',useEditorial);
     root.classList.toggle('tauron-case',slug==='tauron-search');
-    root.classList.toggle('text-case',!!c && c.type==='long');
+    root.classList.toggle('text-case',isLong);
     root.classList.toggle('showcase-case',!!c && c.type==='showcase');
     if(!c){ root.innerHTML='<p>Project not found.</p>'; return; }
     var i=Math.max(0,ORDER.map(function(o){return o.slug}).indexOf(slug));
     var prev=ORDER[(i-1+ORDER.length)%ORDER.length], next=ORDER[(i+1)%ORDER.length];
-    var d=splitDetails(c.details);
+    var d=splitDetails(c.details,c.metadataDisplay,isLong);
     if(c.tags) d.pills='<div class="kw">'+c.tags.map(function(t){return '<span class="tag">'+esc(t)+'</span>'}).join('')+'</div>';
     var isPriv=!!(c&&c.private); var back='<div class="case-top"><a class="back" href="'+caseList()+'" data-go="all" aria-label="Back to projects"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 5l-7 7 7 7"/></svg></a></div>';
-    var title='<div class="title-row">'+(useEditorial?'':'<a class="back back-sm" href="'+caseList()+'" data-go="all" aria-label="Back to projects"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 5l-7 7 7 7"/></svg></a>')+'<h1 class="case-title">'+c.title+'</h1></div>'+(c.subtitle?'<p class="case-sub">'+c.subtitle+'</p>':'');
+    var title='<div class="title-row">'+((useEditorial||isLong)?'':'<a class="back back-sm" href="'+caseList()+'" data-go="all" aria-label="Back to projects"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 5l-7 7 7 7"/></svg></a>')+'<h1 class="case-title">'+c.title+'</h1></div>'+(c.subtitle?'<p class="case-sub">'+c.subtitle+'</p>':'');
     var chapters=(c.chapters||[]).filter(function(chapter){return /^[a-z][a-z0-9-]*$/.test(chapter.id||'');});
     var chapterNav=chapters.length?'<nav class="case-chapters'+(useEditorial?' case-reading':'')+'" aria-label="Case study chapters">'+chapters.map(function(chapter){return '<button type="button" data-case-anchor="'+chapter.id+'">'+esc(chapter.label)+'</button>';}).join('')+'</nav>':'';
     var heroMeta=PORTFOLIO_PROJECTS.media[c.hero];
@@ -198,6 +210,11 @@
     var hero=c.hero?'<div class="case-hero"'+heroStyle+'><img src="'+esc(im(c.hero))+'" alt="'+esc(c.title)+' — project overview"'+heroSize+' fetchpriority="high"></div>':'';
     var lead='<div class="case-lead">'+back+hero+d.pills+'</div>';
     function caseHead(intro){
+      if(isLong){
+        return '<div class="case-summary"><div class="case-head">'+title+
+          '<div class="case-body intro-lead">'+blocks(intro)+'</div></div>'+
+          (d.tiles?'<div class="roles">'+d.tiles+'</div>':'')+'</div>';
+      }
       if(!useEditorial){
         return '<div class="case-head">'+title+'<div class="case-body intro-lead">'+blocks(intro)+'</div></div>'+
           '<div class="roles">'+(d.tiles||'<div class="details"></div>')+'</div>';
@@ -211,7 +228,7 @@
     }
     var body='';
     if(c.type==='long'){
-      body=editorial(lead+(function(){
+      body=lead+(function(){
         var bl=c.blocks, pd=bl.findIndex(function(b){return b.t==='h'&&/project description/i.test(b.v)}), s0, e0;
         if(pd>=0){ s0=pd+1; } else { s0=0; }
         e0=s0; while(e0<bl.length && (bl[e0].t==='p'||bl[e0].t==='ul'||bl[e0].t==='ol')) e0++;
@@ -223,7 +240,7 @@
         var intro=bl.slice(s0,e0), rest=bl.slice(0,pd>=0?pd:0).concat(bl.slice(e0));
         return caseHead(intro)+chapterNav+
           '<div class="case-body long-body">'+blocks(rest)+'</div>';
-      })());
+      })();
     } else {
       var k0=c.description.findIndex(function(b){return b.t==='h'}); if(k0<0) k0=c.description.length;
       else if(k0===0 && c.description[0].v==='Project overview'){
