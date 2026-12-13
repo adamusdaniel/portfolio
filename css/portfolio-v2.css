@@ -1033,8 +1033,7 @@ html.prototype-expanded body{position:fixed;inset-inline:0;width:100%;overflow:h
 #caseRoot.loyalty-layout .case-summary,
 #caseRoot.loyalty-layout .case-lead .kw{width:var(--loyalty-opening-width)}
 .loyalty-layout .case-title{width:100%;max-width:none}
-.loyalty-layout .case-summary .intro-lead{max-width:var(--case-reading-width)}
-#caseRoot.loyalty-layout .intro-lead p{font-size:clamp(18px,1.45vw,21px)}
+#caseRoot.loyalty-layout .intro-lead p{font-size:clamp(17px,1.32vw,19px)}
 .loyalty-layout .roles .detail{padding:clamp(20px,2vw,28px)}
 @media(min-width:1100px){
   #caseRoot.loyalty-layout {
