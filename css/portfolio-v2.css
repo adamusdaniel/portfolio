@@ -967,7 +967,7 @@ html.prototype-expanded body{position:fixed;inset-inline:0;width:100%;overflow:h
   .case-editorial .case-lead .case-top{margin-bottom:8px}
 }
 
-/* Long-form cover and reading tracks share one horizontal center. */
+/* Long-form summaries and covers share the reading width. */
 #caseRoot.text-case {
   --case-reading-width:720px;
   --case-cover-width:960px;
@@ -985,12 +985,13 @@ html.prototype-expanded body{position:fixed;inset-inline:0;width:100%;overflow:h
 }
 .text-case .case-lead .case-top{position:static;margin-bottom:16px}
 #caseRoot.text-case .case-hero {
-  width:min(100%,var(--case-cover-width),var(--hero-width,var(--case-cover-width)));
+  width:min(100%,var(--case-reading-width),var(--hero-width,var(--case-reading-width)));
   aspect-ratio:var(--hero-ratio,auto);
 }
 #caseRoot.text-case .case-hero img{width:auto;height:auto;max-width:100%;margin-inline:auto}
 .text-case .case-head{margin-top:var(--case-content-gap);gap:var(--case-content-gap)}
 .text-case .intro-lead{margin-top:0;gap:var(--case-content-gap)}
+#caseRoot.text-case .intro-lead p{font:var(--t-body)}
 .text-case .roles{margin-top:var(--case-block-gap)}
 .text-case .roles .details{
   grid-template-columns:repeat(2,minmax(0,1fr));
@@ -1000,20 +1001,11 @@ html.prototype-expanded body{position:fixed;inset-inline:0;width:100%;overflow:h
 .text-case .roles .detail strong{overflow-wrap:anywhere}
 .text-case .case-chapters{margin-top:var(--case-block-gap);margin-bottom:0}
 .text-case .long-body {
-  position:relative;
   max-width:var(--case-cover-width);
   margin:var(--case-section-gap) auto 0;
   border-top:0;
-  padding-top:var(--case-block-gap);
+  padding-top:0;
   gap:var(--case-content-gap);
-}
-.text-case .long-body::before{
-  content:"";
-  position:absolute;
-  inset:0 0 auto;
-  width:min(100%,var(--case-reading-width));
-  margin-inline:auto;
-  border-top:1px dashed var(--line);
 }
 .text-case .long-body>.case-wide{width:100%;max-width:var(--case-cover-width)}
 .text-case .long-body>.case-figure.is-mobile{max-width:380px}

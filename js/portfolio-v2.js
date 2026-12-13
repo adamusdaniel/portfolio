@@ -237,7 +237,7 @@
           e0=1;
           while(e0<bl.length && bl[e0].t==='p') e0++;
         }
-        var intro=bl.slice(s0,e0), rest=bl.slice(0,pd>=0?pd:0).concat(bl.slice(e0));
+        var intro=bl.slice(approvedOverview?1:s0,e0), rest=bl.slice(0,pd>=0?pd:0).concat(bl.slice(e0));
         return caseHead(intro)+chapterNav+
           '<div class="case-body long-body">'+blocks(rest)+'</div>';
       })();
