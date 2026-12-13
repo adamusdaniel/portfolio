@@ -103,7 +103,7 @@
   }
   function caseFigure(b,shot,framed){
     var meta=Object.assign({},PORTFOLIO_PROJECTS.media[b.v]||{},b);
-    var cls=shot?'shot':'case-figure'+(b.mobile?' tauron-mobile is-mobile':(b.layout==='wide'||WIDE_CASE_IMAGES.has(b.v.replace(/^private\/archive\//,''))?' is-wide':''));
+    var cls=shot?'shot':'case-figure'+(b.mobile?' tauron-mobile is-mobile':(b.layout==='wide'||WIDE_CASE_IMAGES.has(b.v.replace(/^private\/archive\//,''))?' is-wide case-wide':''));
     var img='<img src="'+esc(im(b.v))+'" alt="'+esc(meta.alt||'Project interface')+'"'+imageDimensions(meta)+' loading="lazy">';
     if(framed) img='<div class="case-figure-frame">'+img+'</div>';
     var caption=meta.caption?'<figcaption>'+(meta.title?'<strong>'+esc(meta.title)+'</strong>':'')+esc(meta.caption)+'</figcaption>':'';
@@ -121,7 +121,7 @@
         var external=b.externalUrl==='https://teleporady-rejestracja-wizyty-prototyp.lovable.app/'?b.externalUrl:'';
         var frame='<iframe title="'+esc(b.title)+'" sandbox="allow-scripts'+(external?' allow-same-origin':'')+'" allow="fullscreen" referrerpolicy="no-referrer" hidden></iframe>';
         if(external)frame='<div class="prototype-external-stage"><div class="prototype-external-fit"><div class="prototype-external-device"><div class="prototype-phone-status" aria-hidden="true"><span>9:41</span><span class="prototype-phone-island"></span><span>▰ ▰</span></div>'+frame+'<div class="prototype-phone-home" aria-hidden="true"><span></span></div></div></div></div>';
-        return '<section class="case-prototype"'+(/^[a-z][a-z0-9-]*$/.test(b.id||'')?' id="'+b.id+'"':'')+' data-prototype="'+esc(b.v)+'"'+(external?' data-external-prototype="'+esc(external)+'"':'')+'><h2>'+esc(b.title)+'</h2>'+(b.description?'<p>'+esc(b.description).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')+'</p>':'')+'<dialog open class="prototype-player" role="region" aria-label="'+esc(b.title)+'"><div class="prototype-actions"><strong>'+esc(b.title)+'</strong><button type="button" class="btn ghost" data-prototype-restart><span>Restart</span></button><button type="button" class="btn ghost" data-prototype-fullscreen aria-expanded="false"><span>Fullscreen</span></button><button type="button" class="btn ghost" data-prototype-exit hidden><span>Close fullscreen</span></button></div>'+frame+'</dialog>'+(external?'<p class="prototype-external-note">Hosted on Lovable. Use fictional details only. If the embedded prototype does not display, <a href="'+esc(external)+'" target="_blank" rel="noopener noreferrer">open the prototype in a new tab</a>.</p>':'')+'</section>';
+        return '<section class="case-prototype case-wide"'+(/^[a-z][a-z0-9-]*$/.test(b.id||'')?' id="'+b.id+'"':'')+' data-prototype="'+esc(b.v)+'"'+(external?' data-external-prototype="'+esc(external)+'"':'')+'><h2>'+esc(b.title)+'</h2>'+(b.description?'<p>'+esc(b.description).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')+'</p>':'')+'<dialog open class="prototype-player" role="region" aria-label="'+esc(b.title)+'"><div class="prototype-actions"><strong>'+esc(b.title)+'</strong><button type="button" class="btn ghost" data-prototype-restart><span>Restart</span></button><button type="button" class="btn ghost" data-prototype-fullscreen aria-expanded="false"><span>Fullscreen</span></button><button type="button" class="btn ghost" data-prototype-exit hidden><span>Close fullscreen</span></button></div>'+frame+'</dialog>'+(external?'<p class="prototype-external-note">Hosted on Lovable. Use fictional details only. If the embedded prototype does not display, <a href="'+esc(external)+'" target="_blank" rel="noopener noreferrer">open the prototype in a new tab</a>.</p>':'')+'</section>';
       }
       if(b.t==='figure-grid') return '<div class="case-figure-grid">'+b.v.map(function(figure){return caseFigure(figure,false,true);}).join('')+'</div>';
       if(b.t==='img') return caseFigure(b,false);
@@ -146,7 +146,7 @@
     var kw=null, rest=[];
     d.forEach(function(x){ if(/keyword/i.test(x[0])) kw=x[1]; else rest.push(x); });
     var pills=kw? '<div class="kw">'+kw.replace(/<[^>]+>/g,'').split(/,\s*/).map(function(k){return '<span class="tag">'+esc(k)+'</span>'}).join('')+'</div>' : '';
-    return {pills:pills, tiles:'<div class="details">'+rest.map(tile).join('')+'</div>'};
+    return {pills:pills, tiles:rest.length?'<div class="details">'+rest.map(tile).join('')+'</div>':''};
   }
   var LB={list:[],i:0,trigger:null,descriptions:[]};
   function openLb(list,i,descriptions){
@@ -187,21 +187,22 @@
     var d=splitDetails(c.details);
     if(c.tags) d.pills='<div class="kw">'+c.tags.map(function(t){return '<span class="tag">'+esc(t)+'</span>'}).join('')+'</div>';
     var isPriv=!!(c&&c.private); var back='<div class="case-top"><a class="back" href="'+caseList()+'" data-go="all" aria-label="Back to projects"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 5l-7 7 7 7"/></svg></a></div>';
-    var title='<div class="title-row"><a class="back back-sm" href="'+caseList()+'" data-go="all" aria-label="Back to projects"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 5l-7 7 7 7"/></svg></a><h1 class="case-title">'+c.title+'</h1></div>'+(c.subtitle?'<p class="case-sub">'+c.subtitle+'</p>':'');
+    var title='<div class="title-row"><h1 class="case-title">'+c.title+'</h1></div>'+(c.subtitle?'<p class="case-sub">'+c.subtitle+'</p>':'');
     var chapters=(c.chapters||[]).filter(function(chapter){return /^[a-z][a-z0-9-]*$/.test(chapter.id||'');});
-    var chapterNav=chapters.length?'<nav class="case-chapters" aria-label="Case study chapters">'+chapters.map(function(chapter){return '<button type="button" data-case-anchor="'+chapter.id+'">'+esc(chapter.label)+'</button>';}).join('')+'</nav>':'';
+    var chapterNav=chapters.length?'<nav class="case-chapters case-reading" aria-label="Case study chapters">'+chapters.map(function(chapter){return '<button type="button" data-case-anchor="'+chapter.id+'">'+esc(chapter.label)+'</button>';}).join('')+'</nav>':'';
     var heroMeta=PORTFOLIO_PROJECTS.media[c.hero];
     var heroSize=imageDimensions(heroMeta);
     var heroStyle=heroSize?' style="--hero-width:'+heroMeta.width+'px;--hero-ratio:'+heroMeta.width+'/'+heroMeta.height+'"':'';
     var hero=c.hero?'<div class="case-hero"'+heroStyle+'><img src="'+esc(im(c.hero))+'" alt="'+esc(c.title)+' — project overview"'+heroSize+' fetchpriority="high"></div>':'';
     var lead='<div class="case-lead">'+back+hero+d.pills+'</div>';
     function caseHead(intro){
-      return '<div class="case-head">'+title+'<div class="case-body intro-lead">'+blocks(intro)+'</div></div>'+
-        '<div class="roles">'+d.tiles+'</div>';
+      return '<div class="case-head case-reading">'+title+'</div>'+
+        '<div class="case-overview"><div class="case-body intro-lead case-reading">'+blocks(intro)+'</div>'+
+        (d.tiles?'<aside class="roles" aria-label="Project metadata">'+d.tiles+'</aside>':'')+'</div>';
     }
     var body='';
     if(c.type==='long'){
-      body=lead+(function(){
+      body='<div class="case-editorial">'+lead+(function(){
         var bl=c.blocks, pd=bl.findIndex(function(b){return b.t==='h'&&/project description/i.test(b.v)}), s0, e0;
         if(pd>=0){ s0=pd+1; } else { s0=0; }
         e0=s0; while(e0<bl.length && (bl[e0].t==='p'||bl[e0].t==='ul'||bl[e0].t==='ol')) e0++;
@@ -213,7 +214,7 @@
         var intro=bl.slice(s0,e0), rest=bl.slice(0,pd>=0?pd:0).concat(bl.slice(e0));
         return caseHead(intro)+chapterNav+
           '<div class="case-body long-body">'+blocks(rest)+'</div>';
-      })();
+      })()+'</div>';
     } else {
       var k0=c.description.findIndex(function(b){return b.t==='h'}); if(k0<0) k0=c.description.length;
       else if(k0===0 && c.description[0].v==='Project overview'){
@@ -221,7 +222,7 @@
         while(k0<c.description.length && c.description[k0].t==='p') k0++;
       }
       var intro=c.description.slice(0,k0), rest=c.description.slice(k0);
-      body=lead+caseHead(intro)+
+      body='<div class="case-editorial">'+lead+caseHead(intro)+chapterNav+'</div>'+
         '<div class="split-track" id="splitTrack"><div class="split-stage"><div class="split">'+
         '<div class="split-col"><div class="split-in split-media" id="spM">'+c.gallery.map(function(g){return caseFigure({v:g},true);}).join('')+'</div></div>'+
         '<div class="split-col"><div class="split-in split-text" id="spT">'+(rest.length?'<div class="case-body">'+blocks(rest)+'</div>':'')+'</div></div>'+
