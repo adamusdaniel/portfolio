@@ -506,14 +506,13 @@
   document.querySelectorAll('#featured .card').forEach(function(c,i){ c.style.animationDelay=(i*90)+'ms'; });
   route();
 
-  /* Fine grain vortex: fixed noise sampled in CSS pixels on a full-size canvas. */
+  /* Soft monochrome folds with a fine, fabric-like grain. */
   (function(){
     const config={
-      behavior:"swirl",area:"dark",grain:"fine",
-      intensity:1.0,radius:400,pointerEnabled:true,grainScale:2.3,smoothing:0.075,
-      baseGrainAmount:8,activeGrainBoost:52,swirlAngle:.41,
-      warmWashOpacity:.15,warmTaupe:[138,119,112],warmGrey:[196,178,168],warmBrown:[106,90,85],
-      ambientWarmth:.065,waveAmount:7,wavePeriod:18,desktopFPS:24,mobileFPS:12,cardOverlap:96
+      shadow:9, graphite:38, silver:116,
+      grainScale:1.55, grainAmount:5,
+      wavePeriod:30, waveAmount:.29, pointerRadius:400, pointerBend:.14,
+      smoothing:.045, desktopFPS:30, mobileFPS:15, cardOverlap:96
     };
     const canvas=hero.querySelector('.hero-atmosphere');
     const gl=canvas.getContext('webgl',{alpha:false,antialias:false});
@@ -539,46 +538,32 @@
       precision highp float;
       varying vec2 vUV;
       uniform sampler2D uNoise;
-      uniform vec2 uSize,uScreen,uOrigin,uPointer;
-      uniform float uAlpha,uRadius,uScale,uIntensity;
-      uniform float uGrainBase,uCursorContrast,uWashOpacity,uSwirlAngle,uAmbientWarmth,uWaveAmount,uPhase,uWaveOn;
-      uniform vec3 uWarmTaupe,uWarmGrey,uWarmBrown;
-      float sampleNoise(vec2 p){
-        return texture2D(uNoise,(p+0.5)/512.0).r*2.0-1.0;
-      }
+      uniform vec2 uSize,uPointer;
+      uniform float uAlpha,uPointerRadius,uPointerBend,uGrainScale,uGrainAmount;
+      uniform float uWaveAmount,uPhase;
+      uniform vec3 uTones;
+
       void main(){
-        vec2 p=vUV*uSize;
-        vec2 delta=p-uPointer;
-        float f=0.0;
-        vec2 warped=p;
-        if(uAlpha>0.0){
-          float falloff=max(0.0,1.0-length(delta)/uRadius);
-          if(falloff>0.0){
-            f=pow(falloff,1.7)*uAlpha;
-            float angle=f*uSwirlAngle;
-            float c=cos(angle),s=sin(angle);
-            warped=uPointer+vec2(delta.x*c-delta.y*s,delta.x*s+delta.y*c);
-          }
-        }
-        vec2 wave=vec2(sin(p.x*.006+p.y*.009-uPhase),cos(p.y*.012-p.x*.004+uPhase));
-        warped+=wave*uWaveAmount*uWaveOn;
-        vec2 samplePoint=warped*uScale;
-        float grain=sampleNoise(samplePoint)*0.82
-          +sampleNoise(samplePoint*0.41+vec2(101.0,21.0))*0.18;
-        // Match the fixed page gradient's ellipse and its three existing stops.
-        vec2 screenPoint=(p+uOrigin)/uScreen;
-        float r=length((screenPoint-0.5)/vec2(0.8,0.7));
-        vec3 light=vec3(78.0,72.0,72.0);
-        vec3 middle=vec3(61.0,56.0,56.0);
-        vec3 dark=vec3(43.0,40.0,40.0);
-        vec3 base=r<0.5?mix(light,middle,r*2.0):mix(middle,dark,min(1.0,r*2.0-1.0));
-        float amount=uGrainBase+f*uCursorContrast;
-        vec3 warmCore=mix(uWarmTaupe,uWarmGrey,smoothstep(.35,1.0,f));
-        vec3 warm=mix(uWarmBrown,warmCore,sqrt(f));
-        float ambient=uAmbientWarmth*(1.0+.18*(wave.x+wave.y)*uWaveOn);
-        vec3 warmBase=mix(base,uWarmBrown,ambient);
-        vec3 tinted=mix(warmBase,warm,f*uWashOpacity);
-        gl_FragColor=vec4((tinted+vec3(grain*amount*uIntensity))/255.0,1.0);
+        vec2 pixel=vUV*uSize;
+        vec2 p=vUV-0.5;
+        float influence=1.0-smoothstep(0.0,uPointerRadius,length(pixel-uPointer));
+        p+=(uPointer-pixel)/uSize*(influence*uAlpha*uPointerBend);
+
+        // A shared warped surface makes the highlights bend with the folds.
+        float t=uPhase;
+        float drift=uWaveAmount;
+        float turn=sin(p.y*3.8+0.7)+drift*sin(t+p.y*2.9);
+        float fold=p.x*3.5+p.y*1.35+0.82*turn
+          +0.34*sin(p.x*3.4-p.y*4.3+drift*cos(t));
+        float ridges=0.5+0.5*sin(fold*3.05);
+        float light=0.5+0.5*cos(p.y*4.8+p.x*2.05+drift*sin(t+1.4));
+        float sheen=pow(ridges,7.0)*light;
+        float tone=mix(uTones.x,uTones.y,smoothstep(0.08,0.83,ridges));
+        tone=mix(tone,uTones.z,sheen*0.82);
+
+        vec2 grainUV=(pixel+vec2(fold*15.0,turn*10.0))*uGrainScale;
+        float grain=texture2D(uNoise,(grainUV+0.5)/512.0).r*2.0-1.0;
+        gl_FragColor=vec4(vec3((tone+grain*uGrainAmount)/255.0),1.0);
       }
     `);
     if(!vertex || !fragment) return;
@@ -615,23 +600,16 @@
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
 
     const uniforms={};
-    for(const name of ['Noise','Size','Screen','Origin','Pointer','Alpha','Radius','Scale','Intensity','GrainBase','CursorContrast','WashOpacity','SwirlAngle','WarmTaupe','WarmGrey','WarmBrown','AmbientWarmth','WaveAmount','Phase','WaveOn']){
+    for(const name of ['Noise','Size','Pointer','Alpha','PointerRadius','PointerBend','GrainScale','GrainAmount','WaveAmount','Phase','Tones']){
       uniforms[name]=gl.getUniformLocation(program,'u'+name);
     }
     gl.uniform1i(uniforms.Noise,0);
-    gl.uniform1f(uniforms.Radius,config.radius);
-    gl.uniform1f(uniforms.Scale,config.grainScale);
-    gl.uniform1f(uniforms.Intensity,config.intensity);
-
     for(const [name,value] of Object.entries({
-      GrainBase:config.baseGrainAmount,CursorContrast:config.activeGrainBoost,
-      WashOpacity:config.warmWashOpacity,SwirlAngle:config.swirlAngle,
-      AmbientWarmth:config.ambientWarmth,WaveAmount:config.waveAmount
+      PointerRadius:config.pointerRadius,PointerBend:config.pointerBend,
+      GrainScale:config.grainScale,GrainAmount:config.grainAmount,WaveAmount:config.waveAmount
     })) gl.uniform1f(uniforms[name],value);
+    gl.uniform3f(uniforms.Tones,config.shadow,config.graphite,config.silver);
 
-    gl.uniform3fv(uniforms.WarmTaupe,config.warmTaupe);
-    gl.uniform3fv(uniforms.WarmGrey,config.warmGrey);
-    gl.uniform3fv(uniforms.WarmBrown,config.warmBrown);
     const motion=window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
     const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
     const featured=document.getElementById('featured');
@@ -685,10 +663,7 @@
 
       if(wave) phase=(phase+Math.PI*2*deltaTime/(config.wavePeriod*1000))%(Math.PI*2);
       gl.uniform1f(uniforms.Phase,phase);
-      gl.uniform1f(uniforms.WaveOn,Number(wave));
       gl.uniform2f(uniforms.Size,rect.width,rect.height);
-      gl.uniform2f(uniforms.Screen,innerWidth,innerHeight);
-      gl.uniform2f(uniforms.Origin,rect.left,rect.top);
       gl.uniform2f(uniforms.Pointer,pointer.x,pointer.y);
       gl.uniform1f(uniforms.Alpha,pointer.alpha);
       gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
@@ -705,7 +680,7 @@
       pointer.alpha=0;
     }
     hero.addEventListener('pointermove',event=>{
-      if(!config.pointerEnabled || !motion.matches || event.pointerType==='touch') return;
+      if(!motion.matches || event.pointerType==='touch' || navigator.connection?.saveData) return;
       target={x:event.clientX,y:event.clientY};
       schedule();
     },{passive:true});
