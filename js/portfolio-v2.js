@@ -509,10 +509,10 @@
   /* Soft warm-grey folds with a fine, fabric-like grain. */
   (function(){
     const config={
-      shadow:[43,40,40], graphite:[78,72,72], silver:[128,117,112],
+      shadow:[43,40,40], graphite:[66,61,61], silver:[101,93,89],
       grainScale:1.55, grainAmount:5,
-      wavePeriod:20, waveAmount:.50, pointerRadius:400, pointerBend:.14,
-      smoothing:.045, desktopFPS:30, mobileFPS:15, cardOverlap:96
+      wavePeriod:20, waveAmount:.50, pointerRadius:440, pointerBend:.47,
+      smoothing:.085, desktopFPS:30, mobileFPS:15, cardOverlap:96
     };
     const canvas=hero.querySelector('.hero-atmosphere');
     const gl=canvas.getContext('webgl',{alpha:false,antialias:false});
