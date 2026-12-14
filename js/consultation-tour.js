@@ -52,15 +52,18 @@
       return button;
     });
     const focusFeature=i=>buttons[i].focus({preventScroll:true});
-    // Overlay the description only if it fits entirely outside the selected region.
-    // On smaller layouts (including the 720px reading column), default to an inline panel.
     function positionPanel() {
       panel.removeAttribute('data-overlay'); panel.style.left=''; panel.style.top='';
-      if(active<0 || stage.clientWidth<680) return;
       const width=stage.clientWidth,height=stage.clientHeight,gap=12;
-      const [x,y,w,h]=features[active].rect.map((v,i)=>v*(i%2===0?width:height)/100);
+      if(width<680 || !height) return;
       panel.setAttribute('data-overlay','');
       const pw=panel.offsetWidth,ph=panel.offsetHeight;
+      if(active<0){
+        panel.style.left=`${(width-pw)/2}px`;
+        panel.style.top=`${height-ph-gap}px`;
+        return;
+      }
+      const [x,y,w,h]=features[active].rect.map((v,i)=>v*(i%2===0?width:height)/100);
       const clamp=(v,min,max)=>Math.max(min,Math.min(v,max));
       const candidates=[
         {x:x+w+gap,y:clamp(y,gap,height-ph-gap),room:width-(x+w)},
@@ -68,10 +71,23 @@
         {x:clamp(x,gap,width-pw-gap),y:y+h+gap,room:height-(y+h)},
         {x:clamp(x,gap,width-pw-gap),y:y-ph-gap,room:y}
       ].filter(p=>p.x>=gap && p.y>=gap && p.x+pw<=width-gap && p.y+ph<=height-gap);
-      // Avoid covering other numbered points where possible.
-      const score=p=>features.filter((f,i)=>i!==active&&f.point[0]*width/100>=p.x-22&&f.point[0]*width/100<=p.x+pw+22&&f.point[1]*height/100>=p.y-22&&f.point[1]*height/100<=p.y+ph+22).length;
+      // Large regions may leave no free side. Prefer the least overlap, keeping controls clear.
+      for(const left of [gap,width-pw-gap]){
+        for(const top of [gap,(height-ph)/2,height-ph-gap]){
+          candidates.push({x:left,y:top,room:0});
+        }
+      }
+      const score=p=>{
+        const overlapX=Math.max(0,Math.min(p.x+pw,x+w)-Math.max(p.x,x));
+        const overlapY=Math.max(0,Math.min(p.y+ph,y+h)-Math.max(p.y,y));
+        let cost=overlapX*overlapY/(pw*ph);
+        features.forEach(({point},i)=>{
+          const mx=point[0]*width/100,my=point[1]*height/100;
+          if(mx>=p.x-22 && mx<=p.x+pw+22 && my>=p.y-22 && my<=p.y+ph+22) cost+=i===active?20:2;
+        });
+        return cost;
+      };
       candidates.sort((a,b)=>score(a)-score(b)||b.room-a.room);
-      if(!candidates.length || score(candidates[0])>0){panel.removeAttribute('data-overlay');return;}
       panel.style.left=`${candidates[0].x}px`;panel.style.top=`${candidates[0].y}px`;
     }
     function select(i,focus=false) {
@@ -104,7 +120,7 @@
     }
     function keydown(event){if(active<0)return;if(event.key==='Escape'){event.preventDefault();clear(true);}else if(event.target.closest('.ct__markers')&&(event.key==='ArrowRight'||event.key==='ArrowLeft')){event.preventDefault();select(Math.max(0,Math.min(features.length-1,active+(event.key==='ArrowRight'?1:-1))),true);}}
     root.addEventListener('click',click);root.addEventListener('keydown',keydown);
-    const observer=new ResizeObserver(positionPanel);observer.observe(stage);
+    const observer=new ResizeObserver(positionPanel);observer.observe(stage);observer.observe(panel);positionPanel();
     const api={select,clear,destroy(){observer.disconnect();root.removeEventListener('click',click);root.removeEventListener('keydown',keydown);markers.replaceChildren();clear();delete root.__consultationTour;}};
     root.__consultationTour=api;return api;
   }

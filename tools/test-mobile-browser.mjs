@@ -204,6 +204,24 @@ try{
     const markers=tour.locator('.ct__marker');
     const panel=tour.locator('.ct__panel');
     assert.equal(await markers.count(),6);
+    const checkPanel=async()=>{
+     const [image,box,...points]=await tour.evaluate(root=>
+      ['.ct__image','.ct__panel','.ct__marker'].flatMap(selector=>
+       [...root.querySelectorAll(selector)].map(el=>el.getBoundingClientRect().toJSON())));
+     if(image.width<680)assert(box.y>=image.y+image.height-1);
+     else {
+      assert(box.x>=image.x && box.y>=image.y && box.x+box.width<=image.x+image.width+1 && box.y+box.height<=image.y+image.height+1);
+      for(const m of points){
+       assert(m.x+m.width<=box.x || m.x>=box.x+box.width || m.y+m.height<=box.y || m.y>=box.y+box.height);
+      }
+     }
+    };
+    await checkPanel();
+    for(const marker of await markers.all()){
+     await marker.click();
+     await checkPanel();
+    }
+    await page.keyboard.press('Escape');
     assert.equal(await panel.locator('[data-ct-description]').textContent(),'Select a numbered point to explore the workspace.');
     const control=markers.first();
     await control.focus();
