@@ -48,7 +48,7 @@ The menu Projects link scrolls the homepage to `#projects`. `#all-projects` and 
 
 Homepage section links align the section heading below the measured sticky menu with 24px extra space, including navigation back from case views.
 
-Case hero images and illustrations preserve their intrinsic aspect ratio and are never enlarged beyond their natural size. Oversized images shrink to fit the available width; different image widths are intentional. Card thumbnails keep their existing crop. Showcase columns use the full available page width with smaller side gutters, while prose stays within 800px. The existing image preview remains keyboard accessible.
+Hero images retain their intrinsic size limit. Standalone illustrations fill the centred reading column (up to 720px) at their original aspect ratio. Image groups keep their internal layout. Interactive artwork follows the standard images in the lightbox. Card thumbnails keep their existing crop. Showcase columns use the full available page width with smaller side gutters, while prose stays within 800px. The existing image preview remains keyboard accessible.
 
 Menu links update browser history without native fragment scrolling. Anchor alignment is checked again after the menu/reveal transition and font loading; manual input cancels pending alignment. The owner table merges password usage and its date into First use, and blocks pointer/keyboard actions with an accessible loading overlay until an operation succeeds or fails.
 
@@ -60,7 +60,9 @@ Private executable prototypes use the structured `prototype` block, protected gz
 
 Private prototypes load automatically inline when the authenticated case opens, without moving focus or opening a modal. Restart and fullscreen controls remain available. Leaving the case or losing access clears the embedded document.
 
-Prototype descriptions support escaped `**bold**` emphasis. The isolated player cancels anchor navigation and form submissions so fragment links cannot load the portfolio inside the prototype. Application-specific device frames and retained search state belong in the private prototype source.
+Use optional plain-text `metadataSummary` values keyed by tile label for concise summaries. Keep the full values in `details`.
+
+Use the optional prototype `note` for limitations below the player. Prototype descriptions support escaped `**bold**` emphasis. The isolated player cancels anchor navigation and form submissions so fragment links cannot load the portfolio inside the prototype. Application-specific device frames and retained search state belong in the private prototype source.
 
 
 Mobile behavior: root horizontal overscroll is constrained while deliberate local scrollers (project strips, filters and the owner table) remain usable. Contact grids shrink correctly at tablet/landscape widths. Text inputs use at least 16px on mobile to avoid iOS focus zoom; user pinch zoom is retained.

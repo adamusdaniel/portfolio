@@ -178,6 +178,29 @@ try{
    }
    const tour=page.locator('[data-consultation-tour]');
    if(await tour.count()){
+    const artwork=tour.locator('img[data-image-key]');
+    const slides=page.locator('#caseRoot figure[data-image-key] img');
+    const count=await slides.count();
+    await artwork.focus();
+    await page.keyboard.press('Enter');
+    await page.locator('#lb.is-on').waitFor();
+    const preview=page.locator('#lbImg');
+    const checkSlide=async source=>{
+     await preview.evaluate(img=>img.decode());
+     assert.equal(await preview.getAttribute('src'),await source.getAttribute('src'));
+     assert.equal(await preview.getAttribute('alt'),await source.getAttribute('alt'));
+    };
+    await checkSlide(artwork);
+    for(let i=0;i<count;i++){
+     await page.keyboard.press('ArrowRight');
+     await checkSlide(slides.nth(i));
+    }
+    await page.locator('#lbN').click();
+    await checkSlide(artwork);
+    await page.keyboard.press('ArrowLeft');
+    await checkSlide(slides.last());
+    await page.keyboard.press('Escape');
+    assert(await artwork.evaluate(el=>document.activeElement===el));
     const markers=tour.locator('.ct__marker');
     const panel=tour.locator('.ct__panel');
     assert.equal(await markers.count(),6);

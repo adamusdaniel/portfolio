@@ -6,8 +6,8 @@
   'use strict';
   const emptyDescription='Select a numbered point to explore the workspace.';
   function render(block,source,escape){
-    return '<figure class="ct'+(block.layout==='wide'?' case-wide':'')+'" data-consultation-tour>'+
-      '<div class="ct__layout"><div class="ct__stage"><img class="ct__image" src="'+escape(source)+
+    return '<figure class="ct" data-consultation-tour>'+
+      '<div class="ct__layout"><div class="ct__stage"><img class="ct__image" data-image-key="'+escape(block.v)+'" src="'+escape(source)+
       '" alt="'+escape(block.alt)+'" width="'+Number(block.width)+'" height="'+Number(block.height)+'" draggable="false" loading="lazy">'+
       '<div class="ct__spotlight" aria-hidden="true" hidden></div><div class="ct__markers" aria-label="Workspace sections"></div></div>'+
       '<section class="ct__panel" aria-label="Workspace section description">'+

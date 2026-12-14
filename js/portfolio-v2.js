@@ -95,7 +95,6 @@
     if(inIntro) html+='</div>';
     return html;
   }
-  var WIDE_CASE_IMAGES=new Set(["content/buchfix/image_5.webp", "content/buchfix/image_2.webp", "content/buchfix/image_1.webp", "content/buchfix/image_3.webp", "content/buchfix/image_6.webp", "content/buchfix/image_7.webp", "content/buchfix/image_4.webp", "content/loyalty/image_1.webp", "content/loyalty/image_3.webp", "content/loyalty/image_4.webp", "content/loyalty/image_5.webp", "content/loyalty/image_6.webp", "content/loyalty/image_7.webp", "content/newsletter/image_1.webp", "content/newsletter/image_2.webp", "content/newsletter/image_7.webp", "content/newsletter/image_8.webp", "content/niewidomi/image_3.webp", "content/niewidomi/image_4.webp", "content/ticketly/image_4.webp", "content/ticketly/image_5.webp", "content/ticketly/image_6.webp", "content/ticketly/image_7.webp", "content/traininfo/image_4.webp", "content/traininfo/image_6.webp", "content/traininfo/image_7.webp"]);
   function imageDimensions(meta){
     return Number.isInteger(meta?.width)&&meta.width>0&&Number.isInteger(meta.height)&&meta.height>0
       ? ' width="'+meta.width+'" height="'+meta.height+'"'
@@ -103,11 +102,10 @@
   }
   function caseFigure(b,framed){
     var meta=Object.assign({},PORTFOLIO_PROJECTS.media[b.v]||{},b);
-    var cls='case-figure'+(b.mobile?' tauron-mobile is-mobile':(b.layout==='wide'||WIDE_CASE_IMAGES.has(b.v.replace(/^private\/archive\//,''))?' is-wide':'')+(b.layout==='wide'?' case-wide':''));
     var img='<img src="'+esc(im(b.v))+'" alt="'+esc(meta.alt||'Project interface')+'"'+imageDimensions(meta)+' loading="lazy">';
     if(framed) img='<div class="case-figure-frame">'+img+'</div>';
     var caption=meta.caption?'<figcaption>'+(meta.title?'<strong>'+esc(meta.title)+'</strong>':'')+esc(meta.caption)+'</figcaption>':'';
-    return '<figure class="'+cls+'" data-image-key="'+esc(b.v)+'">'+img+caption+'</figure>';
+    return '<figure class="case-figure" data-image-key="'+esc(b.v)+'">'+img+caption+'</figure>';
   }
   function block(b){
     return (function(){
@@ -121,7 +119,7 @@
         var external=b.externalUrl==='https://teleporady-rejestracja-wizyty-prototyp.lovable.app/'?b.externalUrl:'';
         var frame='<iframe title="'+esc(b.title)+'" sandbox="allow-scripts'+(external?' allow-same-origin':'')+'" allow="fullscreen" referrerpolicy="no-referrer" hidden></iframe>';
         if(external)frame='<div class="prototype-external-stage"><div class="prototype-external-fit"><div class="prototype-external-device"><div class="prototype-phone-status" aria-hidden="true"><span>9:41</span><span class="prototype-phone-island"></span><span>▰ ▰</span></div>'+frame+'<div class="prototype-phone-home" aria-hidden="true"><span></span></div></div></div></div>';
-        return '<section class="case-prototype case-wide"'+(/^[a-z][a-z0-9-]*$/.test(b.id||'')?' id="'+b.id+'"':'')+' data-prototype="'+esc(b.v)+'"'+(external?' data-external-prototype="'+esc(external)+'"':'')+'><h2>'+esc(b.title)+'</h2>'+(b.description?'<p>'+esc(b.description).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')+'</p>':'')+'<dialog open class="prototype-player" role="region" aria-label="'+esc(b.title)+'"><div class="prototype-actions"><strong>'+esc(b.title)+'</strong><button type="button" class="btn ghost" data-prototype-restart><span>Restart</span></button><button type="button" class="btn ghost" data-prototype-fullscreen aria-expanded="false"><span>Fullscreen</span></button><button type="button" class="btn ghost" data-prototype-exit hidden><span>Close fullscreen</span></button></div>'+frame+'</dialog>'+(external?'<p class="prototype-external-note">Hosted on Lovable. Use fictional details only. If the embedded prototype does not display, <a href="'+esc(external)+'" target="_blank" rel="noopener noreferrer">open the prototype in a new tab</a>.</p>':'')+'</section>';
+        return '<section class="case-prototype"'+(/^[a-z][a-z0-9-]*$/.test(b.id||'')?' id="'+b.id+'"':'')+' data-prototype="'+esc(b.v)+'"'+(external?' data-external-prototype="'+esc(external)+'"':'')+'><h2>'+esc(b.title)+'</h2>'+(b.description?'<p>'+esc(b.description).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')+'</p>':'')+'<dialog open class="prototype-player" role="region" aria-label="'+esc(b.title)+'"><div class="prototype-actions"><button type="button" class="btn ghost" data-prototype-restart><span>Restart</span></button><button type="button" class="btn ghost" data-prototype-fullscreen aria-expanded="false"><span>Fullscreen</span></button><button type="button" class="btn ghost" data-prototype-exit hidden><span>Close fullscreen</span></button></div>'+frame+'</dialog>'+(b.note?'<p>'+esc(b.note)+'</p>':'')+(external?'<p class="prototype-external-note">If the embedded prototype does not display, <a href="'+esc(external)+'" target="_blank" rel="noopener noreferrer">open the prototype in a new tab</a>.</p>':'')+'</section>';
       }
       if(b.t==='figure-grid') return '<div class="case-figure-grid">'+b.v.map(function(figure){return caseFigure(figure,true);}).join('')+'</div>';
       if(b.t==='img') return caseFigure(b);
@@ -145,7 +143,7 @@
   function tile(x){ return '<div class="detail"><span>'+esc(x[0])+'</span><strong>'+x[1]+'</strong></div>'; }
   // Older published packages have no selection yet. Prefer common summary fields.
   const legacySummaryLabels=['Role','Team','Market','Company','Focus','Channel and platform','Platforms','Platform','Industry','Client'];
-  function splitDetails(d,display,limit){
+  function splitDetails(d,display,limit,summary){
     var kw=null, rest=[];
     d.forEach(function(x){ if(/keyword/i.test(x[0])) kw=x[1]; else rest.push(x); });
     var pills=kw? '<div class="kw">'+kw.replace(/<[^>]+>/g,'').split(/,\s*/).map(function(k){return '<span class="tag">'+esc(k)+'</span>'}).join('')+'</div>' : '';
@@ -157,7 +155,7 @@
         ...legacySummaryLabels
       ];
       rest=[...new Set(labels)].filter(label=>fields.has(label)).slice(0,4)
-        .map(label=>[label,fields.get(label)]);
+        .map(label=>[label,summary?.[label] ? esc(summary[label]) : fields.get(label)]);
     }
     return {pills:pills, tiles:rest.length?'<div class="details">'+rest.map(tile).join('')+'</div>':''};
   }
@@ -329,7 +327,7 @@
     var prev=ORDER[(i-1+ORDER.length)%ORDER.length], next=ORDER[(i+1)%ORDER.length];
     const showcaseFields=c.showcaseMetadataDisplay||
       ['Role',c.details.some(([label])=>label==='Initiative')?'Initiative':'Client','Platform','Status'];
-    var d=splitDetails(c.details,isLong?c.metadataDisplay:showcaseFields,true);
+    var d=splitDetails(c.details,isLong?c.metadataDisplay:showcaseFields,true,c.metadataSummary);
     if(c.tags) d.pills='<div class="kw">'+c.tags.map(function(t){return '<span class="tag">'+esc(t)+'</span>'}).join('')+'</div>';
     var isPriv=!!(c&&c.private); var back='<div class="case-top"><a class="back" href="'+caseList()+'" data-go="all" aria-label="Back to projects"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 5l-7 7 7 7"/></svg></a></div>';
     var title='<div class="title-row"><h1 class="case-title">'+c.title+'</h1></div>'+(c.subtitle?'<p class="case-sub">'+c.subtitle+'</p>':'');
@@ -448,8 +446,10 @@
     }
     /* lightbox on hero + figures */
     var figures=Array.from(root.querySelectorAll('figure[data-image-key]'));
+    // Append interactive artwork without changing the order of the existing slides.
+    figures.push(...root.querySelectorAll('[data-consultation-tour] img[data-image-key]'));
     var figureKeys=figures.map(function(el){return el.getAttribute('data-image-key');});
-    var figureAlts=figures.map(function(el){return el.querySelector('img').alt;});
+    var figureAlts=figures.map(function(el){return (el.matches('img')?el:el.querySelector('img')).alt;});
     figures.forEach(function(el,idx){
       var enlarge=function(){openLb(figureKeys,idx,figureAlts);};
       el.addEventListener('click',enlarge);el.tabIndex=0;el.setAttribute('role','button');el.setAttribute('aria-label','Enlarge project image');

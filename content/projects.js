@@ -4,6 +4,7 @@ window.PORTFOLIO_PROJECTS= {
       "slug": "buchfix",
       "type": "long",
       "metadataDisplay": ["Role", "Platform", "Status", "Project highlights"],
+      "metadataSummary": {"Status": "In development; design handed over", "Project highlights": "200+ high-fidelity screens"},
       "hero": "content/buchfix/hero.webp",
       "title": "BuchFix: connecting online booking with the everyday work of salons",
       "details": [
@@ -240,6 +241,7 @@ window.PORTFOLIO_PROJECTS= {
       "slug": "loyalty",
       "type": "long",
       "metadataDisplay": ["Role", "Market", "Status", "Key outcome"],
+      "metadataSummary": {"Status": "Nationwide rollout", "Key outcome": "1M+ registered loyalty users"},
       "hero": "content/loyalty/hero.webp",
       "title": "Loyalty: designing for everyday shopping habits",
       "details": [
@@ -535,6 +537,7 @@ window.PORTFOLIO_PROJECTS= {
       "slug": "niewidomi",
       "type": "long",
       "metadataDisplay": ["Role", "Team", "Status", "Project highlights"],
+      "metadataSummary": {"Status": "Field-tested concept; not implemented", "Project highlights": "Approx. 25 hours of user conversations"},
       "hero": "content/niewidomi/hero.webp",
       "title": "Moovit: helping blind passengers navigate public transport",
       "details": [

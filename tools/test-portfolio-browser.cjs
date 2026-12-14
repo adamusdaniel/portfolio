@@ -48,7 +48,14 @@ async function checkCase(page, slug) {
     await image.scrollIntoViewIfNeeded();
     await image.evaluate(i => i.decode());
     const size=await image.evaluate(i=>({width:i.getBoundingClientRect().width,height:i.getBoundingClientRect().height,nw:i.naturalWidth,nh:i.naturalHeight}));
-    assert(size.width<=size.nw+1,slug+' image enlarged');
+    const column=await image.evaluate(img=>{
+      if(!img.closest('.long-body > figure'))return null;
+      const body=img.closest('.long-body').getBoundingClientRect();
+      const rect=img.getBoundingClientRect();
+      return {width:body.width,dx:rect.x-body.x,dw:rect.width-body.width};
+    });
+    if(column)assert(column.width<=721 && Math.abs(column.dx)<=1 && Math.abs(column.dw)<=1,slug+' image outside reading column at '+page.viewportSize().width);
+    else assert(size.width<=size.nw+1,slug+' image enlarged');
     assert(Math.abs(size.width/size.height-size.nw/size.nh)<0.015,slug+' image distorted');
   }
   await page.goto(`${base}/#home`);

@@ -4,7 +4,7 @@
 .ct [hidden]{display:none!important}
 .ct__layout {position:relative;min-width:0}
 .ct__stage {position:relative;isolation:isolate;overflow:hidden;overflow:clip;border-radius:12px;line-height:0;background:#fff}
-#caseRoot .case-body .ct__image {display:block;width:100%;height:auto;margin:0;border-radius:0;cursor:default;user-select:none}
+#caseRoot .case-body .ct__image {display:block;width:100%;height:auto;margin:0;border-radius:0;cursor:zoom-in;user-select:none}
 .ct__spotlight {position:absolute;z-index:1;pointer-events:none;border-radius:5px;box-shadow:0 0 0 200vmax var(--ct-dim);outline:2px solid rgba(255,255,255,.92);outline-offset:-2px;transition:left var(--ct-duration) ease,top var(--ct-duration) ease,width var(--ct-duration) ease,height var(--ct-duration) ease}
 .ct__markers {position:absolute;inset:0;z-index:2;pointer-events:none}
 .ct button {font:inherit;cursor:pointer;color:inherit;line-height:1.2;touch-action:manipulation}

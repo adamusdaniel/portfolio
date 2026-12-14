@@ -111,7 +111,14 @@ try {
     await image.scrollIntoViewIfNeeded();await image.evaluate(i=>i.decode());
     assert((await image.getAttribute('src')).startsWith('/api/private/images/'));
     const size=await image.evaluate(i=>({w:i.getBoundingClientRect().width,h:i.getBoundingClientRect().height,nw:i.naturalWidth,nh:i.naturalHeight}));
-    assert(size.w<=size.nw+1,slug+' image enlarged at '+width);
+    const column=await image.evaluate(img=>{
+      if(!img.closest('.long-body > figure'))return null;
+      const body=img.closest('.long-body').getBoundingClientRect();
+      const rect=img.getBoundingClientRect();
+      return {width:body.width,dx:rect.x-body.x,dw:rect.width-body.width};
+    });
+    if(column)assert(column.width<=721 && Math.abs(column.dx)<=1 && Math.abs(column.dw)<=1,slug+' image outside reading column at '+width);
+    else assert(size.w<=size.nw+1,slug+' image enlarged at '+width);
     assert(Math.abs(size.w/size.h-size.nw/size.nh)<0.015,slug+' distorted image at '+width);
    }
    if(process.env.PORTFOLIO_TEST_SCREENSHOTS && width===1440 && slug==='gratefulme'){await recipient.evaluate(()=>window.scrollTo(0,0));await recipient.screenshot({path:'work/gratefulme-wide.png'});}
