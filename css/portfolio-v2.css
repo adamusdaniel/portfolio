@@ -818,6 +818,11 @@ html.prototype-expanded body{position:fixed;inset-inline:0;width:100%;overflow:h
 #caseRoot .case-figure-frame img{display:block;background:transparent}
 .case-body .case-figure-grid figcaption{margin:5px 0 0;padding-inline:17px}
 .case-figure-grid figcaption strong{display:block;margin-bottom:4px}
+.case-body .case-figure-grid.prompt-response{row-gap:16px}
+@media(min-width:521px){
+  .case-body .case-figure-grid.prompt-response{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+  .prompt-response>figure:first-child{grid-row:1 / span 3;align-self:start}
+}
 @media(max-width:520px){.case-body .case-figure-grid{grid-template-columns:1fr;row-gap:32px}}
 
 /* Homepage actions and the locked portfolio summary. */

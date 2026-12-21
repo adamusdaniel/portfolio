@@ -104,7 +104,7 @@
     var meta=Object.assign({},PORTFOLIO_PROJECTS.media[b.v]||{},b);
     var img='<img src="'+esc(im(b.v))+'" alt="'+esc(meta.alt||'Project interface')+'"'+imageDimensions(meta)+' loading="lazy">';
     if(framed) img='<div class="case-figure-frame">'+img+'</div>';
-    var caption=meta.caption?'<figcaption>'+(meta.title?'<strong>'+esc(meta.title)+'</strong>':'')+esc(meta.caption)+'</figcaption>':'';
+    var caption=meta.caption||meta.title?'<figcaption>'+(meta.title?'<strong>'+esc(meta.title)+'</strong>':'')+esc(meta.caption||'')+'</figcaption>':'';
     return '<figure class="case-figure" data-image-key="'+esc(b.v)+'">'+img+caption+'</figure>';
   }
   function block(b){
@@ -121,7 +121,7 @@
         if(external)frame='<div class="prototype-external-stage"><div class="prototype-external-fit"><div class="prototype-external-device"><div class="prototype-phone-status" aria-hidden="true"><span>9:41</span><span class="prototype-phone-island"></span><span>▰ ▰</span></div>'+frame+'<div class="prototype-phone-home" aria-hidden="true"><span></span></div></div></div></div>';
         return '<section class="case-prototype"'+(/^[a-z][a-z0-9-]*$/.test(b.id||'')?' id="'+b.id+'"':'')+' data-prototype="'+esc(b.v)+'"'+(external?' data-external-prototype="'+esc(external)+'"':'')+'><h2>'+esc(b.title)+'</h2>'+(b.description?'<p>'+esc(b.description).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')+'</p>':'')+'<div><dialog open class="prototype-player" role="region" aria-label="'+esc(b.title)+'"><div class="prototype-actions"><button type="button" class="btn ghost" data-prototype-restart><span>Restart</span></button><button type="button" class="btn ghost" data-prototype-fullscreen aria-expanded="false"><span>Fullscreen</span></button><button type="button" class="btn ghost" data-prototype-exit hidden><span>Close fullscreen</span></button></div>'+frame+'</dialog>'+(b.note?'<p class="prototype-note">'+esc(b.note)+'</p>':'')+(external?'<p class="prototype-external-note">If the embedded prototype does not display, <a href="'+esc(external)+'" target="_blank" rel="noopener noreferrer">open the prototype in a new tab</a>.</p>':'')+'</div></section>';
       }
-      if(b.t==='figure-grid') return '<div class="case-figure-grid">'+b.v.map(function(figure){return caseFigure(figure,true);}).join('')+'</div>';
+      if(b.t==='figure-grid') return '<div class="case-figure-grid'+(b.layout==='prompt-response'?' prompt-response':'')+'">'+b.v.map(function(figure){return caseFigure(figure,true);}).join('')+'</div>';
       if(b.t==='img') return caseFigure(b);
       if(b.t==='interactive-figure' && b.component==='consultation-tour') return ConsultationTour.render(b,im(b.v),esc);
       return '';
