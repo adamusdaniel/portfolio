@@ -741,7 +741,9 @@ footer{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0p
 /* Shared semantic headings, emphasis and accessible illustrations. */
 .case-body .case-eyebrow{font:var(--t-eyebrow);letter-spacing:var(--ls-eyebrow);text-transform:uppercase;margin-top:16px}
 .case-body strong{font-weight:700;color:var(--text)}
-.case-body figcaption{font:var(--t-small);color:var(--text-3);margin-top:5px;line-height:1.6}
+.case-body figcaption,
+.case-body .prototype-note,
+.case-body .prototype-external-note{font:var(--t-small);color:var(--text-3);margin-top:5px;line-height:1.6}
 .case-body figure:focus-visible{outline:2px solid var(--band);outline-offset:6px}
 .case-body h2{scroll-margin-top:100px}
 
@@ -768,7 +770,7 @@ footer{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0p
 .prototype-external-fit{position:relative;flex-shrink:0}.prototype-external-device{position:absolute;top:0;left:0;transform-origin:top left;box-sizing:border-box;width:371px;height:882px;border:7px solid #19191b;border-radius:44px;background:#fff;overflow:hidden;box-shadow:0 0 0 1px #777,0 12px 28px #0002;display:flex;flex-direction:column}
 .prototype-phone-status{height:38px;flex-shrink:0;position:relative;display:flex;align-items:center;justify-content:space-between;padding:0 22px;font:600 12px sans-serif;color:#111}.prototype-phone-island{position:absolute;top:7px;left:50%;transform:translateX(-50%);width:94px;height:24px;border-radius:20px;background:#19191b}
 .prototype-external-device iframe{box-sizing:border-box;flex:none;width:357px;height:812px;min-height:812px;border:0;border-radius:0;background:white}
-.prototype-phone-home{height:18px;flex-shrink:0;display:flex;align-items:center;justify-content:center}.prototype-phone-home span{width:116px;height:5px;border-radius:5px;background:#19191b}.prototype-external-stage:fullscreen{width:100vw;height:100dvh;border-radius:0}.prototype-external-note{font-size:14px}
+.prototype-phone-home{height:18px;flex-shrink:0;display:flex;align-items:center;justify-content:center}.prototype-phone-home span{width:116px;height:5px;border-radius:5px;background:#19191b}.prototype-external-stage:fullscreen{width:100vw;height:100dvh;border-radius:0}
 
 /* Constrain the root scrolling surface as well as body (iOS rubber-band pan). */
 html{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}
